@@ -152,7 +152,7 @@ Then `sudo systemctl reload apache2`. The include proxies only `/mcp/records`, `
 php scripts/create-owner.php owner@example.com "Owner Name"
 ```
 
-Run it as the user who owns `config/local.php`. It creates the owner account and prints an invite link built from `app.base_url`. Open the link to set a password and enrol a TOTP second factor. Further users are invited from the Users screen.
+Run it as the user who owns `config/local.php`. It creates the owner's account (the role `cidery, admin`) and prints an invite link built from `app.base_url`. Open the link to set a password and enrol a TOTP second factor. Further users are invited from the Users screen.
 
 ### 7. Optional integrations
 
@@ -195,9 +195,9 @@ Then store their hashes, with the owner created in step 6 as `created_by`:
 sudo -u postgres psql -d cidery_dev <<'SQL'
 SET ROLE cidery_app;
 INSERT INTO app.mcp_access_tokens (name, scope, token_prefix, token_hash, created_by)
-SELECT 'assistant-service', 'records',  left('<records token>', 8),  encode(sha256('<records token>'::bytea), 'hex'),  id FROM app.users WHERE role = 'owner' ORDER BY id LIMIT 1;
+SELECT 'assistant-service', 'records',  left('<records token>', 8),  encode(sha256('<records token>'::bytea), 'hex'),  id FROM app.users WHERE 'admin' = ANY (roles) ORDER BY id LIMIT 1;
 INSERT INTO app.mcp_access_tokens (name, scope, token_prefix, token_hash, created_by)
-SELECT 'assistant-service', 'activity', left('<activity token>', 8), encode(sha256('<activity token>'::bytea), 'hex'), id FROM app.users WHERE role = 'owner' ORDER BY id LIMIT 1;
+SELECT 'assistant-service', 'activity', left('<activity token>', 8), encode(sha256('<activity token>'::bytea), 'hex'), id FROM app.users WHERE 'admin' = ANY (roles) ORDER BY id LIMIT 1;
 SQL
 ```
 

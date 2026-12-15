@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/recipes/queries.php';
 
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $productId = request_integer('id') ?? not_found('That product does not exist.');
 $product = find_product($pdo, $productId) ?? not_found('That product does not exist.');

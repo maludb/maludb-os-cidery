@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/receipts/validation.php';
 require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
-$user = require_role('receiving');
+$user = require_right('receiving.write');
 $pdo = db();
 $id = request_integer('id');
 $lines = [];

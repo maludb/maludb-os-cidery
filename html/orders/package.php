@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/orders/fulfillment.php';
 
 // Draft packaging runs for order lines: one order (/orders/{id}/package) or every open line of a format (/orders/package?format=).
-$user = require_role('sales', 'production');
+$user = require_right('packaging.write');
 $pdo = db();
 $id = request_integer('id');
 $formatId = request_integer('format');

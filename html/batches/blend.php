@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/batches/queries.php';
 
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $catalog = batches_vessel_catalog($pdo);
 $batches = batches_blend_input_options($pdo);

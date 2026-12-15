@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/recipes/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
 // Pattern A fragment: one stage row. Stage choices come from the product's beverage type.
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $productId = request_integer('product_id') ?? not_found('That product does not exist.');

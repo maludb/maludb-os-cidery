@@ -9,7 +9,7 @@ require_once dirname(__DIR__, 2) . '/app/features/users/queries.php';
 require_post();
 os_refuse_if_managed();           // os-adoption: people are granted in the kernel
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $id = request_integer('id') ?? not_found('That user does not exist.');
 $pdo = db();

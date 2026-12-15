@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/activity/queries.php';
 
-$user = require_login();
+$user = require_right('activity.read');
 $q = request_string('q', 100);
 $page = max(1, request_integer('page') ?? 1);
 [$rows, $hasMore] = find_activity(db(), $q, $page);

@@ -1,7 +1,7 @@
 <?php /** @var array $product  @var array $user  @var string $activeTab  @var array $orders */
 $id = (int) $product['id'];
-$can = static fn(string ...$roles) => user_can($user, ...$roles);
-$canProduction = $can('production');
+$can = static fn(string ...$rights) => user_has_right($user, ...$rights);
+$canProduction = $can('processing.write');
 $active = $product['active_recipe'];
 $actions = '';
 if ($canProduction && $product['status'] !== 'retired') {
@@ -131,7 +131,7 @@ $tabs = [
                                 </tbody>
                             </table>
                         </div>
-                        <?php if ($can('compliance')): ?>
+                        <?php if ($can('compliance.write')): ?>
                             <div class="p-4 border-top text-end"><?= nav_button('product-view-add-approval-btn', '/approvals/new?product=' . rawurlencode($product['code']), 'Record approval') ?></div>
                         <?php endif; ?>
                     </div>
@@ -154,7 +154,7 @@ $tabs = [
                         </div>
                     </div>
                     <div class="tab-pane fade<?= $activeTab === 'orders' ? ' show active' : '' ?>" id="product-view-pane-orders" role="tabpanel"><?= view('orders/partials/embedded-table.php', [
-                        'prefix' => 'product-view', 'result' => $orders, 'canPrice' => $can('sales'), 'empty' => 'No customer orders for this product yet.', 'newUrl' => null,
+                        'prefix' => 'product-view', 'result' => $orders, 'canPrice' => $can('sales.write'), 'empty' => 'No customer orders for this product yet.', 'newUrl' => null,
                     ]) ?></div>
                 </div>
             </div>

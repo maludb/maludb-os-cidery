@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/planning/forecast.php';
 // Regenerate the run-rate forecast from order history; manual figures stay.
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $history = request_integer('history_weeks') ?? FORECAST_DEFAULT_HISTORY_WEEKS;
 $horizon = request_integer('horizon_weeks') ?? FORECAST_DEFAULT_HORIZON_WEEKS;

@@ -2,7 +2,7 @@
 $id = (int) $removal['id'];
 $status = $removal['status'];
 $isReturn = $removal['direction'] === 'in';
-$canEdit = user_can($user, 'compliance');
+$canEdit = user_has_right($user, 'shipping.write', 'compliance.write');
 $dest = $removal['destination_kind'];
 $determined = $status === 'draft' ? removal_determines_tax($removal['direction'], $dest) : (bool) $removal['tax_determined'];
 $units = array_sum(array_map(static fn($l) => (int) $l['units'], $lines));

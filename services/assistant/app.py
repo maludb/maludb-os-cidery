@@ -44,7 +44,10 @@ class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: int = Field(ge=1)
     display_name: str = Field(default="", max_length=200)
-    role: str = Field(default="viewer", max_length=40)
+    role: str = Field(default="viewer", max_length=40)                # the first of the roles (users.role)
+    roles: list[str] = Field(default_factory=list, max_length=20)     # every function held on this application (db/024)
+    rights: list[str] | None = Field(default=None, max_length=60)     # the rights those roles give (the read tools follow them)
+    can_price: bool = False                                           # holds sales.write (or admin): sees prices
 
 
 class MessageIn(BaseModel):
@@ -151,10 +154,11 @@ async def message(body: MessageIn) -> dict:
     timeout = float(config.get("CIDERY_ROUTER_TIMEOUT_S", "18")) if body.surface == "command_bar" else float(config.get("CIDERY_AMA_TIMEOUT_S", "57"))
 
     lock = _user_locks.setdefault(body.user.id, asyncio.Lock())
+    agent.current_rights.set(body.user.rights)
     async with lock:  # one turn at a time per user: a session transcript has one writer
         turn = await agent.run_turn(surface=body.surface, prompt=prompt, system_prompt=system_prompt,
                                     resume=session_id, action_token=body.action_token, confirmed=body.confirmed,
-                                    api_key=key, timeout_s=timeout, show_prices=body.user.role in ("owner", "sales"))
+                                    api_key=key, timeout_s=timeout, show_prices=body.user.can_price or body.user.role in ("admin", "sales"))
     log.info("turn user=%s surface=%s tools=%d ms=%d error=%s", body.user.id, body.surface, len(turn.tool_calls),
              turn.duration_ms, turn.error)
     return {**turn.payload(), "mode": "live"}

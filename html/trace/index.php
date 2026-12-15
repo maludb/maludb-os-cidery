@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/trace/queries.php';
 
 // Recall trace. ?lot_number= traces forward (a finished lot traces backward from its batch);
 // ?batch_number= traces backward. ?format=csv exports the same rows.
-$user = require_login();
+$user = require_right('compliance.read', 'quality.read');
 $pdo = db();
 $lotNumber = request_string('lot_number', 60);
 $batchNumber = request_string('batch_number', 60);

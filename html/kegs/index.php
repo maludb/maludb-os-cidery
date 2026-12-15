@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/kegs/queries.php';
 
-$user = require_login();
+$user = require_right('packaging.read');
 $pdo = db();
 $query = list_params('serial');
 $state = request_string('state', 20);
@@ -15,7 +15,7 @@ $days = request_integer('older_than_days');
 $days = in_array($days, [30, 60, 90], true) ? $days : null;
 $result = find_kegs($pdo, $query['q'], ['state' => $state, 'customer_id' => $customerId, 'older_than_days' => $days], $query['sort'], $query['page']);
 $data = [
-    'result' => $result, 'counts' => find_keg_state_counts($pdo), 'customers' => $customers, 'canEdit' => user_can($user, 'production'),
+    'result' => $result, 'counts' => find_keg_state_counts($pdo), 'customers' => $customers, 'canEdit' => user_has_right($user, 'packaging.write'),
     'query' => ['q' => $query['q'], 'sort' => $query['sort'], 'state' => $state, 'customer_id' => $customerId, 'older_than_days' => $days],
 ];
 

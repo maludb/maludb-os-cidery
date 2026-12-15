@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/app/features/customers/queries.php';
 // Same rules as the customer form; sales may add customers this way (the full customer form stays with compliance).
 require_post();
 verify_csrf();
-$user = require_role('sales', 'compliance');
+$user = require_right('sales.write', 'compliance.write');
 $pdo = db();
 $prefix = in_array(request_string('prefix', 40), ['order-form', 'standing-order-form'], true) ? request_string('prefix', 40) : 'order-form';
 $withDestination = request_string('with_destination', 1) === '1';

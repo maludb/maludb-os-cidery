@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-08T14:48:25+00:00",
+  "generated_at": "2026-12-15T15:52:01+00:00",
   "generated_by": "services/actions_mcp/build_manifest.py",
   "source": "docs/05-action-manifest.md",
   "screens": [
@@ -2771,7 +2771,7 @@
       "params": "name, kind, registry_number, filing_frequency",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -2782,7 +2782,7 @@
       "params": "name, kind, registry_number, filing_frequency",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -2793,7 +2793,7 @@
       "params": "name, kind, tax_state, premises",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -2804,7 +2804,7 @@
       "params": "name, kind, tax_state, premises",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -2815,7 +2815,7 @@
       "params": "area, rack_number",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -2826,7 +2826,7 @@
       "params": "area, rack_number",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -2837,7 +2837,7 @@
       "params": "x, y (grid units where the tank stands on the Tank view)",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2848,7 +2848,7 @@
       "params": "name, kind, capacity_gal, location",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2859,7 +2859,7 @@
       "params": "name, kind, capacity_gal, location",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2870,7 +2870,7 @@
       "params": "status (empty, cleaning, out_of_service)",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "vessel_set_status",
       "exposed": true
     },
@@ -2881,7 +2881,7 @@
       "params": "name, item_class, base_unit, lot_controlled, quarantine_default, reorder_point",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2892,7 +2892,7 @@
       "params": "name, item_class, base_unit, lot_controlled, quarantine_default, reorder_point",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2903,7 +2903,7 @@
       "params": "code, name, kind, purchasable, recipe_ingredient, display_order",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2914,7 +2914,7 @@
       "params": "code, name, kind, purchasable, recipe_ingredient, display_order",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2925,7 +2925,7 @@
       "params": "— (custom classes with no items only; built-in classes cannot be deleted)",
       "undo": "none",
       "confirm": "yes",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2936,7 +2936,7 @@
       "params": "unit_name, to_base_factor",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2947,7 +2947,7 @@
       "params": "name, kind, contact",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2958,7 +2958,7 @@
       "params": "name, kind, contact",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2969,7 +2969,7 @@
       "params": "— (deleted with no purchase orders, receipts or lots; otherwise deactivated)",
       "undo": "none",
       "confirm": "yes",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2980,7 +2980,7 @@
       "params": "item, purchase_unit, price, lead_time_days",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -2988,10 +2988,10 @@
       "name": "user_invite",
       "section": "Foundation",
       "endpoint": "POST /users/save",
-      "params": "email, display_name, role",
+      "params": "email, display_name, role (one function or a comma list: purchasing, receiving)",
       "undo": "delete_row (if never signed in)",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3002,7 +3002,7 @@
       "params": "— (new 3-day link; earlier links stop working; emails the invitee)",
       "undo": "none",
       "confirm": "yes",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3010,10 +3010,10 @@
       "name": "user_set_role",
       "section": "Foundation",
       "endpoint": "POST /users/{id}/role",
-      "params": "role",
+      "params": "role (one function or a comma list — the whole set the person holds)",
       "undo": "restore_prior",
       "confirm": "yes",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3024,7 +3024,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "yes",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3035,7 +3035,7 @@
       "params": "— (back to active if they have signed in before, otherwise to invited)",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3068,7 +3068,7 @@
       "params": "client_name, timezone, display units",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3079,7 +3079,7 @@
       "params": "name, scope",
       "undo": "reverse (revoke)",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3090,7 +3090,7 @@
       "params": "—",
       "undo": "none",
       "confirm": "yes",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3101,7 +3101,7 @@
       "params": "supplier, expected_on, lines[item, qty, unit, price]",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": "po_create",
       "exposed": true
     },
@@ -3112,7 +3112,7 @@
       "params": "supplier, expected_on, lines[item, qty, unit, price]",
       "undo": "restore_prior (draft only)",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3123,7 +3123,7 @@
       "params": "—",
       "undo": "restore_prior (back to draft, if nothing received)",
       "confirm": "no",
-      "role": "owner",
+      "role": "purchasing",
       "exposed_by": "po_approve",
       "exposed": true
     },
@@ -3134,7 +3134,7 @@
       "params": "reason",
       "undo": "restore_prior",
       "confirm": "yes",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3145,7 +3145,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "yes",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": "po_cancel",
       "exposed": true
     },
@@ -3266,7 +3266,7 @@
       "params": "from_location, to_location, lines[item, lot, qty]",
       "undo": "delete_row (draft)",
       "confirm": "no",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": "transfer_create",
       "exposed": true
     },
@@ -3277,7 +3277,7 @@
       "params": "—",
       "undo": "reverse",
       "confirm": "no",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": "transfer_post",
       "exposed": true
     },
@@ -3288,7 +3288,7 @@
       "params": "location, reason, lines[item, lot, qty_delta, note]",
       "undo": "delete_row (draft)",
       "confirm": "no",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": null,
       "exposed": false
     },
@@ -3299,7 +3299,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3310,7 +3310,7 @@
       "params": "—",
       "undo": "reverse",
       "confirm": "yes when any line is a write-down",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": "adjustment_post",
       "exposed": true
     },
@@ -3321,7 +3321,7 @@
       "params": "location, kind",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": "count_start",
       "exposed": true
     },
@@ -3332,7 +3332,7 @@
       "params": "item, lot, qty_counted",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": "count_line_record",
       "exposed": true
     },
@@ -3343,7 +3343,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": "count_submit",
       "exposed": true
     },
@@ -3354,7 +3354,7 @@
       "params": "— (posts count corrections)",
       "undo": "reverse",
       "confirm": "yes",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3365,7 +3365,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "yes",
-      "role": "receiving",
+      "role": "inventory",
       "exposed_by": "count_cancel",
       "exposed": true
     },
@@ -3376,7 +3376,7 @@
       "params": "name, style, target_abv, fruit_share, intended_tax_class, flags",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3387,7 +3387,7 @@
       "params": "name, style, target_abv, fruit_share, intended_tax_class, flags",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3398,7 +3398,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "yes",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3409,7 +3409,7 @@
       "params": "batch_volume_gal, copy_from_version?",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3420,7 +3420,7 @@
       "params": "stages[], lines[], change_note",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3431,7 +3431,7 @@
       "params": "— (retires the previous active)",
       "undo": "restore_prior (reactivates the previous, if no batch used the new one)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3442,7 +3442,7 @@
       "params": "product, finished_item, package_kind, fill_volume, bom[]",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": null,
       "exposed": false
     },
@@ -3453,7 +3453,7 @@
       "params": "product, finished_item, package_kind, fill_volume, bom[]",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": null,
       "exposed": false
     },
@@ -3486,7 +3486,7 @@
       "params": "item, cost, effective_from",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3497,7 +3497,7 @@
       "params": "premises, rate_per_gal, effective_from",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3530,7 +3530,7 @@
       "params": "product, recipe_version?, volume_gal, pitch_on, package_on, plan[] (resource, role, planned_from, planned_to, all_day, start_time, end_time, share)",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3541,7 +3541,7 @@
       "params": "product, recipe_version?, volume_gal, pitch_on, package_on, plan[] (resource, role, planned_from, planned_to, all_day, start_time, end_time, share)",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3552,7 +3552,7 @@
       "params": "— (creates allocations)",
       "undo": "restore_prior (releases allocations)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3563,7 +3563,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3574,7 +3574,7 @@
       "params": "—",
       "undo": "restore_prior",
       "confirm": "yes",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3585,7 +3585,7 @@
       "params": "name, kind (mill, pump, filter, chiller, carbonator, canning_line, bottling_line, keg_line, keg_washer, labeler, other), premises, location, rating, status, notes",
       "undo": "restore_prior (never deleted; deactivated)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "equipment_create",
       "exposed": true
     },
@@ -3596,7 +3596,7 @@
       "params": "name, kind (mill, pump, filter, chiller, carbonator, canning_line, bottling_line, keg_line, keg_washer, labeler, other), premises, location, rating, status, notes",
       "undo": "restore_prior (never deleted; deactivated)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3607,7 +3607,7 @@
       "params": "status (available, cleaning, out_of_service)",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "equipment_set_status",
       "exposed": true
     },
@@ -3618,7 +3618,7 @@
       "params": "vessel (the tank or press to book — one of vessel / equipment), equipment (the mill / pump / filter / line to book), from (first day), to (last day — inclusive), order (the production order it is for — one of order / batch / press_run / packaging_run / block), batch, press_run, packaging_run, block (cleaning / maintenance / hold — blocks the resource instead of a run), role (primary / maturation / brite / blend / press / mill / transfer / filter / carbonate / package / other), start_time (HH:MM when not all day), end_time (HH:MM when not all day), share (1 books over a clash as shared use — only when the organization allows double booking), notes",
       "undo": "delete_row (cancels the booking)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "equipment_reserve",
       "exposed": true
     },
@@ -3629,7 +3629,7 @@
       "params": "reservation (the booking's id), vessel, equipment, from, to, order, batch, press_run, packaging_run, block, role, start_time, end_time, share, notes",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3640,7 +3640,7 @@
       "params": "—",
       "undo": "none",
       "confirm": "yes",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "equipment_reservation_cancel",
       "exposed": true
     },
@@ -3651,7 +3651,7 @@
       "params": "equipment_double_booking (on or off; with the display units and time zone)",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "owner",
+      "role": "admin",
       "exposed_by": null,
       "exposed": false
     },
@@ -3662,7 +3662,7 @@
       "params": "press, run_on, inputs[fruit_lot, lb], outputs[juice_item, gal, brix, vessel], pomace_lb, location",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3673,7 +3673,7 @@
       "params": "press, run_on, inputs[fruit_lot, lb], outputs[juice_item, gal, brix, vessel], pomace_lb, location",
       "undo": "restore_prior (draft)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3684,7 +3684,7 @@
       "params": "— (issues fruit, creates juice and pomace lots, occupies vessels)",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "press_run_post",
       "exposed": true
     },
@@ -3695,7 +3695,7 @@
       "params": "product, vessel, juice_lots[lot, gal], yeast_lot, qty, production_order?",
       "undo": "reverse (returns juice lots, voids batch) while no later event",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3706,7 +3706,7 @@
       "params": "measurement, value, taken_at?, stage?",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "batch_reading_record",
       "exposed": true
     },
@@ -3717,7 +3717,7 @@
       "params": "item, lot?, qty, unit, purpose",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "batch_addition_record",
       "exposed": true
     },
@@ -3728,7 +3728,7 @@
       "params": "to_stage, volume_out_gal?",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "batch_stage_move",
       "exposed": true
     },
@@ -3739,7 +3739,7 @@
       "params": "to_vessel, volume_gal, loss_gal?",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3750,7 +3750,7 @@
       "params": "outputs[vessel, volume_gal]",
       "undo": "reverse (while children have no events)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3761,7 +3761,7 @@
       "params": "inputs[batch, volume_gal], vessel, product?",
       "undo": "reverse (while the result has no events)",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3772,7 +3772,7 @@
       "params": "qty_gal, reason, stage?, note",
       "undo": "reverse",
       "confirm": "yes when exceptional above threshold",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "batch_loss_record",
       "exposed": true
     },
@@ -3783,7 +3783,7 @@
       "params": "reason, note",
       "undo": "none",
       "confirm": "yes",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3805,7 +3805,7 @@
       "params": "notes",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": "batch_update",
       "exposed": true
     },
@@ -3816,7 +3816,7 @@
       "params": "volume_l, generation, cell_count?, viability?",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3827,7 +3827,7 @@
       "params": "lot, qty_lb, destination, recipient",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "processing",
       "exposed_by": null,
       "exposed": false
     },
@@ -3838,7 +3838,7 @@
       "params": "batch, package, run_on, volume_in_gal, units_out, co2, abv, materials[]",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": null,
       "exposed": false
     },
@@ -3849,7 +3849,7 @@
       "params": "batch, package, run_on, volume_in_gal, units_out, co2, abv, materials[]",
       "undo": "restore_prior (draft)",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": null,
       "exposed": false
     },
@@ -3860,7 +3860,7 @@
       "params": "— (creates the finished lot with tax class, consumes materials, posts loss)",
       "undo": "reverse (`POST /packaging-runs/{id}/reverse`)",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "packaging_run_post",
       "exposed": true
     },
@@ -3882,7 +3882,7 @@
       "params": "serial, size, ownership, deposit",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "keg_register",
       "exposed": true
     },
@@ -3893,7 +3893,7 @@
       "params": "serial, size, ownership, deposit",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": null,
       "exposed": false
     },
@@ -3904,7 +3904,7 @@
       "params": "finished_lot",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "keg_event",
       "exposed": true
     },
@@ -3915,7 +3915,7 @@
       "params": "serials[], customer?",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "keg_return",
       "exposed": true
     },
@@ -3926,7 +3926,7 @@
       "params": "—",
       "undo": "reverse",
       "confirm": "no",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "keg_event",
       "exposed": true
     },
@@ -3937,7 +3937,7 @@
       "params": "—",
       "undo": "reverse",
       "confirm": "yes (lost)",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "keg_event",
       "exposed": true
     },
@@ -3948,7 +3948,7 @@
       "params": "—",
       "undo": "reverse",
       "confirm": "yes (lost)",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "keg_event",
       "exposed": true
     },
@@ -3959,7 +3959,7 @@
       "params": "—",
       "undo": "none",
       "confirm": "yes",
-      "role": "production",
+      "role": "packaging",
       "exposed_by": "keg_event",
       "exposed": true
     },
@@ -4003,7 +4003,7 @@
       "params": "name, kind, default_destination, permit_number",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "compliance",
+      "role": "sales",
       "exposed_by": "customer_create",
       "exposed": true
     },
@@ -4014,7 +4014,7 @@
       "params": "name, kind, default_destination, permit_number",
       "undo": "restore_prior",
       "confirm": "no",
-      "role": "compliance",
+      "role": "sales",
       "exposed_by": null,
       "exposed": false
     },
@@ -4025,7 +4025,7 @@
       "params": "— (deleted with no orders, standing orders, removals or keg records; otherwise deactivated)",
       "undo": "none",
       "confirm": "yes",
-      "role": "compliance, sales",
+      "role": "sales",
       "exposed_by": null,
       "exposed": false
     },
@@ -4036,7 +4036,7 @@
       "params": "destination_kind, customer?, removed_at, lines[finished_lot, units, kegs[]]",
       "undo": "delete_row",
       "confirm": "no",
-      "role": "compliance",
+      "role": "shipping",
       "exposed_by": "removal_create",
       "exposed": true
     },
@@ -4047,7 +4047,7 @@
       "params": "destination_kind, customer?, removed_at, lines[finished_lot, units, kegs[]]",
       "undo": "restore_prior (draft)",
       "confirm": "no",
-      "role": "compliance",
+      "role": "shipping",
       "exposed_by": null,
       "exposed": false
     },
@@ -4058,7 +4058,7 @@
       "params": "— (ledger removal, tax determination, keg ships)",
       "undo": "reverse (posts a reversing removal)",
       "confirm": "yes (changes tax state)",
-      "role": "compliance",
+      "role": "shipping",
       "exposed_by": "removal_post",
       "exposed": true
     },
@@ -4069,7 +4069,7 @@
       "params": "reason",
       "undo": "none",
       "confirm": "yes",
-      "role": "compliance",
+      "role": "shipping",
       "exposed_by": null,
       "exposed": false
     },
@@ -4080,7 +4080,7 @@
       "params": "customer, lines[]",
       "undo": "delete_row",
       "confirm": "yes (post)",
-      "role": "compliance",
+      "role": "shipping",
       "exposed_by": "removal_create",
       "exposed": true
     },
@@ -4091,7 +4091,7 @@
       "params": "customer, lines[]",
       "undo": "reverse",
       "confirm": "yes (post)",
-      "role": "compliance",
+      "role": "shipping",
       "exposed_by": null,
       "exposed": false
     },
@@ -4157,7 +4157,7 @@
       "params": "new_supplier[name, kind, contact_name?, email?, phone?] (screen only: the New supplier panel of the purchase order form)",
       "undo": "none",
       "confirm": "no",
-      "role": "receiving",
+      "role": "purchasing",
       "exposed_by": null,
       "exposed": false
     },
@@ -4223,7 +4223,7 @@
       "params": "order (the suggested units, batch, vessel and location of the Package screen)",
       "undo": "delete_row (deletes the draft runs)",
       "confirm": "no",
-      "role": "sales",
+      "role": "packaging",
       "exposed_by": "order_package",
       "exposed": true
     },
@@ -4234,7 +4234,7 @@
       "params": "—",
       "undo": "delete_row (deletes the draft removal)",
       "confirm": "no",
-      "role": "sales",
+      "role": "shipping",
       "exposed_by": "order_ship",
       "exposed": true
     },
@@ -4536,7 +4536,7 @@
       ],
       "endpoint": "POST /batches/{id}/readings/save",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "never",
       "undo": {
         "kind": "delete_row",
@@ -4670,7 +4670,7 @@
       ],
       "endpoint": "POST /batches/{id}/additions/save",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "always (no undo endpoint: an addition issues stock from a lot)",
       "undo": {
         "kind": "none",
@@ -4765,7 +4765,7 @@
       ],
       "endpoint": "POST /batches/{id}/stage",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "always (stage moves only go forward; no undo endpoint)",
       "undo": {
         "kind": "none",
@@ -4864,7 +4864,7 @@
       ],
       "endpoint": "POST /batches/{id}/losses/save",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "always (no reversal endpoint; the manifest's 'yes when exceptional above threshold' is a subset)",
       "undo": {
         "kind": "none",
@@ -4916,7 +4916,7 @@
       ],
       "endpoint": "POST /batches/{id}/save (save.php → edit-save.php)",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "never",
       "undo": {
         "kind": "restore_prior",
@@ -5325,7 +5325,7 @@
       ],
       "endpoint": "POST /purchase-orders/save",
       "method": "POST",
-      "role": "receiving",
+      "role": "purchasing",
       "confirm": "never",
       "undo": {
         "kind": "cancel_draft",
@@ -5778,7 +5778,7 @@
       ],
       "endpoint": "POST /transfers/save",
       "method": "POST",
-      "role": "receiving",
+      "role": "inventory",
       "confirm": "never",
       "undo": {
         "kind": "cancel_draft",
@@ -5841,7 +5841,7 @@
       ],
       "endpoint": "POST /counts/save",
       "method": "POST",
-      "role": "receiving",
+      "role": "inventory",
       "confirm": "never",
       "undo": {
         "kind": "cancel_draft",
@@ -5947,7 +5947,7 @@
       ],
       "endpoint": "POST /counts/{id}/lines/save (line_id)",
       "method": "POST",
-      "role": "receiving",
+      "role": "inventory",
       "confirm": "never",
       "undo": {
         "kind": "restore_prior",
@@ -6020,7 +6020,7 @@
       ],
       "endpoint": "POST /kegs/{id}/state (event=fill|clean|mark_lost|found|retire)",
       "method": "POST",
-      "role": "production",
+      "role": "packaging",
       "confirm": "mark_lost and retire (manifest); fill and clean too (no undo endpoint)",
       "undo": {
         "kind": "reverse",
@@ -6106,7 +6106,7 @@
       ],
       "endpoint": "POST /kegs/save",
       "method": "POST",
-      "role": "production",
+      "role": "packaging",
       "confirm": "never",
       "undo": {
         "kind": "delete_row",
@@ -6169,7 +6169,7 @@
       ],
       "endpoint": "POST /kegs/return",
       "method": "POST",
-      "role": "production",
+      "role": "packaging",
       "confirm": "always (no inverse endpoint)",
       "undo": {
         "kind": "none",
@@ -6351,7 +6351,7 @@
       ],
       "endpoint": "POST /removals/save",
       "method": "POST",
-      "role": "compliance",
+      "role": "shipping",
       "confirm": "never",
       "undo": {
         "kind": "delete_row",
@@ -6470,7 +6470,7 @@
       ],
       "endpoint": "POST /customers/save",
       "method": "POST",
-      "role": "compliance",
+      "role": "sales",
       "confirm": "never",
       "undo": {
         "kind": "delete_row",
@@ -6520,7 +6520,7 @@
       ],
       "endpoint": "POST /vessels/{id}/status",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "never",
       "undo": {
         "kind": "restore_prior",
@@ -6612,7 +6612,7 @@
       ],
       "endpoint": "POST /transfers/{id}/post",
       "method": "POST",
-      "role": "receiving",
+      "role": "inventory",
       "confirm": "never",
       "undo": {
         "kind": "reverse",
@@ -6658,7 +6658,7 @@
       ],
       "endpoint": "POST /adjustments/{id}/post",
       "method": "POST",
-      "role": "receiving",
+      "role": "inventory",
       "confirm": "when any line is a write-down",
       "undo": {
         "kind": "reverse",
@@ -6704,7 +6704,7 @@
       ],
       "endpoint": "POST /counts/{id}/submit",
       "method": "POST",
-      "role": "receiving",
+      "role": "inventory",
       "confirm": "always",
       "undo": {
         "kind": "none",
@@ -6750,7 +6750,7 @@
       ],
       "endpoint": "POST /purchase-orders/{id}/approve",
       "method": "POST",
-      "role": "owner",
+      "role": "purchasing",
       "confirm": "always",
       "undo": {
         "kind": "none",
@@ -6795,7 +6795,7 @@
       ],
       "endpoint": "POST /removals/{id}/post",
       "method": "POST",
-      "role": "compliance",
+      "role": "shipping",
       "confirm": "always",
       "undo": {
         "kind": "reverse",
@@ -6842,7 +6842,7 @@
       ],
       "endpoint": "POST /packaging-runs/{id}/post",
       "method": "POST",
-      "role": "production",
+      "role": "packaging",
       "confirm": "never",
       "undo": {
         "kind": "reverse",
@@ -6891,7 +6891,7 @@
       ],
       "endpoint": "POST /press-runs/{id}/post",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "always",
       "undo": {
         "kind": "none",
@@ -6939,7 +6939,7 @@
       ],
       "endpoint": "POST /purchase-orders/{id}/cancel",
       "method": "POST",
-      "role": "receiving",
+      "role": "purchasing",
       "confirm": "always",
       "undo": {
         "kind": "none",
@@ -6984,7 +6984,7 @@
       ],
       "endpoint": "POST /counts/{id}/cancel",
       "method": "POST",
-      "role": "receiving",
+      "role": "inventory",
       "confirm": "always",
       "undo": {
         "kind": "none",
@@ -7100,7 +7100,7 @@
       ],
       "endpoint": "POST /equipment/save",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "never",
       "undo": {
         "kind": "restore_prior",
@@ -7150,7 +7150,7 @@
       ],
       "endpoint": "POST /equipment/{id}/status",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "never",
       "undo": {
         "kind": "restore_prior",
@@ -7374,7 +7374,7 @@
       ],
       "endpoint": "POST /reservations/save",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "never",
       "undo": {
         "kind": "delete_row",
@@ -7419,7 +7419,7 @@
       ],
       "endpoint": "POST /reservations/{id}/cancel",
       "method": "POST",
-      "role": "production",
+      "role": "processing",
       "confirm": "always",
       "undo": {
         "kind": "none",
@@ -7844,7 +7844,7 @@
       ],
       "endpoint": "POST /orders/package-save (use_defaults)",
       "method": "POST",
-      "role": "sales",
+      "role": "packaging",
       "confirm": "never",
       "undo": {
         "kind": "delete_row",
@@ -7884,7 +7884,7 @@
       ],
       "endpoint": "POST /orders/{id}/ship",
       "method": "POST",
-      "role": "sales",
+      "role": "shipping",
       "confirm": "never",
       "undo": {
         "kind": "delete_row",

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/tanks/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/tank-board/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
-$user = require_login();
+$user = require_right('inventory.read');
 $pdo = db();
 $premises = premises_options($pdo);
 $premisesId = request_integer('premises_id');
@@ -16,7 +16,7 @@ $data = [
     'vessels' => find_tank_view($pdo, $premisesId, $kind ?: null),
     'query' => ['premises_id' => $premisesId, 'kind' => $kind],
     'premises' => $premises,
-    'canArrange' => user_can($user, 'production'),
+    'canArrange' => user_has_right($user, 'processing.write'),
 ];
 
 if (is_results_request('tank-view-results')) {

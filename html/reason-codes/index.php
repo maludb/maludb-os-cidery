@@ -8,7 +8,7 @@ $query = list_params('code');
 $appliesTo = request_string('applies_to', 20);
 $appliesTo = in_options($appliesTo, REASON_APPLIES_TO) ? $appliesTo : '';
 $result = find_reason_codes(db(), $query['q'], $query['sort'], $query['page'], $appliesTo ?: null);
-$data = ['result' => $result, 'query' => ['q' => $query['q'], 'sort' => $query['sort'], 'applies_to' => $appliesTo], 'canEdit' => user_can($user, 'compliance')];
+$data = ['result' => $result, 'query' => ['q' => $query['q'], 'sort' => $query['sort'], 'applies_to' => $appliesTo], 'canEdit' => user_has_right($user, 'compliance.write')];
 
 if (is_results_request('reason-codes-list-results')) {
     header('Vary: HX-Request');

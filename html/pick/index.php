@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 
 // Pattern A fragment: the record picker's rows (app/picker.php). GET /pick/?source=<key>&q=&page=&<declared params>.
-// The source names its roles and its filter params; nothing else of the request reaches it. A search is not an action:
+// The source names its rights and its filter params; nothing else of the request reaches it. A search is not an action:
 // nothing is logged. Errors answer a small fragment, never a page, because the answer lands inside the modal.
 $user = require_login();
 $key = preg_replace('/[^a-z0-9_]/', '', request_string('source', 40));
@@ -14,7 +14,7 @@ if ($source === null) {
     echo view('shared/picker-rows.php', ['error' => 'That list does not exist.']);
     exit;
 }
-if (!user_can($user, ...$source['roles'])) {
+if (!user_has_right($user, ...$source['rights'])) {
     http_response_code(403);
     echo view('shared/picker-rows.php', ['error' => 'You do not have permission to choose from this list.']);
     exit;

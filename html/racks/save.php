@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/racks/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $pdo = db();
 $id = request_integer('id');

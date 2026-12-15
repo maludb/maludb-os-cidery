@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/specs/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 
 $id = request_integer('id');

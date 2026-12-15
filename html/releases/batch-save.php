@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/releases/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That batch does not exist.');
 $context = find_batch_release_context($pdo, $id) ?: not_found('That batch does not exist.');

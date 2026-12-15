@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/fulfillment.php';
 // Only draft runs are deleted; a run already posted stays and is reported.
 require_post();
 verify_csrf();
-$user = require_role('sales', 'production');
+$user = require_right('packaging.write');
 $pdo = db();
 $numbers = array_values(array_filter(array_map(static fn($n) => mb_substr(trim((string) $n), 0, 40), is_array($_POST['runs'] ?? null) ? $_POST['runs'] : [])));
 $deleted = [];

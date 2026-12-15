@@ -11,7 +11,8 @@ log_screen_entered('dashboard');
 $pdo = db();
 render_screen('Dashboard', 'dashboard', view('dashboard/page.php', [
     'stats'  => dashboard_stats($pdo),
-    'recent' => recent_activity($pdo, 10),
+    'user'   => $user,
+    'recent' => user_has_right($user, 'activity.read') ? recent_activity($pdo, 10) : null,
     'orders' => orders_dashboard_stats($pdo),
     'planning' => planning_dashboard_stats($pdo),
 ]));

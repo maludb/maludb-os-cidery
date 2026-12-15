@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/features/auth/queries.php';
 
-const ROLE_RANK = ['viewer' => 0, 'compliance' => 1, 'quality' => 1, 'receiving' => 1, 'production' => 1, 'sales' => 1, 'owner' => 9];
+/** The role that holds every right (the catalogue's is_admin role; the kernel's super-admin holds it everywhere). */
+const ADMIN_ROLE = 'admin';
 
 /** The signed-in user for this request, or null. Cached per request. */
 function current_user(): ?array
@@ -56,34 +57,118 @@ function require_login(): array
     return $user;
 }
 
-/** Owner can do everything; otherwise the user's role must be one of $roles. */
-function require_role(string ...$roles): array
+// ---- roles and rights (db/024_roles.sql; docs/20-user-roles.md) -----------------------------------------------------
+// A role is (application, function): the application is this one, the function is the key ("purchasing"). A person
+// holds a SET of roles (users.roles — standalone from the Users screen, under the OS from the kernel's grant). What a
+// role gives is the catalogue's to say (app.app_role_rights); every gate asks for a RIGHT, never for a role's name.
+
+/** The role keys this user holds. */
+function user_roles(array $user): array
+{
+    $raw = trim((string) ($user['roles'] ?? ''), '{}');
+    $held = $raw === '' ? [] : array_values(array_filter(array_map(static fn(string $r): string => trim($r, '" '), explode(',', $raw))));
+    if ($held === [] && ($user['role'] ?? '') !== '') {
+        $held = [(string) $user['role']];                   // a row written before db/024 backfilled the set
+    }
+    return $held;
+}
+
+/** The catalogue, read once per request: ['roles' => [key => name], 'rights' => [role key => [right keys]]]. */
+function role_catalogue(): array
+{
+    static $catalogue = null;
+    if ($catalogue === null) {
+        $catalogue = ['roles' => [], 'rights' => []];
+        foreach (db()->query('SELECT role_key, name FROM app.app_roles ORDER BY sort_order, role_key') as $row) {
+            $catalogue['roles'][$row['role_key']] = $row['name'];
+            $catalogue['rights'][$row['role_key']] = [];
+        }
+        foreach (db()->query('SELECT role_key, right_key FROM app.app_role_rights') as $row) {
+            $catalogue['rights'][$row['role_key']][] = $row['right_key'];
+        }
+    }
+    return $catalogue;
+}
+
+/** The application part of every role here ("cidery"). */
+function role_application(): string
+{
+    return (string) config('os.app_key', 'cidery');
+}
+
+/** A role as people read it: "cidery, purchasing". */
+function role_label(string $roleKey): string
+{
+    return role_application() . ', ' . $roleKey;
+}
+
+/** The one role users.role carries (lists, sorting): admin first, then the catalogue's order, viewer last. */
+function primary_role(array $roles): string
+{
+    $order = array_keys(role_catalogue()['roles']);
+    usort($order, static fn(string $a, string $b): int => [$a !== ADMIN_ROLE, $a === 'viewer'] <=> [$b !== ADMIN_ROLE, $b === 'viewer']);
+    foreach ($order as $candidate) {
+        if (in_array($candidate, $roles, true)) {
+            return $candidate;
+        }
+    }
+    return 'viewer';
+}
+
+/** A pg text[] literal of role keys (keys are [a-z0-9_], so no quoting is needed). */
+function roles_literal(array $roles): string
+{
+    return '{' . implode(',', array_filter($roles, static fn($r): bool => is_string($r) && preg_match('/^[a-z][a-z0-9_]{0,39}$/', $r) === 1)) . '}';
+}
+
+/**
+ * The roles a form or an action names: roles[] (checkboxes), or `roles` / `role` as one key or a comma list
+ * ("purchasing, receiving" — "cidery, purchasing" reads the same). Only roles the catalogue offers, in its order.
+ */
+function request_roles(): array
+{
+    $raw = $_POST['roles'] ?? $_POST['role'] ?? [];
+    $named = is_array($raw) ? $raw : preg_split('/[\s,;]+/', (string) $raw);
+    $named = array_map(static fn($r): string => strtolower(trim((string) $r)), $named);
+    return array_values(array_filter(array_keys(role_catalogue()['roles']), static fn(string $key): bool => in_array($key, $named, true)));
+}
+
+/** Every right this user's roles give. */
+function user_rights(array $user): array
+{
+    static $cache = [];
+    $key = (int) ($user['id'] ?? 0) . ':' . ($user['roles'] ?? '') . ':' . ($user['role'] ?? '');
+    if (!isset($cache[$key])) {
+        $rights = [];
+        $catalogue = role_catalogue()['rights'];
+        foreach (user_roles($user) as $role) {
+            foreach ($catalogue[$role] ?? [] as $right) {
+                $rights[$right] = true;
+            }
+        }
+        $cache[$key] = $rights;
+    }
+    return array_keys($cache[$key]);
+}
+
+/** Does the user hold ANY of these rights? With none named: the admin right. */
+function user_has_right(array $user, string ...$rights): bool
+{
+    $held = user_rights($user);
+    if (in_array('cidery.admin', $held, true)) {
+        return true;
+    }
+    return array_intersect($held, $rights) !== [];
+}
+
+/** The signed-in user, who must hold ANY of these rights (none named: the admin right) — else 403. */
+function require_right(string ...$rights): array
 {
     $user = require_login();
-    if ($user['role'] === 'owner' || in_array($user['role'], $roles, true)) {
+    if (user_has_right($user, ...$rights)) {
         return $user;
     }
     forbidden();
-}
-
-function user_can(array $user, string ...$roles): bool
-{
-    if ($user['role'] === 'owner' || in_array($user['role'], $roles, true)) {
-        return true;
-    }
-    // Under the OS a person may hold SEVERAL of Cidery's roles (users.os_roles, from the kernel's grant).
-    $held = user_os_roles($user);
-    return in_array('owner', $held, true) || array_intersect($held, $roles) !== [];
-}
-
-/** The set of Cidery roles the kernel granted this user (empty when standalone or not yet told). */
-function user_os_roles(array $user): array
-{
-    $raw = (string) ($user['os_roles'] ?? '');
-    if ($raw === '' || $raw === '{}') {
-        return [];
-    }
-    return array_values(array_filter(explode(',', trim($raw, '{}'))));
 }
 
 function normalize_email(string $email): string
@@ -289,7 +374,7 @@ function os_action_token_user(string $token): ?int
             $pdo->beginTransaction();
             try {
                 $user = insert_user($pdo, 'agent-' . $memberId . '@os.invalid', $name, $role, 'active', null, true);
-                $pdo->prepare("UPDATE app.users SET os_member_id = :m, os_member_kind = 'agent', os_roles = CAST(:rs AS text[]), os_capability = :c, os_synced_at = now() WHERE id = :id")
+                $pdo->prepare("UPDATE app.users SET os_member_id = :m, os_member_kind = 'agent', roles = CAST(:rs AS text[]), os_roles = CAST(:rs AS text[]), os_capability = :c, os_synced_at = now() WHERE id = :id")
                     ->execute(['m' => $memberId, 'rs' => '{' . implode(',', $osRoles) . '}', 'c' => $capability, 'id' => (int) $user['id']]);
                 log_activity($pdo, 'agent_admitted', 'user', (int) $user['id'], $name, null, ['os_member_id' => $memberId, 'roles' => $osRoles], ['run_id' => $runId], null, 'agent', (int) $user['id'], 'agent/' . $memberId . ' ' . $name);
                 $pdo->commit();

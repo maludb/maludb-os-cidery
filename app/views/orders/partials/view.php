@@ -1,7 +1,7 @@
 <?php /** @var array $order  @var array $lines  @var array $runs  @var array $removals  @var array $user  @var bool $canPrice */
 $id = (int) $order['id'];
 $status = $order['status'];
-$canEdit = user_can($user, 'sales');
+$canEdit = user_has_right($user, 'sales.write');
 $money = static fn($value) => $value === null ? '—' : '$' . number_format((float) $value, 2);
 $shippedAny = (int) $order['units_shipped'] > 0 || array_sum(array_map('intval', array_column($lines, 'units_in_packaging_runs'))) > 0;
 $actions = '';
@@ -12,10 +12,10 @@ if ($status === 'draft' && $canEdit) {
     $actions .= '<button type="button" class="btn btn-primary" id="order-view-confirm-btn" hx-post="/orders/' . e($id) . '/confirm" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-circle me-2"></i><span>Confirm</span></button>';
 }
 $fulfilling = in_array($status, ['confirmed', 'in_fulfillment'], true) && (int) $order['units_open'] > 0;
-if ($fulfilling && user_can($user, 'sales', 'production')) {
+if ($fulfilling && user_has_right($user, 'packaging.write')) {
     $actions .= nav_button('order-view-package-btn', '/orders/' . $id . '/package', 'Package', 'feather-box', 'btn btn-light-brand');
 }
-if ($fulfilling && user_can($user, 'sales', 'compliance')) {
+if ($fulfilling && user_has_right($user, 'shipping.write', 'compliance.write')) {
     $actions .= '<button type="button" class="btn btn-primary" id="order-view-ship-btn" hx-post="/orders/' . e($id) . '/ship" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-truck me-2"></i><span>Ship</span></button>';
 }
 if (in_array($status, ['confirmed', 'in_fulfillment', 'shipped'], true) && $canEdit) {

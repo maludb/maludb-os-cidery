@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/removals/queries.php';
 // removal-add / return-add (?direction=in) / removal-edit. With ?refresh=1 the form re-renders from the
 // submitted values (Pattern A on destination, customer and location changes) so hidden fields and lot
 // choices follow the destination.
-$user = require_role('compliance');
+$user = require_right('shipping.write', 'compliance.write');
 $pdo = db();
 $id = request_integer('id');
 $tz = new DateTimeZone((string) config('app.timezone'));

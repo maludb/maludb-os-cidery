@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/mcp-tokens/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $input = ['name' => request_string('name', 80), 'scope' => request_string('scope', 20)];
 $pdo = db();

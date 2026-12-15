@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/lots/queries.php';
 
-$user = require_login();
+$user = require_right('receiving.read');
 $query = list_params('-lot_number');
 $qualityStatus = request_string('quality_status', 20);
 $qualityStatus = in_options($qualityStatus, LOT_STATUSES) ? $qualityStatus : '';

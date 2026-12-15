@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/transfers/queries.php';
 
 // Pattern A fragment: the destination select, limited to the source's tax state, plus fresh lines for the source.
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $locations = inventory_locations(db());
 $fromId = request_integer('from_location_id');
 $from = $fromId !== null ? ($locations[$fromId] ?? null) : null;

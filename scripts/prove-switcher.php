@@ -10,7 +10,7 @@ $pdo = db();
 // the first super-admin the kernel knows, as this application's user row (any user row will do: only os_member_id matters)
 $kernelMember = 1;
 $pdo->exec('UPDATE app.users SET os_member_id = NULL, os_capability = NULL WHERE os_member_id = 1');   // an aborted earlier run
-$uid = (int) $pdo->query("SELECT id FROM app.users WHERE role = 'owner' ORDER BY id LIMIT 1")->fetchColumn();
+$uid = (int) $pdo->query("SELECT id FROM app.users WHERE 'admin' = ANY (roles) ORDER BY id LIMIT 1")->fetchColumn();
 $pdo->prepare("UPDATE app.users SET os_member_id = :m, os_capability = 'admin' WHERE id = :id")->execute(['m' => $kernelMember, 'id' => $uid]);
 $_SESSION['user_id'] = $uid;
 os_session_open($pdo, $kernelMember, session_id());          // under the OS a session lives only while listed

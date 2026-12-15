@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/reason-codes/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('compliance');
+$user = require_right('compliance.write');
 
 $id = request_integer('id');
 $threshold = post_decimal('requires_approval_above');

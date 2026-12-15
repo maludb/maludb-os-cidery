@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/lab/queries.php';
 
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 $input = ['target_kind' => 'batch', 'target_id' => null, 'measurement_type_code' => request_string('measurement', 30), 'value' => request_string('value', 20),
     'taken_at' => (new DateTimeImmutable('now', new DateTimeZone((string) config('app.timezone'))))->format('Y-m-d\TH:i'), 'stage_code' => '', 'method' => '', 'note' => ''];

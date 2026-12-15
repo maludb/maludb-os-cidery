@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 
-$user = require_login();
+$user = require_right('purchasing.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That purchase order does not exist.');
 $order = find_purchase_order($pdo, $id) ?? not_found('That purchase order does not exist.');

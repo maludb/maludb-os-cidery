@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/fulfillment.php';
 
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That packaging run does not exist.');
 $run = find_packaging_run($pdo, $id) ?? not_found('That packaging run does not exist.');

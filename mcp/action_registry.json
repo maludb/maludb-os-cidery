@@ -1,6 +1,6 @@
 {
     "generated_from": "config/manifest.json (docs/05-action-manifest.md)",
-    "generated_at": "2026-10-08T14:48:25+00:00",
+    "generated_at": "2026-12-15T15:52:01+00:00",
     "screens": {
         "dashboard": {
             "screen": "dashboard",
@@ -1746,7 +1746,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "adjustment.approve",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "adjustments/approve.php"
         },
@@ -1794,7 +1794,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "adjustment.create",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "adjustments/save.php"
         },
@@ -1816,7 +1816,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "adjustment.post",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "adjustments/post.php"
         },
@@ -1958,7 +1958,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.addition_record",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/additions-save.php"
         },
@@ -1992,7 +1992,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.blend",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/blend-save.php"
         },
@@ -2026,7 +2026,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.dump",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/dump-save.php"
         },
@@ -2070,7 +2070,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.loss_record",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/losses-save.php"
         },
@@ -2122,7 +2122,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.pitch",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/save.php"
         },
@@ -2164,7 +2164,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.reading_record",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/readings-save.php"
         },
@@ -2238,7 +2238,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.split",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/split-save.php"
         },
@@ -2270,7 +2270,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.stage_move",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/stage-save.php"
         },
@@ -2342,7 +2342,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.transfer",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/transfer-save.php"
         },
@@ -2370,7 +2370,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "batch.update",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/save.php"
         },
@@ -2392,7 +2392,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "client.settings_update",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "settings/client-save.php"
         },
@@ -2456,7 +2456,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "count.approve",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "counts/approve.php"
         },
@@ -2478,7 +2478,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "count.cancel",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "counts/cancel.php"
         },
@@ -2518,7 +2518,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "count_line.record",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "counts/lines-save.php"
         },
@@ -2546,7 +2546,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "count.start",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "counts/save.php"
         },
@@ -2568,7 +2568,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "count.submit",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "counts/submit.php"
         },
@@ -2608,7 +2608,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "customer.create",
-            "who": "compliance",
+            "who": "sales",
             "built": true,
             "controller": "customers/save.php"
         },
@@ -2634,7 +2634,7 @@
             "approval": "deletion",
             "fixed": [],
             "log_event": "customer.delete",
-            "who": "compliance, sales",
+            "who": "sales",
             "built": true,
             "controller": "customers/delete.php"
         },
@@ -2674,7 +2674,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "customer.update",
-            "who": "compliance",
+            "who": "sales",
             "built": true,
             "controller": "customers/save.php"
         },
@@ -2732,7 +2732,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "equipment.create",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "equipment/save.php"
         },
@@ -2754,7 +2754,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "equipment_reservation.cancel",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "reservations/cancel.php"
         },
@@ -2860,7 +2860,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "equipment_reservation.update",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "reservations/save.php"
         },
@@ -2960,7 +2960,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "equipment.reserve",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "reservations/save.php"
         },
@@ -2988,7 +2988,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "equipment.set_status",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "equipment/status.php"
         },
@@ -3046,7 +3046,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "equipment.update",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "equipment/save.php"
         },
@@ -3208,7 +3208,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "item_class.create",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "item-classes/save.php"
         },
@@ -3234,7 +3234,7 @@
             "approval": "deletion",
             "fixed": [],
             "log_event": "item_class.delete",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "item-classes/delete.php"
         },
@@ -3286,7 +3286,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "item_class.update",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "item-classes/save.php"
         },
@@ -3338,7 +3338,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "item.create",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "items/save.php"
         },
@@ -3372,7 +3372,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "item_unit.add",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "items/units-save.php"
         },
@@ -3424,7 +3424,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "item.update",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "items/save.php"
         },
@@ -3448,7 +3448,7 @@
                 "event": "clean"
             },
             "log_event": "keg.clean",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/state.php"
         },
@@ -3478,7 +3478,7 @@
                 "event": "fill"
             },
             "log_event": "keg.fill",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/state.php"
         },
@@ -3500,7 +3500,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "keg.found",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/state.php"
         },
@@ -3522,7 +3522,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "keg.mark_lost",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/state.php"
         },
@@ -3562,7 +3562,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "keg.register",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/save.php"
         },
@@ -3586,7 +3586,7 @@
                 "event": "retire"
             },
             "log_event": "keg.retire",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/state.php"
         },
@@ -3612,7 +3612,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "keg.return",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/return.php"
         },
@@ -3652,7 +3652,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "keg.update",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "kegs/save.php"
         },
@@ -3736,7 +3736,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "location.create",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "locations/save.php"
         },
@@ -3776,7 +3776,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "location.update",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "locations/save.php"
         },
@@ -3928,7 +3928,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "mcp.token_create",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "settings/mcp-tokens-save.php"
         },
@@ -3950,7 +3950,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "mcp.token_revoke",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "settings/mcp-tokens-revoke.php"
         },
@@ -4218,7 +4218,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "order.package",
-            "who": "sales",
+            "who": "packaging",
             "built": true,
             "controller": "orders/package-save.php"
         },
@@ -4240,7 +4240,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "order.ship",
-            "who": "sales",
+            "who": "shipping",
             "built": true,
             "controller": "orders/ship.php"
         },
@@ -4352,7 +4352,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "overhead.rate_set",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "standard-costs/overhead-save.php"
         },
@@ -4398,7 +4398,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "packaging_config.create",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "packaging-configs/save.php"
         },
@@ -4444,7 +4444,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "packaging_config.update",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "packaging-configs/save.php"
         },
@@ -4508,7 +4508,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "packaging_run.create",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "packaging-runs/save.php"
         },
@@ -4534,7 +4534,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "packaging_run.post",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "packaging-runs/post.php"
         },
@@ -4598,7 +4598,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "packaging_run.update",
-            "who": "production",
+            "who": "packaging",
             "built": true,
             "controller": "packaging-runs/save.php"
         },
@@ -4620,7 +4620,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "po.approve",
-            "who": "owner",
+            "who": "purchasing",
             "built": true,
             "controller": "purchase-orders/approve.php"
         },
@@ -4642,7 +4642,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "po.cancel",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "purchase-orders/cancel.php"
         },
@@ -4670,7 +4670,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "po.close_short",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "purchase-orders/close-short.php"
         },
@@ -4718,7 +4718,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "po.create",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "purchase-orders/save.php"
         },
@@ -4756,7 +4756,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "po.supplier_quick",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "purchase-orders/supplier-quick.php"
         },
@@ -4804,7 +4804,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "po.update",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "purchase-orders/save.php"
         },
@@ -4844,7 +4844,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "pomace.disposition_record",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "dispositions/save.php"
         },
@@ -4884,7 +4884,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "premises.create",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "premises/save.php"
         },
@@ -4924,7 +4924,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "premises.update",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "premises/save.php"
         },
@@ -4992,7 +4992,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "press_run.create",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "press-runs/save.php"
         },
@@ -5018,7 +5018,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "press_run.post",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "press-runs/post.php"
         },
@@ -5086,7 +5086,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "press_run.update",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "press-runs/save.php"
         },
@@ -5138,7 +5138,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "product.create",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "products/save.php"
         },
@@ -5160,7 +5160,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "product.retire",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "products/retire.php"
         },
@@ -5212,7 +5212,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "product.update",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "products/save.php"
         },
@@ -5234,7 +5234,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "production_order.cancel",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "production-orders/cancel.php"
         },
@@ -5256,7 +5256,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "production_order.close",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "production-orders/close.php"
         },
@@ -5306,7 +5306,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "production_order.create",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "production-orders/save.php"
         },
@@ -5332,7 +5332,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "production_order.release",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "production-orders/release.php"
         },
@@ -5382,7 +5382,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "production_order.update",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "production-orders/save.php"
         },
@@ -5440,7 +5440,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "rack.create",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "racks/save.php"
         },
@@ -5468,7 +5468,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "rack.update",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "racks/save.php"
         },
@@ -5786,7 +5786,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "recipe.activate",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "recipes/activate.php"
         },
@@ -5818,7 +5818,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "recipe.create_draft",
-            "who": "production",
+            "who": "processing",
             "built": false,
             "controller": null
         },
@@ -5858,7 +5858,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "recipe.update_draft",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "recipes/save.php"
         },
@@ -5904,7 +5904,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "removal.create",
-            "who": "compliance",
+            "who": "shipping",
             "built": true,
             "controller": "removals/save.php"
         },
@@ -5930,7 +5930,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "removal.post",
-            "who": "compliance",
+            "who": "shipping",
             "built": true,
             "controller": "removals/post.php"
         },
@@ -5958,7 +5958,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "removal.reverse",
-            "who": "compliance",
+            "who": "shipping",
             "built": true,
             "controller": "removals/reverse.php"
         },
@@ -6004,7 +6004,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "removal.update",
-            "who": "compliance",
+            "who": "shipping",
             "built": true,
             "controller": "removals/save.php"
         },
@@ -6032,7 +6032,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "return.create",
-            "who": "compliance",
+            "who": "shipping",
             "built": false,
             "controller": null
         },
@@ -6060,7 +6060,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "return.post",
-            "who": "compliance",
+            "who": "shipping",
             "built": false,
             "controller": null
         },
@@ -6240,7 +6240,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "standard_cost.set",
-            "who": "owner",
+            "who": "admin",
             "built": true,
             "controller": "standard-costs/save.php"
         },
@@ -6300,7 +6300,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "supplier.create",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "suppliers/save.php"
         },
@@ -6326,7 +6326,7 @@
             "approval": "deletion",
             "fixed": [],
             "log_event": "supplier.delete",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "suppliers/delete.php"
         },
@@ -6372,7 +6372,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "supplier_item.add",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "suppliers/items-save.php"
         },
@@ -6406,7 +6406,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "supplier.update",
-            "who": "receiving",
+            "who": "purchasing",
             "built": true,
             "controller": "suppliers/save.php"
         },
@@ -6440,7 +6440,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "tank.position_set",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "tanks/position.php"
         },
@@ -6482,7 +6482,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "transfer.create",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "transfers/save.php"
         },
@@ -6504,7 +6504,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "transfer.post",
-            "who": "receiving",
+            "who": "inventory",
             "built": true,
             "controller": "transfers/post.php"
         },
@@ -6650,7 +6650,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "vessel.create",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "vessels/save.php"
         },
@@ -6678,7 +6678,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "vessel.set_status",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "vessels/status.php"
         },
@@ -6718,7 +6718,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "vessel.update",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "vessels/save.php"
         },
@@ -6830,7 +6830,7 @@
             "approval": null,
             "fixed": [],
             "log_event": "yeast.harvest_record",
-            "who": "production",
+            "who": "processing",
             "built": true,
             "controller": "batches/yeast-save.php"
         }

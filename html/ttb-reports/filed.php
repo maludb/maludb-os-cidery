@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/ttb-reports/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('compliance');
+$user = require_right('compliance.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That report does not exist.');
 $tz = new DateTimeZone((string) config('app.timezone'));

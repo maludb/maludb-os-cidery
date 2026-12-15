@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role();
+$user = require_right('purchasing.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That purchase order does not exist.');
 $order = find_purchase_order($pdo, $id) ?? not_found('That purchase order does not exist.');

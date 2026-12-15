@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/counts/queries.php';
 // Add a line for a lot found that had no expected balance; returns the refreshed sheet.
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That count does not exist.');
 $itemId = request_integer('item_id') ?? 0;

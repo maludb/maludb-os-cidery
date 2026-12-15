@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/reservations/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That press run does not exist.');
 $run = find_press_run($pdo, $id) ?? not_found('That press run does not exist.');

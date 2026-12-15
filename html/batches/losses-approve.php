@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/batches/queries.php';
 // Approval reviews a recorded loss, so it is allowed on a batch that is no longer active.
 require_post();
 verify_csrf();
-$user = require_role('compliance');
+$user = require_right('compliance.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That batch does not exist.');
 $lossId = request_integer('sub_id') ?? not_found('That loss does not exist.');

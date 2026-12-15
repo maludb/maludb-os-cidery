@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/mcp-tokens/queries.php';
 // "mcp-tokens" as sub_id (the feature is "settings").
 require_post();
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $pdo = db();
 $id = request_integer('sub_id') ?? request_integer('id') ?? not_found('That token does not exist.');

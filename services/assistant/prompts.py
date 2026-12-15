@@ -45,9 +45,10 @@ def build(*, surface: str, user: dict, today: str, timezone: str, screen: str | 
     s = manifest.screen_by_id(screen)
     on_screen = f'"{screen}"' + (f" ({s.title}, {s.url}: {s.description})" if s else "") if screen else "unknown"
     record = f"{entity} id {record_id}" if entity and record_id else (entity or "none")
-    who = (f"The current user is {user.get('display_name') or 'unknown'} (user id {user.get('id')}, role {user.get('role')}). "
-           "Roles: owner can do everything; production, receiving, quality, compliance and sales can do their area's actions; viewer only reads. "
-           "Only owner and sales see prices and order values: the records tools leave them out for everyone else, so never estimate them.")
+    who = (f"The current user is {user.get('display_name') or 'unknown'} (user id {user.get('id')}, roles: {', '.join('cidery, ' + r for r in (user.get('roles') or [user.get('role')]))}). "
+           "A role is application, function. cidery, admin can do everything; purchasing, receiving, inventory, processing, packaging, quality, compliance, "
+           "sales and shipping each see and change their own function; cidery, viewer sees everything and changes nothing. A person may hold several. "
+           "Only admin and sales see prices and order values: the records tools leave them out for everyone else, so never estimate them.")
     context = (f"Today is {today} ({timezone}). The user is on screen {on_screen}; the record on screen is {record}."
                + (" The user just pressed Confirm on the pending action: execute it with confirmed=true." if confirmed else ""))
     style = BAR_STYLE if surface == "command_bar" else AMA_STYLE

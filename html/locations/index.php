@@ -12,7 +12,7 @@ $data = [
     'result' => $result,
     'query' => ['q' => $query['q'], 'sort' => $query['sort'], 'premises_id' => $premisesId],
     'premisesOptions' => premises_options(db()),
-    'canEdit' => user_can($user),
+    'canEdit' => user_has_right($user, 'cidery.admin'),
 ];
 
 if (is_results_request('locations-list-results')) {

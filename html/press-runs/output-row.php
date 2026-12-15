@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/press-runs/queries.php';
 
 // Pattern A fragment: one output row; re-rendered when its kind changes (juice → item, gal, brix, vessel; pomace → item, weight, location).
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $raw = is_array($_GET['outputs'][$n] ?? null) ? $_GET['outputs'][$n] : [];

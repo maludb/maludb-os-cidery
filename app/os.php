@@ -193,30 +193,33 @@ function os_end_member_sessions(PDO $pdo, int $memberId, string $by): int
 
 // ---- people: the link between app.users and the kernel's members (os-adopt adapter.md §3, §6) --------------------
 
-/** Cidery's roles in precedence order for the one `users.role` column (owner first). */
-const OS_ROLE_PRECEDENCE = ['owner', 'production', 'receiving', 'quality', 'compliance', 'sales', 'viewer'];
+/** Role keys the kernel may still name from before db/024 (a grant made on a withdrawn role) → what they are now. */
+const OS_LEGACY_ROLES = ['owner' => ['admin'], 'production' => ['processing', 'packaging']];
 
-/** [role, os_roles] from what the kernel said: its roles (filtered to ours), the capability, the business role. */
+/**
+ * [role, roles] from what the kernel said: its role keys (only those the catalogue offers — roles-and-rights.md §4),
+ * the capability, the business role. `role` is the first of the set (users.role); the set is what is enforced.
+ */
 function os_roles_from_kernel(array $roles, ?string $capability, string $businessRole, ?string $currentRole): array
 {
-    $known = array_values(array_intersect(array_unique(array_map('strval', $roles)), OS_ROLE_PRECEDENCE));
-    if ($businessRole === 'super_admin' && !in_array('owner', $known, true)) {
-        $known[] = 'owner';                                  // the kernel's super-admin runs every application
-    }
-    if ($known === [] && $capability === 'admin') {
-        $known[] = 'owner';
-    }
-    if ($known === [] && $capability !== null) {
-        $known[] = $currentRole !== null && $currentRole !== 'owner' && in_array($currentRole, OS_ROLE_PRECEDENCE, true) ? $currentRole : 'viewer';
-    }
-    $role = 'viewer';
-    foreach (OS_ROLE_PRECEDENCE as $candidate) {
-        if (in_array($candidate, $known, true)) {
-            $role = $candidate;
-            break;
+    $offered = array_keys(role_catalogue()['roles']);
+    $named = [];
+    foreach (array_unique(array_map('strval', $roles)) as $key) {
+        foreach (OS_LEGACY_ROLES[$key] ?? [$key] as $now) {
+            $named[] = $now;
         }
     }
-    return [$role, $known];
+    $known = array_values(array_intersect($offered, $named));
+    if ($businessRole === 'super_admin' && !in_array(ADMIN_ROLE, $known, true)) {
+        $known[] = ADMIN_ROLE;                               // the kernel's super-admin runs every application
+    }
+    if ($known === [] && $capability === 'admin') {
+        $known[] = ADMIN_ROLE;
+    }
+    if ($known === [] && $capability !== null) {             // a grant that names no role: what they had here, never admin
+        $known[] = $currentRole !== null && $currentRole !== ADMIN_ROLE && in_array($currentRole, $offered, true) ? $currentRole : 'viewer';
+    }
+    return [primary_role($known), $known];
 }
 
 function os_user_for_member(PDO $pdo, int $memberId): ?array
@@ -254,7 +257,7 @@ function os_link_user(PDO $pdo, int $memberId, array $claims): array
     [$role, $osRoles] = os_roles_from_kernel(is_array($claims['roles'] ?? null) ? $claims['roles'] : [], $capability,
         (string) ($claims['business_role'] ?? 'user'), (string) $user['role']);
     $pdo->prepare('UPDATE app.users SET os_member_id = :m, display_name = :n, email = COALESCE(NULLIF(:e, \'\'), email), status = \'active\',
-                          role = :r, os_roles = CAST(:rs AS text[]), os_capability = :c, os_synced_at = now(), email_verified_at = COALESCE(email_verified_at, now())
+                          role = :r, roles = CAST(:rs AS text[]), os_roles = CAST(:rs AS text[]), os_capability = :c, os_synced_at = now(), email_verified_at = COALESCE(email_verified_at, now())
                     WHERE id = :id')
         ->execute(['m' => $memberId, 'n' => $name, 'e' => $email, 'r' => $role, 'rs' => '{' . implode(',', $osRoles) . '}', 'c' => $capability, 'id' => (int) $user['id']]);
     return find_user($pdo, (int) $user['id']);
@@ -290,7 +293,8 @@ function os_apply_access_row(PDO $pdo, array $a): bool
     $capability = in_array($a['capability'] ?? null, ['read', 'write', 'admin'], true) ? (string) $a['capability'] : null;
     [$role, $osRoles] = $capability === null ? [(string) $user['role'], []]
         : os_roles_from_kernel(is_array($a['roles'] ?? null) ? $a['roles'] : [], $capability, (string) ($a['business_role'] ?? 'user'), (string) $user['role']);
-    $pdo->prepare('UPDATE app.users SET role = :r, os_roles = CAST(:rs AS text[]), os_capability = :c, os_synced_at = now() WHERE id = :id')
+    // Nothing held: the roles last enforced stay on the row (nobody is admitted without a capability); os_roles says none.
+    $pdo->prepare('UPDATE app.users SET role = :r, ' . ($capability === null ? '' : 'roles = CAST(:rs AS text[]), ') . 'os_roles = CAST(:rs AS text[]), os_capability = :c, os_synced_at = now() WHERE id = :id')
         ->execute(['r' => $role, 'rs' => '{' . implode(',', $osRoles) . '}', 'c' => $capability, 'id' => (int) $user['id']]);
     if ($capability === null) {
         os_end_member_sessions($pdo, $memberId, 'directory');

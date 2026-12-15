@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/removals/queries.php';
 
 // Pattern A readback: tax determination recomputed from the form's current lines.
-$user = require_login();
+$user = require_right('shipping.read');
 $pdo = db();
 $direction = request_string('direction', 3) === 'in' ? 'in' : 'out';
 $dest = request_string('destination_kind', 30);

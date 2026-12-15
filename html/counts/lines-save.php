@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/counts/queries.php';
 // Pattern C: record one counted quantity and return the refreshed sheet row.
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That count does not exist.');
 $count = find_count_line_owner($pdo, $id);

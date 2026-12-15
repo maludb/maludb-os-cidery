@@ -1,6 +1,6 @@
 <?php /** @var array $customer  @var array $removals  @var array $kegs  @var array $user  @var array $orders  @var array $history */
 $id = (int) $customer['id'];
-$canEdit = user_can($user, 'compliance');
+$canEdit = user_has_right($user, 'sales.write', 'compliance.write');
 $out = array_values(array_filter($removals, static fn($r) => $r['direction'] === 'out'));
 $returns = array_values(array_filter($removals, static fn($r) => $r['direction'] === 'in'));
 $actions = '';
@@ -10,7 +10,7 @@ if ($canEdit) {
     $actions .= nav_button('customer-view-return-btn', '/removals/new?direction=in&customer=' . rawurlencode($customer['name']), 'Add return', 'feather-log-in', 'btn btn-light-brand');
 }
 // Delete with no history; with history, deactivate (the same endpoint decides). Sales may do this too.
-if (user_can($user, 'compliance', 'sales') && ($history === [] || $customer['active'])) {
+if (user_has_right($user, 'sales.write', 'compliance.write') && ($history === [] || $customer['active'])) {
     $actions .= $history === []
         ? '<button type="button" class="btn btn-light-brand" id="customer-view-delete-btn" hx-post="/customers/' . e($id) . '/delete" hx-target="#page-content" hx-swap="innerHTML" hx-confirm="Delete ' . e($customer['name']) . '? It has no orders, removals or kegs, so it is removed for good."><i class="feather-trash-2 me-2"></i><span>Delete</span></button>'
         : '<button type="button" class="btn btn-light-brand" id="customer-view-delete-btn" hx-post="/customers/' . e($id) . '/delete" hx-target="#page-content" hx-swap="innerHTML" hx-confirm="' . e($customer['name']) . ' has history (' . e(history_summary($history)) . '), so it cannot be deleted. Deactivate it instead?"><i class="feather-slash me-2"></i><span>Deactivate</span></button>';
@@ -94,8 +94,8 @@ $removalTable = static function (array $rows, string $key, string $empty): strin
                         </div>
                     </div>
                     <div class="tab-pane fade" id="customer-view-pane-orders" role="tabpanel"><?= view('orders/partials/embedded-table.php', [
-                        'prefix' => 'customer-view', 'result' => $orders, 'canPrice' => user_can($user, 'sales'), 'empty' => 'No orders from this customer yet.',
-                        'newUrl' => user_can($user, 'sales') && $customer['active'] ? '/orders/new?customer=' . rawurlencode($customer['name']) : null,
+                        'prefix' => 'customer-view', 'result' => $orders, 'canPrice' => user_has_right($user, 'sales.write'), 'empty' => 'No orders from this customer yet.',
+                        'newUrl' => user_has_right($user, 'sales.write') && $customer['active'] ? '/orders/new?customer=' . rawurlencode($customer['name']) : null,
                     ]) ?></div>
                     <div class="tab-pane fade" id="customer-view-pane-returns" role="tabpanel"><?= $removalTable($returns, 'returns', 'No returns from this customer.') ?></div>
                 </div>

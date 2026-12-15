@@ -1,18 +1,19 @@
-<?php /** @var array $stats  @var array $recent  @var array $orders  @var array $planning */ ?>
+<?php /** @var array $stats  @var array $recent  @var array $orders  @var array $planning  @var array $user  (a card shows to a holder of its right) */ ?>
 <?= view('shared/page-header.php', ['title' => 'Dashboard', 'screen' => 'dashboard', 'crumbs' => ['Dashboard' => null]]) ?>
 <div class="main-content" id="dashboard-content">
     <div class="row">
         <?php
         $cards = [
-            ['id' => 'vessels-in-use', 'icon' => 'feather-droplet', 'label' => 'Vessels in use', 'value' => $stats['vessels_in_use'], 'total' => $stats['vessels_total'], 'sub' => 'of all vessels', 'color' => 'primary'],
-            ['id' => 'batches-active', 'icon' => 'feather-activity', 'label' => 'Active batches', 'value' => $stats['batches_active'], 'total' => null, 'sub' => 'in fermentation or maturation', 'color' => 'info'],
-            ['id' => 'lots-quarantine', 'icon' => 'feather-alert-circle', 'label' => 'Lots in quarantine', 'value' => $stats['lots_quarantine'], 'total' => null, 'sub' => 'awaiting release', 'color' => 'warning'],
-            ['id' => 'orders-open', 'icon' => 'feather-truck', 'label' => 'Open purchase orders', 'value' => $stats['po_open'], 'total' => null, 'sub' => $stats['po_overdue'] . ' overdue', 'color' => 'success'],
-            ['id' => 'customer-orders-due', 'icon' => 'feather-shopping-cart', 'label' => 'Orders due this week', 'value' => $orders['due_this_week'], 'total' => null, 'sub' => $orders['overdue'] . ' overdue', 'color' => 'info', 'url' => '/orders/'],
-            ['id' => 'customer-orders-at-risk', 'icon' => 'feather-alert-triangle', 'label' => 'Orders at risk', 'value' => $orders['at_risk'], 'total' => null, 'sub' => 'due in 14 days, still to package', 'color' => 'danger', 'url' => '/orders/to-package'],
-            ['id' => 'batches-to-start', 'icon' => 'feather-calendar', 'label' => 'Batches to start', 'value' => $planning['batches'], 'total' => null, 'sub' => 'pitch by next week' . ($planning['batches_late'] ? ', ' . $planning['batches_late'] . ' late' : ''), 'color' => 'primary', 'url' => '/planning/production'],
-            ['id' => 'items-to-order', 'icon' => 'feather-shopping-bag', 'label' => 'Items to order', 'value' => $planning['items'], 'total' => null, 'sub' => 'order by next week' . ($planning['items_late'] ? ', ' . $planning['items_late'] . ' late' : '') . ($planning['items_no_lead'] ? ', ' . $planning['items_no_lead'] . ' without lead time' : ''), 'color' => 'warning', 'url' => '/planning/purchasing'],
+            ['id' => 'vessels-in-use', 'right' => 'processing.read', 'icon' => 'feather-droplet', 'label' => 'Vessels in use', 'value' => $stats['vessels_in_use'], 'total' => $stats['vessels_total'], 'sub' => 'of all vessels', 'color' => 'primary'],
+            ['id' => 'batches-active', 'right' => 'processing.read', 'icon' => 'feather-activity', 'label' => 'Active batches', 'value' => $stats['batches_active'], 'total' => null, 'sub' => 'in fermentation or maturation', 'color' => 'info'],
+            ['id' => 'lots-quarantine', 'right' => 'receiving.read', 'icon' => 'feather-alert-circle', 'label' => 'Lots in quarantine', 'value' => $stats['lots_quarantine'], 'total' => null, 'sub' => 'awaiting release', 'color' => 'warning'],
+            ['id' => 'orders-open', 'right' => 'purchasing.read', 'icon' => 'feather-truck', 'label' => 'Open purchase orders', 'value' => $stats['po_open'], 'total' => null, 'sub' => $stats['po_overdue'] . ' overdue', 'color' => 'success'],
+            ['id' => 'customer-orders-due', 'right' => 'sales.read', 'icon' => 'feather-shopping-cart', 'label' => 'Orders due this week', 'value' => $orders['due_this_week'], 'total' => null, 'sub' => $orders['overdue'] . ' overdue', 'color' => 'info', 'url' => '/orders/'],
+            ['id' => 'customer-orders-at-risk', 'right' => 'packaging.read', 'icon' => 'feather-alert-triangle', 'label' => 'Orders at risk', 'value' => $orders['at_risk'], 'total' => null, 'sub' => 'due in 14 days, still to package', 'color' => 'danger', 'url' => '/orders/to-package'],
+            ['id' => 'batches-to-start', 'right' => 'processing.read', 'icon' => 'feather-calendar', 'label' => 'Batches to start', 'value' => $planning['batches'], 'total' => null, 'sub' => 'pitch by next week' . ($planning['batches_late'] ? ', ' . $planning['batches_late'] . ' late' : ''), 'color' => 'primary', 'url' => '/planning/production'],
+            ['id' => 'items-to-order', 'right' => 'purchasing.read', 'icon' => 'feather-shopping-bag', 'label' => 'Items to order', 'value' => $planning['items'], 'total' => null, 'sub' => 'order by next week' . ($planning['items_late'] ? ', ' . $planning['items_late'] . ' late' : '') . ($planning['items_no_lead'] ? ', ' . $planning['items_no_lead'] . ' without lead time' : ''), 'color' => 'warning', 'url' => '/planning/purchasing'],
         ];
+        $cards = array_values(array_filter($cards, static fn(array $card): bool => user_has_right($user, $card['right'])));
         foreach ($cards as $card):
             $pct = $card['total'] ? (int) round(100 * $card['value'] / max(1, $card['total'])) : null;
         ?>
@@ -39,6 +40,10 @@
             </div>
         </div>
         <?php endforeach; ?>
+        <?php if ($cards === [] && $recent === null): ?>
+        <div class="col-lg-12" id="dashboard-empty"><div class="card"><div class="card-body text-muted">Use the menu to open the screens your roles give you.</div></div></div>
+        <?php endif; ?>
+        <?php if ($recent !== null): ?>
         <div class="col-lg-12" id="dashboard-recent">
             <div class="card">
                 <div class="card-header">
@@ -79,5 +84,6 @@
                 </div>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </div>

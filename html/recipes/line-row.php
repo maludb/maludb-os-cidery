@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/recipes/validation.php';
 
 // Pattern A fragment: one line row. Added with the Add line button; re-rendered when the item or
 // basis changes so the unit label follows and the consumption mode defaults from the item.
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $raw = $_GET['lines'][$n] ?? [];

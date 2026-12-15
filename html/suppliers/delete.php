@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/suppliers/queries.php';
 // Delete a supplier with no purchase orders, receipts or lots; one with history is deactivated instead.
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That supplier does not exist.');
 $supplier = find_supplier($pdo, $id) ?? not_found('That supplier does not exist.');

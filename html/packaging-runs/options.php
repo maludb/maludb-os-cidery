@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/packaging-runs/queries.php';
 // Pattern A fragments for the packaging run form. part=batch: the batch changed (package, vessel, location,
 // materials and readback reload out of band). part=materials: the package changed or "Recalculate" was pressed.
 // part=readback: volume, units, ABV or CO2 changed (the readback block only).
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 $part = request_string('part', 20);
 $run = [

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/racks/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/items/queries.php';
 
-$user = require_login();
+$user = require_right('inventory.read');
 $pdo = db();
 $premises = premises_options($pdo);
 $premisesId = request_integer('premises_id');

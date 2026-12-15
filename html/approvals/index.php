@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/approvals/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
-$user = require_login();
+$user = require_right('compliance.read');
 $pdo = db();
 $query = list_params('product_name');
 $kind = request_string('kind', 10);
@@ -19,7 +19,7 @@ $products = products_options($pdo, true);
 $data = [
     'result' => find_approvals($pdo, $query['q'], $filters, $query['sort'], $query['page']),
     'query' => ['q' => $query['q'], 'sort' => $query['sort']] + $filters,
-    'canEdit' => user_can($user, 'compliance'), 'products' => $products,
+    'canEdit' => user_has_right($user, 'compliance.write'), 'products' => $products,
 ];
 
 if (is_results_request('approvals-list-results')) {

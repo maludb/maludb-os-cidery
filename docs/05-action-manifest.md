@@ -242,43 +242,43 @@ Rules (chat-actions skill, locked): creates and updates execute immediately and 
 
 Undo definitions: `delete_row` removes the created row (allowed only while the document is still a draft); `restore_prior` writes the before-image back; `reverse` posts the compensating document; `none` means irreversible (confirm first).
 
-Role column: the minimum role; `owner` can do everything.
+Role column: the function whose write right the endpoint asks for — the role is (application, function), read "cidery, purchasing" (db/024_roles.sql, docs/20-user-roles.md). A person may hold several; `admin` can do everything. Where an endpoint admits a second function (customers: sales or compliance; removals: shipping or compliance; equipment and reservations: processing or packaging) the first is named.
 
 ### Foundation
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `premises_create` / `premises_update` | `POST /premises/save` | name, kind, registry_number, filing_frequency | delete_row / restore_prior | no | owner |
-| `location_create` / `location_update` | `POST /locations/save` | name, kind, tax_state, premises | delete_row / restore_prior | no | owner |
-| `rack_create` / `rack_update` | `POST /racks/save` | area, rack_number | delete_row / restore_prior | no | owner |
-| `tank_position_set` | `POST /tanks/{id}/position` | x, y (grid units where the tank stands on the Tank view) | restore_prior | no | production |
-| `vessel_create` / `vessel_update` | `POST /vessels/save` | name, kind, capacity_gal, location | delete_row / restore_prior | no | production |
-| `vessel_set_status` | `POST /vessels/{id}/status` | status (empty, cleaning, out_of_service) | restore_prior | no | production |
-| `item_create` / `item_update` | `POST /items/save` | name, item_class, base_unit, lot_controlled, quarantine_default, reorder_point | delete_row / restore_prior | no | receiving |
-| `item_class_create` / `item_class_update` | `POST /item-classes/save` | code, name, kind, purchasable, recipe_ingredient, display_order | delete_row / restore_prior | no | receiving |
-| `item_class_delete` | `POST /item-classes/{id}/delete` | — (custom classes with no items only; built-in classes cannot be deleted) | none | yes | receiving |
-| `item_unit_add` | `POST /items/{id}/units/save` | unit_name, to_base_factor | delete_row | no | receiving |
-| `supplier_create` / `supplier_update` | `POST /suppliers/save` | name, kind, contact | delete_row / restore_prior | no | receiving |
-| `supplier_delete` | `POST /suppliers/{id}/delete` | — (deleted with no purchase orders, receipts or lots; otherwise deactivated) | none | yes | receiving |
-| `supplier_item_add` | `POST /suppliers/{id}/items/save` | item, purchase_unit, price, lead_time_days | delete_row | no | receiving |
-| `user_invite` | `POST /users/save` | email, display_name, role | delete_row (if never signed in) | no | owner |
-| `user_invite_resend` | `POST /users/{id}/resend` | — (new 3-day link; earlier links stop working; emails the invitee) | none | yes | owner |
-| `user_set_role` | `POST /users/{id}/role` | role | restore_prior | yes | owner |
-| `user_disable` | `POST /users/{id}/disable` | — | restore_prior | yes | owner |
-| `user_enable` | `POST /users/{id}/enable` | — (back to active if they have signed in before, otherwise to invited) | restore_prior | no | owner |
+| `premises_create` / `premises_update` | `POST /premises/save` | name, kind, registry_number, filing_frequency | delete_row / restore_prior | no | admin |
+| `location_create` / `location_update` | `POST /locations/save` | name, kind, tax_state, premises | delete_row / restore_prior | no | admin |
+| `rack_create` / `rack_update` | `POST /racks/save` | area, rack_number | delete_row / restore_prior | no | admin |
+| `tank_position_set` | `POST /tanks/{id}/position` | x, y (grid units where the tank stands on the Tank view) | restore_prior | no | processing |
+| `vessel_create` / `vessel_update` | `POST /vessels/save` | name, kind, capacity_gal, location | delete_row / restore_prior | no | processing |
+| `vessel_set_status` | `POST /vessels/{id}/status` | status (empty, cleaning, out_of_service) | restore_prior | no | processing |
+| `item_create` / `item_update` | `POST /items/save` | name, item_class, base_unit, lot_controlled, quarantine_default, reorder_point | delete_row / restore_prior | no | purchasing |
+| `item_class_create` / `item_class_update` | `POST /item-classes/save` | code, name, kind, purchasable, recipe_ingredient, display_order | delete_row / restore_prior | no | purchasing |
+| `item_class_delete` | `POST /item-classes/{id}/delete` | — (custom classes with no items only; built-in classes cannot be deleted) | none | yes | purchasing |
+| `item_unit_add` | `POST /items/{id}/units/save` | unit_name, to_base_factor | delete_row | no | purchasing |
+| `supplier_create` / `supplier_update` | `POST /suppliers/save` | name, kind, contact | delete_row / restore_prior | no | purchasing |
+| `supplier_delete` | `POST /suppliers/{id}/delete` | — (deleted with no purchase orders, receipts or lots; otherwise deactivated) | none | yes | purchasing |
+| `supplier_item_add` | `POST /suppliers/{id}/items/save` | item, purchase_unit, price, lead_time_days | delete_row | no | purchasing |
+| `user_invite` | `POST /users/save` | email, display_name, role (one function or a comma list: purchasing, receiving) | delete_row (if never signed in) | no | admin |
+| `user_invite_resend` | `POST /users/{id}/resend` | — (new 3-day link; earlier links stop working; emails the invitee) | none | yes | admin |
+| `user_set_role` | `POST /users/{id}/role` | role (one function or a comma list — the whole set the person holds) | restore_prior | yes | admin |
+| `user_disable` | `POST /users/{id}/disable` | — | restore_prior | yes | admin |
+| `user_enable` | `POST /users/{id}/enable` | — (back to active if they have signed in before, otherwise to invited) | restore_prior | no | admin |
 | `reason_code_create` / `reason_code_update` | `POST /reason-codes/save` | code, name, applies_to, ttb_category | delete_row / restore_prior | no | compliance |
-| `client_settings_update` | `POST /settings/client/save` | client_name, timezone, display units | restore_prior | no | owner |
-| `mcp_token_create` | `POST /settings/mcp-tokens/save` | name, scope | reverse (revoke) | no | owner |
-| `mcp_token_revoke` | `POST /settings/mcp-tokens/{id}/revoke` | — | none | yes | owner |
+| `client_settings_update` | `POST /settings/client/save` | client_name, timezone, display units | restore_prior | no | admin |
+| `mcp_token_create` | `POST /settings/mcp-tokens/save` | name, scope | reverse (revoke) | no | admin |
+| `mcp_token_revoke` | `POST /settings/mcp-tokens/{id}/revoke` | — | none | yes | admin |
 
 ### Receiving
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `po_create` / `po_update` | `POST /purchase-orders/save` | supplier, expected_on, lines[item, qty, unit, price] | delete_row / restore_prior (draft only) | no | receiving |
-| `po_approve` | `POST /purchase-orders/{id}/approve` | — | restore_prior (back to draft, if nothing received) | no | owner |
-| `po_close_short` | `POST /purchase-orders/{id}/close-short` | reason | restore_prior | yes | receiving |
-| `po_cancel` | `POST /purchase-orders/{id}/cancel` | — | restore_prior | yes | receiving |
+| `po_create` / `po_update` | `POST /purchase-orders/save` | supplier, expected_on, lines[item, qty, unit, price] | delete_row / restore_prior (draft only) | no | purchasing |
+| `po_approve` | `POST /purchase-orders/{id}/approve` | — | restore_prior (back to draft, if nothing received) | no | purchasing |
+| `po_close_short` | `POST /purchase-orders/{id}/close-short` | reason | restore_prior | yes | purchasing |
+| `po_cancel` | `POST /purchase-orders/{id}/cancel` | — | restore_prior | yes | purchasing |
 | `receipt_create` / `receipt_update` | `POST /receipts/save` | supplier, po_number?, received_at, lines[item, qty, unit, supplier_lot, expires_on, discrepancy] | delete_row / restore_prior (draft) | no | receiving |
 | `receipt_line_add` | `POST /receipts/{id}/lines/save` | item, qty, unit, supplier_lot, expires_on, discrepancy | delete_row | no | receiving |
 | `weigh_tag_record` | `POST /receipts/{id}/lines/{line}/weigh-tag` | gross_lb, tare_lb, bin_count, variety, orchard, block, brix | restore_prior | no | receiving |
@@ -293,85 +293,85 @@ Role column: the minimum role; `owner` can do everything.
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `transfer_create` | `POST /transfers/save` | from_location, to_location, lines[item, lot, qty] | delete_row (draft) | no | receiving |
-| `transfer_post` | `POST /transfers/{id}/post` | — | reverse | no | receiving |
-| `adjustment_create` | `POST /adjustments/save` | location, reason, lines[item, lot, qty_delta, note] | delete_row (draft) | no | receiving |
-| `adjustment_approve` | `POST /adjustments/{id}/approve` | — | restore_prior | no | owner |
-| `adjustment_post` | `POST /adjustments/{id}/post` | — | reverse | yes when any line is a write-down | receiving |
-| `count_start` | `POST /counts/save` | location, kind | delete_row | no | receiving |
-| `count_line_record` | `POST /counts/{id}/lines/save` | item, lot, qty_counted | restore_prior | no | receiving |
-| `count_submit` | `POST /counts/{id}/submit` | — | restore_prior | no | receiving |
-| `count_approve` | `POST /counts/{id}/approve` | — (posts count corrections) | reverse | yes | owner |
-| `count_cancel` | `POST /counts/{id}/cancel` | — | restore_prior | yes | receiving |
+| `transfer_create` | `POST /transfers/save` | from_location, to_location, lines[item, lot, qty] | delete_row (draft) | no | inventory |
+| `transfer_post` | `POST /transfers/{id}/post` | — | reverse | no | inventory |
+| `adjustment_create` | `POST /adjustments/save` | location, reason, lines[item, lot, qty_delta, note] | delete_row (draft) | no | inventory |
+| `adjustment_approve` | `POST /adjustments/{id}/approve` | — | restore_prior | no | admin |
+| `adjustment_post` | `POST /adjustments/{id}/post` | — | reverse | yes when any line is a write-down | inventory |
+| `count_start` | `POST /counts/save` | location, kind | delete_row | no | inventory |
+| `count_line_record` | `POST /counts/{id}/lines/save` | item, lot, qty_counted | restore_prior | no | inventory |
+| `count_submit` | `POST /counts/{id}/submit` | — | restore_prior | no | inventory |
+| `count_approve` | `POST /counts/{id}/approve` | — (posts count corrections) | reverse | yes | admin |
+| `count_cancel` | `POST /counts/{id}/cancel` | — | restore_prior | yes | inventory |
 
 ### Products and recipes
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `product_create` / `product_update` | `POST /products/save` | name, style, target_abv, fruit_share, intended_tax_class, flags | delete_row / restore_prior | no | production |
-| `product_retire` | `POST /products/{id}/retire` | — | restore_prior | yes | production |
-| `recipe_create_draft` | `POST /products/{id}/recipes/save` | batch_volume_gal, copy_from_version? | delete_row | no | production |
-| `recipe_update_draft` | `POST /recipes/{id}/save` | stages[], lines[], change_note | restore_prior | no | production |
-| `recipe_activate` | `POST /recipes/{id}/activate` | — (retires the previous active) | restore_prior (reactivates the previous, if no batch used the new one) | no | production |
-| `packaging_config_create` / `_update` | `POST /packaging-configs/save` | product, finished_item, package_kind, fill_volume, bom[] | delete_row / restore_prior | no | production |
+| `product_create` / `product_update` | `POST /products/save` | name, style, target_abv, fruit_share, intended_tax_class, flags | delete_row / restore_prior | no | processing |
+| `product_retire` | `POST /products/{id}/retire` | — | restore_prior | yes | processing |
+| `recipe_create_draft` | `POST /products/{id}/recipes/save` | batch_volume_gal, copy_from_version? | delete_row | no | processing |
+| `recipe_update_draft` | `POST /recipes/{id}/save` | stages[], lines[], change_note | restore_prior | no | processing |
+| `recipe_activate` | `POST /recipes/{id}/activate` | — (retires the previous active) | restore_prior (reactivates the previous, if no batch used the new one) | no | processing |
+| `packaging_config_create` / `_update` | `POST /packaging-configs/save` | product, finished_item, package_kind, fill_volume, bom[] | delete_row / restore_prior | no | packaging |
 | `spec_create` / `spec_update` | `POST /specs/save` | product, stage, measurement, min, max, target | delete_row / restore_prior | no | quality |
-| `standard_cost_set` | `POST /standard-costs/save` | item, cost, effective_from | delete_row | no | owner |
-| `overhead_rate_set` | `POST /standard-costs/overhead` | premises, rate_per_gal, effective_from | delete_row | no | owner |
+| `standard_cost_set` | `POST /standard-costs/save` | item, cost, effective_from | delete_row | no | admin |
+| `overhead_rate_set` | `POST /standard-costs/overhead` | premises, rate_per_gal, effective_from | delete_row | no | admin |
 | `approval_record` / `approval_update` | `POST /approvals/save` | product, kind, reference_no, status, dates | delete_row / restore_prior | no | compliance |
 
 ### Production orders
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `production_order_create` / `_update` | `POST /production-orders/save` | product, recipe_version?, volume_gal, pitch_on, package_on, plan[] (resource, role, planned_from, planned_to, all_day, start_time, end_time, share) | delete_row / restore_prior | no | production |
-| `production_order_release` | `POST /production-orders/{id}/release` | — (creates allocations) | restore_prior (releases allocations) | no | production |
-| `production_order_close` | `POST /production-orders/{id}/close` | — | restore_prior | no | production |
-| `production_order_cancel` | `POST /production-orders/{id}/cancel` | — | restore_prior | yes | production |
+| `production_order_create` / `_update` | `POST /production-orders/save` | product, recipe_version?, volume_gal, pitch_on, package_on, plan[] (resource, role, planned_from, planned_to, all_day, start_time, end_time, share) | delete_row / restore_prior | no | processing |
+| `production_order_release` | `POST /production-orders/{id}/release` | — (creates allocations) | restore_prior (releases allocations) | no | processing |
+| `production_order_close` | `POST /production-orders/{id}/close` | — | restore_prior | no | processing |
+| `production_order_cancel` | `POST /production-orders/{id}/cancel` | — | restore_prior | yes | processing |
 
 ### Equipment scheduling (docs/16)
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `equipment_create` / `equipment_update` | `POST /equipment/save` | name, kind (mill, pump, filter, chiller, carbonator, canning_line, bottling_line, keg_line, keg_washer, labeler, other), premises, location, rating, status, notes | restore_prior (never deleted; deactivated) | no | production |
-| `equipment_set_status` | `POST /equipment/{id}/status` | status (available, cleaning, out_of_service) | restore_prior | no | production |
-| `equipment_reserve` | `POST /reservations/save` | vessel (the tank or press to book — one of vessel / equipment), equipment (the mill / pump / filter / line to book), from (first day), to (last day — inclusive), order (the production order it is for — one of order / batch / press_run / packaging_run / block), batch, press_run, packaging_run, block (cleaning / maintenance / hold — blocks the resource instead of a run), role (primary / maturation / brite / blend / press / mill / transfer / filter / carbonate / package / other), start_time (HH:MM when not all day), end_time (HH:MM when not all day), share (1 books over a clash as shared use — only when the organization allows double booking), notes | delete_row (cancels the booking) | no | production |
-| `equipment_reservation_update` | `POST /reservations/save` | reservation (the booking's id), vessel, equipment, from, to, order, batch, press_run, packaging_run, block, role, start_time, end_time, share, notes | restore_prior | no | production |
-| `equipment_reservation_cancel` | `POST /reservations/{id}/cancel` | — | none | yes | production |
-| `client_settings_update` | `POST /settings/client-save` | equipment_double_booking (on or off; with the display units and time zone) | restore_prior | no | owner |
+| `equipment_create` / `equipment_update` | `POST /equipment/save` | name, kind (mill, pump, filter, chiller, carbonator, canning_line, bottling_line, keg_line, keg_washer, labeler, other), premises, location, rating, status, notes | restore_prior (never deleted; deactivated) | no | processing |
+| `equipment_set_status` | `POST /equipment/{id}/status` | status (available, cleaning, out_of_service) | restore_prior | no | processing |
+| `equipment_reserve` | `POST /reservations/save` | vessel (the tank or press to book — one of vessel / equipment), equipment (the mill / pump / filter / line to book), from (first day), to (last day — inclusive), order (the production order it is for — one of order / batch / press_run / packaging_run / block), batch, press_run, packaging_run, block (cleaning / maintenance / hold — blocks the resource instead of a run), role (primary / maturation / brite / blend / press / mill / transfer / filter / carbonate / package / other), start_time (HH:MM when not all day), end_time (HH:MM when not all day), share (1 books over a clash as shared use — only when the organization allows double booking), notes | delete_row (cancels the booking) | no | processing |
+| `equipment_reservation_update` | `POST /reservations/save` | reservation (the booking's id), vessel, equipment, from, to, order, batch, press_run, packaging_run, block, role, start_time, end_time, share, notes | restore_prior | no | processing |
+| `equipment_reservation_cancel` | `POST /reservations/{id}/cancel` | — | none | yes | processing |
+| `client_settings_update` | `POST /settings/client-save` | equipment_double_booking (on or off; with the display units and time zone) | restore_prior | no | admin |
 
 ### Batch execution
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `press_run_create` / `_update` | `POST /press-runs/save` | press, run_on, inputs[fruit_lot, lb], outputs[juice_item, gal, brix, vessel], pomace_lb, location | delete_row / restore_prior (draft) | no | production |
-| `press_run_post` | `POST /press-runs/{id}/post` | — (issues fruit, creates juice and pomace lots, occupies vessels) | reverse | no | production |
-| `batch_pitch` | `POST /batches/save` | product, vessel, juice_lots[lot, gal], yeast_lot, qty, production_order? | reverse (returns juice lots, voids batch) while no later event | no | production |
-| `batch_reading_record` | `POST /batches/{id}/readings/save` | measurement, value, taken_at?, stage? | delete_row | no | production |
-| `batch_addition_record` | `POST /batches/{id}/additions/save` | item, lot?, qty, unit, purpose | reverse | no | production |
-| `batch_stage_move` | `POST /batches/{id}/stage` | to_stage, volume_out_gal? | restore_prior | no | production |
-| `batch_transfer` | `POST /batches/{id}/transfer` | to_vessel, volume_gal, loss_gal? | reverse | no | production |
-| `batch_split` | `POST /batches/{id}/split` | outputs[vessel, volume_gal] | reverse (while children have no events) | no | production |
-| `batch_blend` | `POST /batches/blend` | inputs[batch, volume_gal], vessel, product? | reverse (while the result has no events) | no | production |
-| `batch_loss_record` | `POST /batches/{id}/losses/save` | qty_gal, reason, stage?, note | reverse | yes when exceptional above threshold | production |
-| `batch_dump` | `POST /batches/{id}/dump` | reason, note | none | yes | production |
+| `press_run_create` / `_update` | `POST /press-runs/save` | press, run_on, inputs[fruit_lot, lb], outputs[juice_item, gal, brix, vessel], pomace_lb, location | delete_row / restore_prior (draft) | no | processing |
+| `press_run_post` | `POST /press-runs/{id}/post` | — (issues fruit, creates juice and pomace lots, occupies vessels) | reverse | no | processing |
+| `batch_pitch` | `POST /batches/save` | product, vessel, juice_lots[lot, gal], yeast_lot, qty, production_order? | reverse (returns juice lots, voids batch) while no later event | no | processing |
+| `batch_reading_record` | `POST /batches/{id}/readings/save` | measurement, value, taken_at?, stage? | delete_row | no | processing |
+| `batch_addition_record` | `POST /batches/{id}/additions/save` | item, lot?, qty, unit, purpose | reverse | no | processing |
+| `batch_stage_move` | `POST /batches/{id}/stage` | to_stage, volume_out_gal? | restore_prior | no | processing |
+| `batch_transfer` | `POST /batches/{id}/transfer` | to_vessel, volume_gal, loss_gal? | reverse | no | processing |
+| `batch_split` | `POST /batches/{id}/split` | outputs[vessel, volume_gal] | reverse (while children have no events) | no | processing |
+| `batch_blend` | `POST /batches/blend` | inputs[batch, volume_gal], vessel, product? | reverse (while the result has no events) | no | processing |
+| `batch_loss_record` | `POST /batches/{id}/losses/save` | qty_gal, reason, stage?, note | reverse | yes when exceptional above threshold | processing |
+| `batch_dump` | `POST /batches/{id}/dump` | reason, note | none | yes | processing |
 | `batch_tax_class_override` | `POST /batches/{id}/tax-class` | tax_class, reason | restore_prior | yes | compliance |
-| `batch_update` | `POST /batches/{id}/save` | notes | restore_prior | no | production |
-| `yeast_harvest_record` | `POST /batches/{id}/yeast/save` | volume_l, generation, cell_count?, viability? | reverse | no | production |
-| `pomace_disposition_record` | `POST /dispositions/save` | lot, qty_lb, destination, recipient | reverse | no | production |
+| `batch_update` | `POST /batches/{id}/save` | notes | restore_prior | no | processing |
+| `yeast_harvest_record` | `POST /batches/{id}/yeast/save` | volume_l, generation, cell_count?, viability? | reverse | no | processing |
+| `pomace_disposition_record` | `POST /dispositions/save` | lot, qty_lb, destination, recipient | reverse | no | processing |
 
 ### Packaging and kegs
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `packaging_run_create` / `_update` | `POST /packaging-runs/save` | batch, package, run_on, volume_in_gal, units_out, co2, abv, materials[] | delete_row / restore_prior (draft) | no | production |
-| `packaging_run_post` | `POST /packaging-runs/{id}/post` | — (creates the finished lot with tax class, consumes materials, posts loss) | reverse (`POST /packaging-runs/{id}/reverse`) | no | production |
+| `packaging_run_create` / `_update` | `POST /packaging-runs/save` | batch, package, run_on, volume_in_gal, units_out, co2, abv, materials[] | delete_row / restore_prior (draft) | no | packaging |
+| `packaging_run_post` | `POST /packaging-runs/{id}/post` | — (creates the finished lot with tax class, consumes materials, posts loss) | reverse (`POST /packaging-runs/{id}/reverse`) | no | packaging |
 | `finished_lot_tax_class_override` | `POST /finished-lots/{id}/tax-class` | tax_class, reason | restore_prior | yes | compliance |
-| `keg_register` / `keg_update` | `POST /kegs/save` | serial, size, ownership, deposit | delete_row / restore_prior | no | production |
-| `keg_fill` | `POST /kegs/{id}/state` (event=fill) | finished_lot | reverse | no | production |
-| `keg_return` | `POST /kegs/return` | serials[], customer? | reverse | no | production |
-| `keg_clean` | `POST /kegs/{id}/state` (event=clean) | — | reverse | no | production |
-| `keg_mark_lost` / `keg_found` | `POST /kegs/{id}/state` (event=mark_lost / found) | — | reverse | yes (lost) | production |
-| `keg_retire` | `POST /kegs/{id}/state` (event=retire) | — | none | yes | production |
+| `keg_register` / `keg_update` | `POST /kegs/save` | serial, size, ownership, deposit | delete_row / restore_prior | no | packaging |
+| `keg_fill` | `POST /kegs/{id}/state` (event=fill) | finished_lot | reverse | no | packaging |
+| `keg_return` | `POST /kegs/return` | serials[], customer? | reverse | no | packaging |
+| `keg_clean` | `POST /kegs/{id}/state` (event=clean) | — | reverse | no | packaging |
+| `keg_mark_lost` / `keg_found` | `POST /kegs/{id}/state` (event=mark_lost / found) | — | reverse | yes (lost) | packaging |
+| `keg_retire` | `POST /kegs/{id}/state` (event=retire) | — | none | yes | packaging |
 
 ### Quality
 
@@ -385,12 +385,12 @@ Role column: the minimum role; `owner` can do everything.
 
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
-| `customer_create` / `customer_update` | `POST /customers/save` | name, kind, default_destination, permit_number | delete_row / restore_prior | no | compliance |
-| `customer_delete` | `POST /customers/{id}/delete` | — (deleted with no orders, standing orders, removals or keg records; otherwise deactivated) | none | yes | compliance, sales |
-| `removal_create` / `removal_update` | `POST /removals/save` | destination_kind, customer?, removed_at, lines[finished_lot, units, kegs[]] | delete_row / restore_prior (draft) | no | compliance |
-| `removal_post` | `POST /removals/{id}/post` | — (ledger removal, tax determination, keg ships) | reverse (posts a reversing removal) | yes (changes tax state) | compliance |
-| `removal_reverse` | `POST /removals/{id}/reverse` | reason | none | yes | compliance |
-| `return_create` + `return_post` | `POST /removals/save` with direction=in, then `/post` | customer, lines[] | delete_row / reverse | yes (post) | compliance |
+| `customer_create` / `customer_update` | `POST /customers/save` | name, kind, default_destination, permit_number | delete_row / restore_prior | no | sales |
+| `customer_delete` | `POST /customers/{id}/delete` | — (deleted with no orders, standing orders, removals or keg records; otherwise deactivated) | none | yes | sales |
+| `removal_create` / `removal_update` | `POST /removals/save` | destination_kind, customer?, removed_at, lines[finished_lot, units, kegs[]] | delete_row / restore_prior (draft) | no | shipping |
+| `removal_post` | `POST /removals/{id}/post` | — (ledger removal, tax determination, keg ships) | reverse (posts a reversing removal) | yes (changes tax state) | shipping |
+| `removal_reverse` | `POST /removals/{id}/reverse` | reason | none | yes | shipping |
+| `return_create` + `return_post` | `POST /removals/save` with direction=in, then `/post` | customer, lines[] | delete_row / reverse | yes (post) | shipping |
 | `ttb_report_generate` | `POST /ttb-reports/save` | premises, period_start, period_end | delete_row (draft) | no | compliance |
 | `ttb_report_regenerate` | `POST /ttb-reports/{id}/regenerate` | — | restore_prior | no | compliance |
 | `ttb_report_finalize` | `POST /ttb-reports/{id}/finalize` | — | restore_prior | yes | compliance |
@@ -401,14 +401,14 @@ Role column: the minimum role; `owner` can do everything.
 | Action | Endpoint | Parameters | Undo | Confirm | Role |
 |---|---|---|---|---|---|
 | `order_create` | `POST /orders/save` then `POST /orders/{id}/confirm` | customer, due_on, lines[] (product, format, units, unit_price?), reference?, ordered_on?, confirm? | delete_row (cancels the order) | no | sales |
-| `po_supplier_quick` | `POST /purchase-orders/supplier-quick` | new_supplier[name, kind, contact_name?, email?, phone?] (screen only: the New supplier panel of the purchase order form) | none | no | receiving |
+| `po_supplier_quick` | `POST /purchase-orders/supplier-quick` | new_supplier[name, kind, contact_name?, email?, phone?] (screen only: the New supplier panel of the purchase order form) | none | no | purchasing |
 | `order_customer_quick` | `POST /orders/customer-quick` | new_customer[name, kind, default_destination, contact_name?, email?, phone?, permit_number?] (screen only: the New customer panel of the order and standing order forms) | none | no | sales |
 | `order_add_line` | `POST /orders/save` (all lines) | order, product, format, units, unit_price? | none | yes | sales |
 | `order_confirm` | `POST /orders/{id}/confirm` | — | none | no | sales |
 | `order_cancel` | `POST /orders/{id}/cancel` | reason | none | yes | sales |
 | `order_close` | `POST /orders/{id}/close` | — (open lines become closed short) | none | yes | sales |
-| `order_package` | `POST /orders/package-save` | order (the suggested units, batch, vessel and location of the Package screen) | delete_row (deletes the draft runs) | no | sales |
-| `order_ship` | `POST /orders/{id}/ship` | — | delete_row (deletes the draft removal) | no | sales |
+| `order_package` | `POST /orders/package-save` | order (the suggested units, batch, vessel and location of the Package screen) | delete_row (deletes the draft runs) | no | packaging |
+| `order_ship` | `POST /orders/{id}/ship` | — | delete_row (deletes the draft removal) | no | shipping |
 | `order_from_standing` | `POST /orders/standing/{id}/occurrence` | standing order, date | delete_row (cancels the order) | no | sales |
 | `standing_order_deactivate` | `POST /orders/standing/{id}/active` | — (active = 0; active = 1 resumes) | restore_prior | no | sales |
 | `orders_import_commit` / `orders_import_undo` / `orders_import_discard` | `POST /orders/import/{id}/commit`, `/undo`, `/discard` | — (screen only: the file upload and preview happen on the screen) | none | yes | sales |

@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/kegs/queries.php';
 $pdo = db();
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if (!$isPost) {
-    $user = require_role('production');
+    $user = require_right('packaging.write');
     log_screen_entered('keg-return');
     render_screen('Return kegs', 'keg-return', view('kegs/partials/return-form.php', [
         'input' => ['serials' => request_string('serials', 2000)], 'errors' => [], 'customers' => keg_customer_options($pdo), 'results' => [], 'hasLocation' => keg_default_location_id($pdo) !== null,
@@ -15,7 +15,7 @@ if (!$isPost) {
     exit;
 }
 verify_csrf();
-$user = require_role('production');
+$user = require_right('packaging.write');
 $customers = keg_customer_options($pdo);
 $raw = request_string('serials', 5000);
 $serials = array_values(array_filter(array_map('trim', preg_split('/[\r\n,;]+/', $raw) ?: [])));

@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/adjustments/validation.php';
 
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 
 $id = request_integer('id');

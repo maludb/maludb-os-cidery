@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/standard-costs/queries.php';
 
-$user = require_role();
+$user = require_right('cidery.admin');
 $pdo = db();
 $code = request_string('item', 40);
 $cost = request_string('cost', 20);

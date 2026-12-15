@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/ttb-reports/queries.php';
 
-$user = require_login();
+$user = require_right('compliance.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That report does not exist.');
 $report = find_period_report($pdo, $id) ?? not_found('That report does not exist.');

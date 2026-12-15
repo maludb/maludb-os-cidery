@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/items/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 
 $id = request_integer('id') ?? not_found('That supplier does not exist.');
 $pdo = db();

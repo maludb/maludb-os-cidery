@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/import.php';
 // Set a preview aside without importing it.
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $importId = request_integer('sub_id') ?? not_found('That import does not exist.');
 $import = find_order_import($pdo, $importId) ?? not_found('That import does not exist.');

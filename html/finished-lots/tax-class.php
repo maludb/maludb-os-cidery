@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/finished-lots/queries.php';
 // Pattern C: overrides the tax class and returns only the tax class card.
 require_post();
 verify_csrf();
-$user = require_role('compliance');
+$user = require_right('compliance.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That finished lot does not exist.');
 $lot = find_finished_lot($pdo, $id) ?? not_found('That finished lot does not exist.');

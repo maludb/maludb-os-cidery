@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/item-classes/queries.php';
 
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 $id = request_integer('id');
 if ($id !== null) {
     $class = find_item_class(db(), $id) ?? not_found('That item class does not exist.');

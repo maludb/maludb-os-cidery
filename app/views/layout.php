@@ -31,7 +31,7 @@ $appName = (string) config('app.name', 'Cidery');
             <div class="navbar-content">
                 <ul class="nxl-navbar" id="sidenav-menu">
                     <li class="nxl-item nxl-caption"><label>Navigation</label></li>
-                    <?php foreach (navigation_groups() as $group): ?>
+                    <?php foreach (navigation_for($user ?? null) as $group): ?>
                         <?php $groupId = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $group['label'])); ?>
                         <li class="nxl-item nxl-hasmenu" id="nav-group-<?= e($groupId) ?>">
                             <a href="javascript:void(0);" class="nxl-link">
@@ -40,7 +40,6 @@ $appName = (string) config('app.name', 'Cidery');
                             </a>
                             <ul class="nxl-submenu">
                                 <?php foreach ($group['items'] as $item): ?>
-                                    <?php if (isset($item['roles']) && ($user === null || !user_can($user, ...$item['roles']))) { continue; } ?>
                                     <li class="nxl-item">
                                         <?php if ($item['url'] === '/'): ?>
                                             <a id="nav-<?= e($item['screen']) ?>" class="nxl-link" href="/"><?= e($item['label']) ?></a>
@@ -86,7 +85,7 @@ $appName = (string) config('app.name', 'Cidery');
                                 <div class="d-flex align-items-center">
                                     <img src="/assets/images/avatar/1.png" alt="" class="img-fluid user-avtar" />
                                     <div>
-                                        <h6 class="text-dark mb-0" id="header-profile-name"><?= e($user['display_name'] ?? '') ?> <span class="badge bg-soft-success text-success ms-1"><?= e(ucfirst($user['role'] ?? '')) ?></span></h6>
+                                        <h6 class="text-dark mb-0" id="header-profile-name"><?= e($user['display_name'] ?? '') ?> <?php foreach ($user !== null ? user_roles($user) : [] as $heldRole): ?><span class="badge bg-soft-success text-success ms-1"><?= e(role_label($heldRole)) ?></span><?php endforeach; ?></h6>
                                         <span class="fs-12 fw-medium text-muted" id="header-profile-email"><?= e($user['email'] ?? '') ?></span>
                                     </div>
                                 </div>

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/adjustments/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('owner');
+$user = require_right('cidery.admin');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That adjustment does not exist.');
 

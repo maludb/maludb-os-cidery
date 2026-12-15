@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/params.php';
 
-$user = require_login();
+$user = require_right('inventory.read');
 $pdo = db();
 $premisesId = reports_premises_param(premises_options($pdo));
 $groupBy = request_string('group_by', 20);

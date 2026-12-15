@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/receipts/queries.php';
 
-$user = require_login();
+$user = require_right('receiving.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That receipt does not exist.');
 $receipt = find_receipt($pdo, $id) ?? not_found('That receipt does not exist.');

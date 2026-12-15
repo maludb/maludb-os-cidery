@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/params.php';
 
-$user = require_login();
+$user = require_right('processing.read');
 $pdo = db();
 $currentYear = (int) date('Y');
 $seasons = array_values(array_unique(array_merge([$currentYear], find_juice_yield_seasons($pdo))));

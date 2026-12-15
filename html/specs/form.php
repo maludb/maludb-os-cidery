@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/specs/queries.php';
 
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That spec does not exist.');
 $spec = find_spec($pdo, $id) ?? not_found('That spec does not exist.');

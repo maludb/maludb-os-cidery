@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/planning/forecast.php';
 // Set or clear a manual forecast for one format and week.
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $configId = request_integer('packaging_configuration_id');
 $week = post_date('week_start');

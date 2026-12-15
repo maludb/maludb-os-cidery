@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 
 $id = request_integer('id');
@@ -19,7 +19,7 @@ $fill = post_decimal('fill_volume');
 $loss = post_decimal('expected_loss_pct');
 $upcRaw = request_string('units_per_case', 6);
 // Only owner and sales see and set the list price; anyone else's save leaves it as it is.
-$canPrice = user_can($user, 'sales');
+$canPrice = user_has_right($user, 'sales.write');
 $price = $canPrice ? post_decimal('default_unit_price') : null;
 $config = [
     'id' => $id,

@@ -1,23 +1,23 @@
 <?php /** @var array $order  @var array $plan  @var array $materials  @var array $allocations  @var array $consumed  @var array $processing  @var array $outputs  @var array $user */
 $id = (int) $order['id'];
 $status = $order['status'];
-$can = static fn(string ...$roles) => user_can($user, ...$roles);
+$can = static fn(string ...$rights) => user_has_right($user, ...$rights);
 $post = static fn(string $btnId, string $verb, string $icon, string $label, string $class, string $confirm = '') =>
     '<button type="button" class="btn ' . $class . '" id="' . e($btnId) . '" hx-post="/production-orders/' . e($id) . '/' . $verb . '" hx-target="#page-content" hx-swap="innerHTML"'
     . ($confirm !== '' ? ' hx-confirm="' . e($confirm) . '"' : '') . '><i class="' . e($icon) . ' me-2"></i><span>' . e($label) . '</span></button>';
 $scheduleUrl = '/schedule/' . ($plan !== [] ? '?resource=' . $plan[0]['resource_kind'] . ':' . (int) $plan[0]['resource_id'] . '&from=' . $plan[0]['local_from'] : '');
 $actions = nav_button('production-order-view-schedule-btn', $scheduleUrl, 'Schedule', 'feather-calendar', 'btn btn-light-brand');
-if (in_array($status, ['planned', 'released', 'in_progress'], true) && $can('production')) {
+if (in_array($status, ['planned', 'released', 'in_progress'], true) && $can('processing.write')) {
     $actions .= nav_button('production-order-view-reserve-btn', '/reservations/new?subject_kind=production_order&subject_id=' . $id, 'Reserve', 'feather-bookmark', 'btn btn-light-brand');
 }
-if ($status === 'planned' && $can('production')) {
+if ($status === 'planned' && $can('processing.write')) {
     $actions .= nav_button('production-order-view-edit-btn', '/production-orders/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');
     $actions .= $post('production-order-view-release-btn', 'release', 'feather-send', 'Release', 'btn-primary');
 }
-if (in_array($status, ['complete', 'in_progress'], true) && $can('production')) {
+if (in_array($status, ['complete', 'in_progress'], true) && $can('processing.write')) {
     $actions .= $post('production-order-view-close-btn', 'close', 'feather-check-circle', 'Close', 'btn-primary');
 }
-if (in_array($status, ['planned', 'released'], true) && $can('production')) {
+if (in_array($status, ['planned', 'released'], true) && $can('processing.write')) {
     $actions .= $post('production-order-view-cancel-btn', 'cancel', 'feather-x-circle', 'Cancel order', 'btn-light-brand', 'Cancel ' . $order['number'] . '? Its allocations and equipment bookings will be released.');
 }
 $when = static fn(?string $name, ?string $at) => $name ? $name . ', ' . format_date($at) : 'Not yet';

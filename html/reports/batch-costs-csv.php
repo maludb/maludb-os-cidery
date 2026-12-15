@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/params.php';
 
-$user = require_login();
+$user = require_right('processing.read');
 $pdo = db();
 $products = find_report_products($pdo);
 $productId = reports_option_param('product', $products);

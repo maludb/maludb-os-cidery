@@ -19,14 +19,16 @@ from typing import Any
 
 import httpx
 
-from . import config, db
+from . import config, db, tool_rights
 
 log = logging.getLogger("cidery_mcp.os")
 
 KERNEL_TOOLS = {"app_roles"}
 request_is_kernel: ContextVar[bool] = ContextVar("request_is_kernel", default=False)
-# None = a person (every tool); a dict = an agent's granted tools -> constraints (may be empty: nothing).
+# None = a named access token (every tool); a dict = an agent's granted tools -> constraints (may be empty: nothing).
 request_grants: ContextVar[dict | None] = ContextVar("request_grants", default=None)
+# None = not a person; a set = the rights a person's roles give — they see the tools those rights open (tool_rights).
+request_rights: ContextVar[set | None] = ContextVar("request_rights", default=None)
 
 _facts_cache: dict[int, tuple[dict, float]] = {}
 _FACTS_TTL = 300
@@ -102,7 +104,8 @@ async def person_admitted(member_id: int) -> str | None:
 
 
 async def classify(token: str, endpoint_name: str) -> tuple[str, str, dict | None] | None:
-    """What a signed (non-hashed) bearer is: ('kernel'|'agent'|'person', label, grants) or None when refused."""
+    """What a signed (non-hashed) bearer is: ('kernel'|'agent'|'person', label, grants) or None when refused.
+    grants: an agent's granted tools (a dict); a person's rights (a set — tool_rights says which tools they open)."""
     if verify_kernel_token(token):
         return ("kernel", "os/kernel", {})
     signed = verify_signed_token(token)
@@ -115,18 +118,19 @@ async def classify(token: str, endpoint_name: str) -> tuple[str, str, dict | Non
             return None
         if not facts.get("is_agent"):
             name = await person_admitted(member_id)
-            return None if name is None else ("person", f"os/member:{member_id} {name}", None)
+            return None if name is None else ("person", f"os/member:{member_id} {name}", await tool_rights.rights_of_member(member_id))
         grants: dict = {}
         for ep in facts.get("endpoints") or []:
             if ep.get("name") == endpoint_name:
                 grants = dict(ep.get("tools") or {})
         return ("agent", f"agent/{member_id} {facts.get('member_name') or ''}".strip(), grants)
     name = await person_admitted(member_id)
-    return None if name is None else ("person", f"os/member:{member_id} {name}", None)
+    return None if name is None else ("person", f"os/member:{member_id} {name}", await tool_rights.rights_of_member(member_id))
 
 
 def install_gate(server: Any) -> None:
-    """Wrap the server's list_tools / call_tool: the kernel sees app_roles alone; an agent sees what it was granted."""
+    """Wrap the server's list_tools / call_tool: the kernel sees app_roles alone; an agent sees what it was granted;
+    a person sees the tools their roles' rights open (the same rights the screens ask for)."""
     inner_list, inner_call = server.list_tools, server.call_tool
 
     async def list_tools():
@@ -134,7 +138,10 @@ def install_gate(server: Any) -> None:
         if request_is_kernel.get():
             return [t for t in tools if t.name in KERNEL_TOOLS]
         g = request_grants.get()
-        return tools if g is None else [t for t in tools if t.name in g]
+        if g is not None:
+            return [t for t in tools if t.name in g]
+        r = request_rights.get()
+        return tools if r is None else [t for t in tools if tool_rights.allows(r, t.name)]
 
     async def call_tool(name: str, arguments: dict, context=None):
         from mcp.server.mcpserver.exceptions import ToolError
@@ -143,6 +150,10 @@ def install_gate(server: Any) -> None:
         g = request_grants.get()
         if g is not None and name not in g and not request_is_kernel.get():
             raise ToolError(f"'{name}' is not among the tools this agent was granted on this endpoint.")
+        r = request_rights.get()
+        if g is None and r is not None and not request_is_kernel.get() and not tool_rights.allows(r, name):
+            asked = tool_rights.needs(name)
+            raise ToolError(f"Your roles do not open '{name}'" + (f": it needs {' or '.join(asked)}." if asked else ": it is the admin's."))
         return await inner_call(name, arguments, context)
 
     server.list_tools = list_tools

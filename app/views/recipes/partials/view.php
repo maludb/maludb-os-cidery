@@ -1,7 +1,7 @@
 <?php /** @var array $version  @var array $lines  @var float $scaleL  @var float $scaleDisplay  @var array $user  @var array $otherVersions  @var ?array $overheadRate  @var ?string $alert */
 $id = (int) $version['id'];
 $status = $version['status'];
-$canProduction = user_can($user, 'production');
+$canProduction = user_has_right($user, 'processing.write');
 $label = $version['product_name'] . ' v' . $version['version_no'];
 $actions = '';
 if ($canProduction) {

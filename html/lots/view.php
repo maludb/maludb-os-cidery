@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/lots/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/inventory/queries.php';
 
-$user = require_login();
+$user = require_right('receiving.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That lot does not exist.');
 $lot = find_lot($pdo, $id) ?? not_found('That lot does not exist.');

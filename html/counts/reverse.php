@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/counts/queries.php';
 // Undo: compensating ledger rows for every row of the document, then the document is cancelled.
 require_post();
 verify_csrf();
-$user = require_role('owner');
+$user = require_right('cidery.admin');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That count does not exist.');
 

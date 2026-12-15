@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/ttb-reports/queries.php';
 
 // ttb-report-add. Prefill ?period=YYYY-MM | YYYY-Qn | YYYY. Changing the period kind re-renders the form (?refresh=1).
-$user = require_role('compliance');
+$user = require_right('compliance.write');
 $pdo = db();
 $premises = ttb_reports_premises_options($pdo);
 $premisesId = request_integer('premises_id');

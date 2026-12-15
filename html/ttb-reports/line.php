@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/ttb-reports/queries.php';
 
 // Drill-down fragment for one report cell, loaded into the #ttb-report-view-drilldown offcanvas:
 // GET /ttb-reports/{id}/line/{line_id}.
-$user = require_login();
+$user = require_right('compliance.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That report does not exist.');
 $lineId = request_integer('sub_id') ?? not_found('That report line does not exist.');

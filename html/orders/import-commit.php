@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/import.php';
 // Create the previewed orders in one transaction, with one activity event for the whole import.
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $importId = request_integer('sub_id') ?? not_found('That import does not exist.');
 try {

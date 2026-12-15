@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/packaging-configs/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 $id = request_integer('id');
 $catalog = packaging_bom_item_catalog($pdo);
@@ -31,5 +31,5 @@ if ($id !== null) {
 log_screen_entered($screen, 'packaging_configuration', $id, $config['name'] ?? null);
 render_screen($id ? 'Edit ' . $config['name'] : 'Add Packaging Configuration', $screen, view('packaging-configs/partials/form.php', [
     'config' => $config, 'lines' => $lines, 'errors' => [], 'lineErrors' => [], 'catalog' => $catalog,
-    'canPrice' => user_can($user, 'sales'), 'products' => products_options($pdo), 'finishedItems' => packaging_finished_item_options($pdo), 'fillUnits' => packaging_fill_unit_options(),
+    'canPrice' => user_has_right($user, 'sales.write'), 'products' => products_options($pdo), 'finishedItems' => packaging_finished_item_options($pdo), 'fillUnits' => packaging_fill_unit_options(),
 ]), 'packaging_configuration', $id);

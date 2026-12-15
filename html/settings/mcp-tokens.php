@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/mcp-tokens/queries.php';
 
-$user = require_role();
+$user = require_right('cidery.admin');
 $query = list_params('-created_at');
 $data = [
     'result' => find_mcp_tokens_list(db(), $query['sort'], $query['page']),

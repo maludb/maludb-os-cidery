@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 
 // Pattern A fragment: the outstanding lines of the chosen order as receipt lines
 // (quantities in the order's purchase units), or one blank line when none is chosen.
-$user = require_role('receiving');
+$user = require_right('receiving.write');
 $pdo = db();
 $poId = request_integer('purchase_order_id');
 $catalog = purchasing_item_catalog($pdo);
