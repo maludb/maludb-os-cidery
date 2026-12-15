@@ -10,7 +10,7 @@ if (request_integer('id') !== null) {
 }
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 
 $batch = [

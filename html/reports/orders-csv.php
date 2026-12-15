@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/orders.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/params.php';
 
-$user = require_login();
+$user = require_right('sales.read');
 $pdo = db();
 $customers = report_order_customers($pdo);
 $groupBy = request_string('group_by', 20);
@@ -12,7 +12,7 @@ $groupBy = isset(REPORT_ORDER_GROUP_BY[$groupBy]) ? $groupBy : 'customer';
 $dateFrom = reports_date_param('date_from', reports_default_date_from());
 $dateTo = reports_date_param('date_to', (new DateTimeImmutable('today'))->modify('+3 months')->format('Y-m-d'));
 $customerId = reports_option_param('customer_id', $customers);
-$canPrice = user_can($user, 'sales');
+$canPrice = user_has_right($user, 'sales.write');
 $rows = [];
 foreach (find_order_history_rows($pdo, $groupBy, $dateFrom, $dateTo, $customerId) as $r) {
     $row = [$r['group_label'], (int) $r['orders'], (int) $r['units'], (int) $r['units_shipped']];

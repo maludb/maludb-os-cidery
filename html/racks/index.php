@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/racks/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
-$user = require_login();
+$user = require_right('inventory.read');
 $pdo = db();
 $premises = premises_options($pdo);
 $premisesId = request_integer('premises_id');
@@ -18,7 +18,7 @@ $data = [
     'query' => ['q' => $q, 'premises_id' => $premisesId, 'area_id' => $areaId],
     'premises' => $premises,
     'areas' => $areas,
-    'canEdit' => user_can($user),
+    'canEdit' => user_has_right($user, 'cidery.admin'),
 ];
 
 if (is_results_request('rack-board-results')) {

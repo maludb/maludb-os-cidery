@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
-$user = require_role('production');
+$user = require_right('processing.write');
 $id = request_integer('id');
 if ($id !== null) {
     $product = find_product(db(), $id) ?? not_found('That product does not exist.');

@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/customers/queries.php';
 
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $id = request_integer('id');
 
@@ -41,5 +41,5 @@ if ($id !== null) {
 log_screen_entered($screen, 'sales_order', $id, $order['number'] ?? null);
 render_screen($id ? 'Edit ' . $order['number'] : 'New Order', $screen, view('orders/partials/form.php', [
     'order' => $order, 'lines' => $lines, 'errors' => [], 'lineErrors' => [], 'catalog' => $catalog, 'customers' => $customers,
-    'premises' => premises_options($pdo), 'canPrice' => user_can($user, 'sales'),
+    'premises' => premises_options($pdo), 'canPrice' => user_has_right($user, 'sales.write'),
 ]), 'sales_order', $id);

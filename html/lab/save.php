@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/lab/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 $types = find_measurement_types($pdo);
 $kind = request_string('target_kind', 10) === 'lot' ? 'lot' : 'batch';

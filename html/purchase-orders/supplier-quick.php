@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/app/features/suppliers/queries.php';
 // Same rules and role as the supplier form, plus a check for an existing supplier with the same name.
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 $pdo = db();
 $raw = is_array($_POST['new_supplier'] ?? null) ? $_POST['new_supplier'] : [];
 $input = [];

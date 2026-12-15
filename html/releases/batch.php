@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/releases/queries.php';
 
 // Screen batch-release (canonical URL /batches/{id}/release; the coordinator routes it here with ?id=).
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That batch does not exist.');
 $context = quality_batch_context($pdo, $id) ?: not_found('That batch does not exist.');

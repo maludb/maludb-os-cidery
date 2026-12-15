@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/packaging-runs/queries.php';
 // Posting transaction (copy of receipts/post.php): lock, validate, write through query functions, log, commit.
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That packaging run does not exist.');
 

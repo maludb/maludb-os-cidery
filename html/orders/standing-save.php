@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/app/features/customers/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $id = request_integer('id');
 $before = $id !== null ? (find_standing_order($pdo, $id) ?? not_found('That standing order does not exist.')) : null;

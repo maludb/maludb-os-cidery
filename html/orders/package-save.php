@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/fulfillment.php';
 
 require_post();
 verify_csrf();
-$user = require_role('sales', 'production');
+$user = require_right('packaging.write');
 $pdo = db();
 $orderId = request_integer('order_id');
 $formatId = request_integer('format');

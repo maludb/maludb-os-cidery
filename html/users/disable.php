@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/users/queries.php';
 require_post();
 os_refuse_if_managed();           // os-adoption: people are granted in the kernel
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $id = request_integer('id') ?? not_found('That user does not exist.');
 $pdo = db();
@@ -20,8 +20,8 @@ try {
         $errors['form'] = 'You cannot disable your own account.';
     } elseif ($before['status'] === 'disabled') {
         $errors['form'] = 'That user is already disabled.';
-    } elseif ($before['role'] === 'owner' && $before['status'] === 'active' && count_active_owners($pdo) <= 1) {
-        $errors['form'] = 'The last active owner cannot be disabled.';
+    } elseif (in_array(ADMIN_ROLE, user_roles($before), true) && $before['status'] === 'active' && count_active_admins($pdo) <= 1) {
+        $errors['form'] = 'The last active admin cannot be disabled.';
     }
     if ($errors === []) {
         $updated = update_user_status($pdo, $id, 'disabled');

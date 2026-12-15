@@ -7,7 +7,7 @@ $decimals = (int) $reading['measurement_decimals'];
 $fmt = static fn($v) => number_format((float) $v, $decimals, '.', ',');
 $range = $reading['spec_id'] === null ? '' : ($reading['spec_min'] !== null && $reading['spec_max'] !== null ? $fmt($reading['spec_min']) . ' to ' . $fmt($reading['spec_max'])
     : ($reading['spec_min'] !== null ? 'min ' . $fmt($reading['spec_min']) : 'max ' . $fmt($reading['spec_max'])));
-$canDelete = (int) $reading['analyst_id'] === (int) $user['id'] && $reading['is_today'] && user_can($user, 'quality');
+$canDelete = (int) $reading['analyst_id'] === (int) $user['id'] && $reading['is_today'] && user_has_right($user, 'quality.write');
 ?>
 <tr id="<?= e($r) ?>">
     <td id="<?= e($r) ?>-taken"><?php if ($url): ?><a <?= nav_attrs($url) ?>><?= status_dot($color) ?><span><?= e(format_datetime($reading['taken_at'])) ?></span></a><?php else: ?><?= status_dot($color) ?><?= e(format_datetime($reading['taken_at'])) ?><?php endif; ?></td>

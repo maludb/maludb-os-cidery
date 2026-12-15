@@ -1,7 +1,7 @@
 <?php /** @var array $lot  @var array $balances  @var array $attributes  @var array $certificates  @var array $decisions  @var array $movements  @var array $user */
 $id = (int) $lot['id'];
 $kind = $lot['item_class'] === 'fruit' ? 'fruit' : 'default';
-$canQuality = user_can($user, 'quality');
+$canQuality = user_has_right($user, 'quality.write');
 $actions = nav_button('lot-view-edit-btn', '/lots/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand')
     . ($canQuality ? nav_button('lot-view-header-release-btn', '/lots/' . $id . '/release', 'Release decision', 'feather-check-circle') : '');
 ?>

@@ -18,6 +18,6 @@ $names = ['abv' => 'ABV', 'co2' => 'CO2', 'free_so2' => 'Free SO2', 'ph' => 'pH'
     <td id="<?= e($r) ?>-failing"><?= $failing === 0 ? badge('0', 'success') : badge((string) $failing, 'danger') ?></td>
     <td id="<?= e($r) ?>-sensory"><?= $batch['sensory_verdict'] ? badge(humanize($batch['sensory_verdict']), ['pass' => 'success', 'hold' => 'warning', 'fail' => 'danger'][$batch['sensory_verdict']] ?? 'secondary') : '<span class="text-muted">None</span>' ?></td>
     <td id="<?= e($r) ?>-actions" class="text-end">
-        <div class="hstack gap-2 justify-content-end"><?php if (user_can($user, 'quality')): ?><?= nav_button($r . '-release-btn', $url, 'Release', 'feather-check-circle', 'btn btn-sm btn-primary') ?><?php endif; ?></div>
+        <div class="hstack gap-2 justify-content-end"><?php if (user_has_right($user, 'quality.write')): ?><?= nav_button($r . '-release-btn', $url, 'Release', 'feather-check-circle', 'btn btn-sm btn-primary') ?><?php endif; ?></div>
     </td>
 </tr>

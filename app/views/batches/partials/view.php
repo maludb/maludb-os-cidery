@@ -2,7 +2,7 @@
 $id = (int) $batch['id'];
 $base = '/batches/' . $id;
 $active = $batch['status'] === 'active';
-$canAct = $active && user_can($user, 'production');
+$canAct = $active && user_has_right($user, 'processing.write');
 $actions = '';
 if ($canAct) {
     $vesselName = $vessels[0]['vessel_name'] ?? '';
@@ -10,7 +10,7 @@ if ($canAct) {
     $actions .= nav_button('batch-view-addition-btn', $base . '/additions/new', 'Addition', 'feather-plus-circle', 'btn btn-light-brand');
     $actions .= nav_button('batch-view-stage-btn', $base . '/stage', 'Move stage', 'feather-skip-forward', 'btn btn-light-brand');
     $actions .= nav_button('batch-view-transfer-btn', $base . '/transfer', 'Transfer', 'feather-shuffle', 'btn btn-light-brand');
-    if (user_can($user, 'quality')) {   // slice 8
+    if (user_has_right($user, 'quality.write')) {   // slice 8
         $actions .= nav_button('batch-view-release-btn', $base . '/release', 'Release', 'feather-check-circle', 'btn btn-light-brand');
     }
     // slice 7: packaging takes the batch number as a prefill
@@ -32,7 +32,7 @@ $vesselHtml = $vessels === [] ? '<span class="text-muted">None</span>' : implode
 $taxHtml = batches_tax_class_badge($batch['tax_class']) . ($batch['tax_class_override'] !== null ? ' <small class="text-muted">override</small>' : '');
 $tabs = ['readings' => 'Readings', 'consumptions' => 'Consumptions', 'transfers' => 'Transfers', 'losses' => 'Losses', 'lineage' => 'Lineage', 'cost' => 'Cost'];
 ?>
-<?php $actions = nav_button('batch-view-schedule-btn', '/schedule/?subject=batch:' . (int) $batch['id'], 'Schedule', 'feather-calendar', 'btn btn-light-brand') . (isset($user) && user_can($user, 'production') ? nav_button('batch-view-reserve-btn', '/reservations/new?subject_kind=batch&subject_id=' . (int) $batch['id'], 'Reserve', 'feather-bookmark', 'btn btn-light-brand') : '') . ($actions ?? ''); ?>
+<?php $actions = nav_button('batch-view-schedule-btn', '/schedule/?subject=batch:' . (int) $batch['id'], 'Schedule', 'feather-calendar', 'btn btn-light-brand') . (isset($user) && user_has_right($user, 'processing.write') ? nav_button('batch-view-reserve-btn', '/reservations/new?subject_kind=batch&subject_id=' . (int) $batch['id'], 'Reserve', 'feather-bookmark', 'btn btn-light-brand') : '') . ($actions ?? ''); ?>
 <?= view('shared/page-header.php', ['title' => $batch['number'], 'screen' => 'batch-view', 'crumbs' => ['Production' => null, 'Batches' => '/batches/', $batch['number'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="batch-view-content">
     <div class="row">
@@ -71,7 +71,7 @@ $tabs = ['readings' => 'Readings', 'consumptions' => 'Consumptions', 'transfers'
                     <?php foreach ($tabs as $tab => $label): ?>
                     <div class="tab-pane fade<?= $tab === $activeTab ? ' show active' : '' ?>" id="batch-view-pane-<?= e($tab) ?>" role="tabpanel">
                         <?= view('batches/partials/tab-' . $tab . '.php', ['batch' => $batch, 'readings' => $readings, 'consumptions' => $consumptions, 'transfers' => $transfers,
-                            'losses' => $losses, 'lineage' => $lineage, 'trace' => $trace, 'cost' => $cost, 'yields' => $yields, 'canApprove' => user_can($user, 'compliance')]) ?>
+                            'losses' => $losses, 'lineage' => $lineage, 'trace' => $trace, 'cost' => $cost, 'yields' => $yields, 'canApprove' => user_has_right($user, 'compliance.write')]) ?>
                     </div>
                     <?php endforeach; ?>
                 </div>

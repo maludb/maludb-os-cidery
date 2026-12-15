@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/packaging-runs/queries.php';
 
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 $id = request_integer('id');
 $savedMaterials = [];

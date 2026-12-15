@@ -87,7 +87,7 @@ async def default_premises() -> int:
 
 @action(ActionMeta(
     name="batch_reading_record", title="Record batch reading", doc_actions=["batch_reading_record"],
-    endpoint="POST /batches/{id}/readings/save", role="production", confirm="never",
+    endpoint="POST /batches/{id}/readings/save", role="processing", confirm="never",
     undo_kind="delete_row", undo_how="POST /lab/{reading_id}/delete (reading id from the activity row's after.reading_id; only the person who took it, the same day)",
     events=["batch_reading_recorded"], refresh=["batchesChanged"]))
 async def batch_reading_record(
@@ -136,7 +136,7 @@ async def batch_reading_record(
 
 @action(ActionMeta(
     name="batch_addition_record", title="Record batch addition", doc_actions=["batch_addition_record"],
-    endpoint="POST /batches/{id}/additions/save", role="production", confirm="always (no undo endpoint: an addition issues stock from a lot)",
+    endpoint="POST /batches/{id}/additions/save", role="processing", confirm="always (no undo endpoint: an addition issues stock from a lot)",
     undo_kind="none", undo_how="The manifest's 'reverse' has no endpoint yet; correct with an inventory adjustment on the screen.",
     events=["batch_addition_recorded"], refresh=["batchesChanged", "lotsChanged", "inventoryChanged"]))
 async def batch_addition_record(
@@ -203,7 +203,7 @@ async def batch_addition_record(
 
 @action(ActionMeta(
     name="batch_stage_move", title="Move batch stage", doc_actions=["batch_stage_move"],
-    endpoint="POST /batches/{id}/stage", role="production", confirm="always (stage moves only go forward; no undo endpoint)",
+    endpoint="POST /batches/{id}/stage", role="processing", confirm="always (stage moves only go forward; no undo endpoint)",
     undo_kind="none", undo_how="The manifest's restore_prior is not possible: the endpoint accepts only later stages.",
     events=["batch_stage_moved"], refresh=["batchesChanged"]))
 async def batch_stage_move(
@@ -245,7 +245,7 @@ async def batch_stage_move(
 
 @action(ActionMeta(
     name="batch_loss_record", title="Record batch loss", doc_actions=["batch_loss_record"],
-    endpoint="POST /batches/{id}/losses/save", role="production",
+    endpoint="POST /batches/{id}/losses/save", role="processing",
     confirm="always (no reversal endpoint; the manifest's 'yes when exceptional above threshold' is a subset)",
     undo_kind="none", undo_how="The manifest's 'reverse' has no endpoint yet.",
     events=["batch_loss_recorded"], refresh=["batchesChanged"]))
@@ -288,7 +288,7 @@ async def batch_loss_record(
 
 @action(ActionMeta(
     name="batch_update", title="Update batch notes", doc_actions=["batch_update"],
-    endpoint="POST /batches/{id}/save (save.php → edit-save.php)", role="production", confirm="never",
+    endpoint="POST /batches/{id}/save (save.php → edit-save.php)", role="processing", confirm="never",
     undo_kind="restore_prior", undo_how="Re-POST the before-image notes to /batches/{id}/save",
     events=["batch_updated"], refresh=["batchesChanged"]))
 async def batch_update(
@@ -449,7 +449,7 @@ async def _line_unit(item: dict[str, Any], unit: str | None, supplier_id: int | 
 
 @action(ActionMeta(
     name="po_create", title="Create draft purchase order", doc_actions=["po_create"],
-    endpoint="POST /purchase-orders/save", role="receiving", confirm="never",
+    endpoint="POST /purchase-orders/save", role="purchasing", confirm="never",
     undo_kind="cancel_draft", undo_how="POST /purchase-orders/{id}/cancel (no delete endpoint exists; a cancelled draft stays as history)",
     events=["po_created"], refresh=["purchaseOrdersChanged"]))
 async def po_create(
@@ -592,7 +592,7 @@ class TransferLine(Strict):
 
 @action(ActionMeta(
     name="transfer_create", title="Create draft transfer", doc_actions=["transfer_create"],
-    endpoint="POST /transfers/save", role="receiving", confirm="never",
+    endpoint="POST /transfers/save", role="inventory", confirm="never",
     undo_kind="cancel_draft", undo_how="POST /transfers/{id}/cancel (drafts have no delete endpoint)",
     events=["transfer_created"], refresh=["transfersChanged"]))
 async def transfer_create(
@@ -633,7 +633,7 @@ async def transfer_create(
 
 @action(ActionMeta(
     name="count_start", title="Start a count", doc_actions=["count_start"],
-    endpoint="POST /counts/save", role="receiving", confirm="never",
+    endpoint="POST /counts/save", role="inventory", confirm="never",
     undo_kind="cancel_draft", undo_how="POST /counts/{id}/cancel (no delete endpoint)",
     events=["count_started"], refresh=["countsChanged"]))
 async def count_start(
@@ -655,7 +655,7 @@ async def count_start(
 
 @action(ActionMeta(
     name="count_line_record", title="Record a counted quantity", doc_actions=["count_line_record"],
-    endpoint="POST /counts/{id}/lines/save (line_id)", role="receiving", confirm="never",
+    endpoint="POST /counts/{id}/lines/save (line_id)", role="inventory", confirm="never",
     undo_kind="restore_prior", undo_how="Re-POST the before-image counted quantity; a first count of a line (no prior quantity) cannot be cleared (no endpoint)",
     events=["count_line_recorded"], refresh=[]))
 async def count_line_record(
@@ -712,7 +712,7 @@ async def count_line_record(
 
 @action(ActionMeta(
     name="keg_event", title="Keg state event", doc_actions=["keg_fill", "keg_clean", "keg_mark_lost", "keg_found", "keg_retire"],
-    endpoint="POST /kegs/{id}/state (event=fill|clean|mark_lost|found|retire)", role="production",
+    endpoint="POST /kegs/{id}/state (event=fill|clean|mark_lost|found|retire)", role="packaging",
     confirm="mark_lost and retire (manifest); fill and clean too (no undo endpoint)",
     undo_kind="reverse", undo_how="mark_lost ↔ found through the same endpoint (found returns the keg as returned_dirty); fill, clean and retire have no inverse endpoint",
     events=["keg_filled", "keg_cleaned", "keg_marked_lost", "keg_found", "keg_retired"], refresh=["kegsChanged"]))
@@ -755,7 +755,7 @@ async def keg_event(
 
 @action(ActionMeta(
     name="keg_register", title="Register a keg", doc_actions=["keg_register"],
-    endpoint="POST /kegs/save", role="production", confirm="never",
+    endpoint="POST /kegs/save", role="packaging", confirm="never",
     undo_kind="delete_row", undo_how="POST /kegs/{id}/delete (only while never filled and without movements)",
     events=["keg_registered"], refresh=["kegsChanged"]))
 async def keg_register(
@@ -779,7 +779,7 @@ async def keg_register(
 
 @action(ActionMeta(
     name="keg_return", title="Return kegs", doc_actions=["keg_return"],
-    endpoint="POST /kegs/return", role="production", confirm="always (no inverse endpoint)",
+    endpoint="POST /kegs/return", role="packaging", confirm="always (no inverse endpoint)",
     undo_kind="none", undo_how="The manifest's 'reverse' has no endpoint.", events=["keg_returned"], refresh=["kegsChanged"]))
 async def keg_return(
     call: Call,
@@ -814,7 +814,7 @@ class RemovalLine(Strict):
 
 @action(ActionMeta(
     name="removal_create", title="Create draft removal", doc_actions=["removal_create", "return_create"],
-    endpoint="POST /removals/save", role="compliance", confirm="never",
+    endpoint="POST /removals/save", role="shipping", confirm="never",
     undo_kind="delete_row", undo_how="POST /removals/{id}/delete (drafts only)", events=["removal_created"], refresh=["removalsChanged"]))
 async def removal_create(
     call: Call,
@@ -896,7 +896,7 @@ async def removal_create(
 
 @action(ActionMeta(
     name="customer_create", title="Add a customer", doc_actions=["customer_create"],
-    endpoint="POST /customers/save", role="compliance", confirm="never",
+    endpoint="POST /customers/save", role="sales", confirm="never",
     undo_kind="delete_row", undo_how="POST /customers/{id}/delete (deletes, or deactivates once used)",
     events=["customer_created"], refresh=["customersChanged"]))
 async def customer_create(
@@ -924,7 +924,7 @@ async def customer_create(
 
 @action(ActionMeta(
     name="vessel_set_status", title="Set vessel status", doc_actions=["vessel_set_status"],
-    endpoint="POST /vessels/{id}/status", role="production", confirm="never",
+    endpoint="POST /vessels/{id}/status", role="processing", confirm="never",
     undo_kind="restore_prior", undo_how="Re-POST the before-image status (when it was empty, cleaning or out of service)",
     events=["vessel_status_set"], refresh=["vesselChanged"]))
 async def vessel_set_status(
@@ -947,15 +947,15 @@ async def vessel_set_status(
 DOCUMENT_STEPS = [
     # name, kind, verb path, event, doc action, role, confirm rule, undo kind/how, refresh, title, trigger phrase
     ("receipt_post", "receipt", "post", "receipt_posted", "receiving", "always", "none", "Posting creates lots and ledger receipts; receipts have no reversal endpoint.", ["receiptsChanged", "lotsChanged", "inventoryChanged"], "Post a receipt", "post receipt R-…, the delivery is checked"),
-    ("transfer_post", "transfer", "post", "transfer_posted", "receiving", "never", "reverse", "POST /transfers/{id}/reverse", ["transfersChanged", "inventoryChanged"], "Post a transfer", "post the transfer, move the stock now"),
-    ("adjustment_post", "adjustment", "post", "adjustment_posted", "receiving", "when any line is a write-down", "reverse", "POST /adjustments/{id}/reverse", ["adjustmentsChanged", "inventoryChanged"], "Post an adjustment", "post adjustment A-…"),
-    ("count_submit", "count", "submit", "count_submitted", "receiving", "always", "none", "The manifest's restore_prior has no endpoint.", ["countsChanged", "inventoryChanged"], "Submit a count for review", "the count is done, submit it"),
-    ("po_approve", "purchase_order", "approve", "po_approved", "owner", "always", "none", "The manifest's restore_prior (back to draft) has no endpoint.", ["purchaseOrdersChanged"], "Approve a purchase order", "approve PO-…"),
-    ("removal_post", "removal", "post", "removal_posted", "compliance", "always", "reverse", "POST /removals/{id}/reverse with a reason (posts a reversing removal)", ["removalsChanged", "inventoryChanged", "kegsChanged"], "Post a removal", "post the removal, ship it"),
-    ("packaging_run_post", "packaging_run", "post", "packaging_run_posted", "production", "never", "reverse", "POST /packaging-runs/{id}/reverse (while every unit is on hand)", ["packagingRunsChanged", "finishedLotsChanged", "lotsChanged", "inventoryChanged", "batchesChanged"], "Post a packaging run", "post packaging run P-…"),
-    ("press_run_post", "press_run", "post", "press_run_posted", "production", "always", "none", "The manifest's reverse has no endpoint for press runs.", ["pressRunsChanged", "lotsChanged", "inventoryChanged", "batchesChanged"], "Post a press run", "post the press run"),
-    ("po_cancel", "purchase_order", "cancel", "po_cancelled", "receiving", "always", "none", "The manifest's restore_prior has no endpoint.", ["purchaseOrdersChanged"], "Cancel a purchase order", "cancel PO-…"),
-    ("count_cancel", "count", "cancel", "count_cancelled", "receiving", "always", "none", "The manifest's restore_prior has no endpoint.", ["countsChanged"], "Cancel a count", "cancel the count"),
+    ("transfer_post", "transfer", "post", "transfer_posted", "inventory", "never", "reverse", "POST /transfers/{id}/reverse", ["transfersChanged", "inventoryChanged"], "Post a transfer", "post the transfer, move the stock now"),
+    ("adjustment_post", "adjustment", "post", "adjustment_posted", "inventory", "when any line is a write-down", "reverse", "POST /adjustments/{id}/reverse", ["adjustmentsChanged", "inventoryChanged"], "Post an adjustment", "post adjustment A-…"),
+    ("count_submit", "count", "submit", "count_submitted", "inventory", "always", "none", "The manifest's restore_prior has no endpoint.", ["countsChanged", "inventoryChanged"], "Submit a count for review", "the count is done, submit it"),
+    ("po_approve", "purchase_order", "approve", "po_approved", "purchasing", "always", "none", "The manifest's restore_prior (back to draft) has no endpoint.", ["purchaseOrdersChanged"], "Approve a purchase order", "approve PO-…"),
+    ("removal_post", "removal", "post", "removal_posted", "shipping", "always", "reverse", "POST /removals/{id}/reverse with a reason (posts a reversing removal)", ["removalsChanged", "inventoryChanged", "kegsChanged"], "Post a removal", "post the removal, ship it"),
+    ("packaging_run_post", "packaging_run", "post", "packaging_run_posted", "packaging", "never", "reverse", "POST /packaging-runs/{id}/reverse (while every unit is on hand)", ["packagingRunsChanged", "finishedLotsChanged", "lotsChanged", "inventoryChanged", "batchesChanged"], "Post a packaging run", "post packaging run P-…"),
+    ("press_run_post", "press_run", "post", "press_run_posted", "processing", "always", "none", "The manifest's reverse has no endpoint for press runs.", ["pressRunsChanged", "lotsChanged", "inventoryChanged", "batchesChanged"], "Post a press run", "post the press run"),
+    ("po_cancel", "purchase_order", "cancel", "po_cancelled", "purchasing", "always", "none", "The manifest's restore_prior has no endpoint.", ["purchaseOrdersChanged"], "Cancel a purchase order", "cancel PO-…"),
+    ("count_cancel", "count", "cancel", "count_cancelled", "inventory", "always", "none", "The manifest's restore_prior has no endpoint.", ["countsChanged"], "Cancel a count", "cancel the count"),
 ]
 
 STATUS_RULES = {
@@ -1010,7 +1010,7 @@ for _spec in DOCUMENT_STEPS:
 
 @action(ActionMeta(
     name="equipment_create", title="Add equipment", doc_actions=["equipment_create"],
-    endpoint="POST /equipment/save", role="production", confirm="never",
+    endpoint="POST /equipment/save", role="processing", confirm="never",
     undo_kind="restore_prior", undo_how="Not undone by voice: deactivate it on its page (equipment is never deleted)",
     events=["equipment_created"], refresh=["equipmentChanged"]))
 async def equipment_create(
@@ -1036,7 +1036,7 @@ async def equipment_create(
 
 @action(ActionMeta(
     name="equipment_set_status", title="Set equipment status", doc_actions=["equipment_set_status"],
-    endpoint="POST /equipment/{id}/status", role="production", confirm="never",
+    endpoint="POST /equipment/{id}/status", role="processing", confirm="never",
     undo_kind="restore_prior", undo_how="Re-POST the before-image status",
     events=["equipment_status_set"], refresh=["equipmentChanged"]))
 async def equipment_set_status(
@@ -1055,7 +1055,7 @@ async def equipment_set_status(
 
 @action(ActionMeta(
     name="equipment_reserve", title="Reserve equipment", doc_actions=["equipment_reserve"],
-    endpoint="POST /reservations/save", role="production", confirm="never",
+    endpoint="POST /reservations/save", role="processing", confirm="never",
     undo_kind="delete_row", undo_how="POST /reservations/{id}/cancel",
     events=["equipment_reserved"], refresh=["reservationsChanged"]))
 async def equipment_reserve(
@@ -1125,7 +1125,7 @@ async def equipment_reserve(
 
 @action(ActionMeta(
     name="equipment_reservation_cancel", title="Cancel a reservation", doc_actions=["equipment_reservation_cancel"],
-    endpoint="POST /reservations/{id}/cancel", role="production", confirm="always",
+    endpoint="POST /reservations/{id}/cancel", role="processing", confirm="always",
     undo_kind="none", undo_how="Book it again",
     events=["equipment_reservation_cancelled"], refresh=["reservationsChanged"]))
 async def equipment_reservation_cancel(

@@ -1,19 +1,19 @@
 <?php /** @var array $count  @var array $user  @var bool $reversed */
 $id = (int) $count['id'];
 $status = $count['status'];
-$canCount = user_can($user, 'receiving') && in_array($status, ['open', 'counting'], true);
+$canCount = user_has_right($user, 'inventory.write') && in_array($status, ['open', 'counting'], true);
 $varianceLines = count(array_filter($count['lines'], static fn($l) => $l['variance_base'] !== null && (float) $l['variance_base'] !== 0.0));
 $actions = '';
-if (in_array($status, ['open', 'counting', 'review'], true) && user_can($user, 'receiving')) {
+if (in_array($status, ['open', 'counting', 'review'], true) && user_has_right($user, 'inventory.write')) {
     $actions .= '<button type="button" class="btn btn-light-brand" id="count-view-cancel-btn" hx-post="/counts/' . e($id) . '/cancel" hx-confirm="Cancel this count? Entered quantities are kept but nothing is posted." hx-target="#page-content" hx-swap="innerHTML"><i class="feather-x-circle me-2"></i><span>Cancel</span></button>';
 }
-if ($status === 'counting' && user_can($user, 'receiving')) {
+if ($status === 'counting' && user_has_right($user, 'inventory.write')) {
     $actions .= '<button type="button" class="btn btn-primary" id="count-view-submit-btn" hx-post="/counts/' . e($id) . '/submit" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-send me-2"></i><span>Submit for review</span></button>';
 }
-if ($status === 'review' && user_can($user)) {
+if ($status === 'review' && user_has_right($user, 'cidery.admin')) {
     $actions .= '<button type="button" class="btn btn-primary" id="count-view-approve-btn" hx-post="/counts/' . e($id) . '/approve" hx-confirm="Approve this count? Variances will be posted to the ledger as count corrections." hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-circle me-2"></i><span>Approve</span></button>';
 }
-if ($status === 'approved' && user_can($user)) {
+if ($status === 'approved' && user_has_right($user, 'cidery.admin')) {
     $actions .= '<button type="button" class="btn btn-light-brand" id="count-view-reverse-btn" hx-post="/counts/' . e($id) . '/reverse" hx-confirm="Reverse ' . e($count['number']) . '? This posts compensating ledger rows." hx-target="#page-content" hx-swap="innerHTML"><i class="feather-rotate-ccw me-2"></i><span>Reverse</span></button>';
 }
 ?>

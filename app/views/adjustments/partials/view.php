@@ -3,21 +3,21 @@ $id = (int) $adjustment['id'];
 $status = $adjustment['status'];
 $writeDown = array_filter($adjustment['lines'], static fn($l) => (float) $l['qty_delta_base'] < 0) !== [];
 $actions = '';
-if (in_array($status, ['draft', 'pending_approval'], true) && user_can($user, 'receiving')) {
+if (in_array($status, ['draft', 'pending_approval'], true) && user_has_right($user, 'inventory.write')) {
     if ($status === 'draft') {
         $actions .= nav_button('adjustment-view-edit-btn', '/adjustments/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');
     }
     $actions .= '<button type="button" class="btn btn-light-brand" id="adjustment-view-cancel-btn" hx-post="/adjustments/' . e($id) . '/cancel" hx-confirm="Cancel this adjustment?" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-x-circle me-2"></i><span>Cancel</span></button>';
 }
-if ($status === 'pending_approval' && user_can($user)) {
+if ($status === 'pending_approval' && user_has_right($user, 'cidery.admin')) {
     $actions .= '<button type="button" class="btn btn-primary" id="adjustment-view-approve-btn" hx-post="/adjustments/' . e($id) . '/approve" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-square me-2"></i><span>Approve</span></button>';
 }
-if ($status === 'draft' && user_can($user, 'receiving')) {
+if ($status === 'draft' && user_has_right($user, 'inventory.write')) {
     $actions .= '<button type="button" class="btn btn-primary" id="adjustment-view-post-btn" hx-post="/adjustments/' . e($id) . '/post"'
         . ($writeDown ? ' hx-confirm="This adjustment writes stock down. Post it?"' : '') . ' hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-circle me-2"></i><span>Post adjustment</span></button>';
 }
 $threshold = $adjustment['requires_approval_above'];
-if ($status === 'posted' && user_can($user, 'receiving')) {
+if ($status === 'posted' && user_has_right($user, 'inventory.write')) {
     $actions .= '<button type="button" class="btn btn-light-brand" id="adjustment-view-reverse-btn" hx-post="/adjustments/' . e($id) . '/reverse" hx-confirm="Reverse ' . e($adjustment['number']) . '? This posts compensating ledger rows." hx-target="#page-content" hx-swap="innerHTML"><i class="feather-rotate-ccw me-2"></i><span>Reverse</span></button>';
 }
 ?>

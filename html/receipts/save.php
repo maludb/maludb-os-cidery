@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('receiving.write');
 $pdo = db();
 
 $id = request_integer('id');

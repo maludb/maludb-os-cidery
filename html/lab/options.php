@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/lab/queries.php';
 
 // Pattern A fragment: the target select (and the stage select for lab readings) for the chosen target kind.
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 $prefix = request_string('prefix', 30) === 'sensory-form' ? 'sensory-form' : 'lab-reading-form';
 $kind = request_string('target_kind', 10) === 'lot' ? 'lot' : 'batch';

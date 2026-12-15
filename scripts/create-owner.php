@@ -29,9 +29,9 @@ if ($existing !== null) {
 $days = (int) config('security.invite_token_days', 7);
 $token = generate_token();
 $pdo->beginTransaction();
-$user = insert_user($pdo, $email, $name, 'owner', 'invited', null, false);
+$user = insert_user($pdo, $email, $name, ADMIN_ROLE, 'invited', null, false);
 insert_one_time_token($pdo, (int) $user['id'], 'invite', token_hash($token), $days * 24 * 60);
-log_activity($pdo, 'user_invited', 'user', (int) $user['id'], $name, null, ['role' => 'owner'], ['by' => 'create-owner script'], null, 'system', null, 'system/create-owner');
+log_activity($pdo, 'user_invited', 'user', (int) $user['id'], $name, null, ['roles' => [ADMIN_ROLE]], ['by' => 'create-owner script'], null, 'system', null, 'system/create-owner');
 $pdo->commit();
 echo "Owner created: {$email} (id {$user['id']})\n";
 echo "Invite link (valid {$days} days):\n";

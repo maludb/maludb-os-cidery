@@ -1,18 +1,18 @@
 <?php /** @var array $order  @var array $lines  @var array $receipts  @var array $user  @var array $shortReasons */
 $id = (int) $order['id'];
 $status = $order['status'];
-$can = static fn(string ...$roles) => user_can($user, ...$roles);
+$can = static fn(string ...$rights) => user_has_right($user, ...$rights);
 $actions = '';
-if ($status === 'draft' && $can('receiving')) {
+if ($status === 'draft' && $can('purchasing.write')) {
     $actions .= nav_button('purchase-order-view-edit-btn', '/purchase-orders/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');
 }
-if ($status === 'draft' && $can()) {
+if ($status === 'draft' && $can('purchasing.write')) {
     $actions .= '<button type="button" class="btn btn-primary" id="purchase-order-view-approve-btn" hx-post="/purchase-orders/' . e($id) . '/approve" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-circle me-2"></i><span>Approve</span></button>';
 }
-if (in_array($status, ['open', 'partial'], true) && $can('receiving')) {
+if (in_array($status, ['open', 'partial'], true) && $can('purchasing.write')) {
     $actions .= nav_button('purchase-order-view-receive-btn', '/receipts/new?po_number=' . rawurlencode($order['number']), 'Receive', 'feather-download');
 }
-if (in_array($status, ['draft', 'open'], true) && $can('receiving') && (float) array_sum(array_column($lines, 'qty_received_base')) === 0.0) {
+if (in_array($status, ['draft', 'open'], true) && $can('purchasing.write') && (float) array_sum(array_column($lines, 'qty_received_base')) === 0.0) {
     $actions .= '<button type="button" class="btn btn-light-brand" id="purchase-order-view-cancel-btn" hx-post="/purchase-orders/' . e($id) . '/cancel" hx-target="#page-content" hx-swap="innerHTML" hx-confirm="Cancel ' . e($order['number']) . '?"><i class="feather-x-circle me-2"></i><span>Cancel order</span></button>';
 }
 ?>
@@ -35,7 +35,7 @@ if (in_array($status, ['draft', 'open'], true) && $can('receiving') && (float) a
                         <li class="hstack justify-content-between mb-0"><span class="text-muted fw-medium hstack gap-3"><i class="feather-check-circle"></i>Approved</span><span id="purchase-order-view-approved"><?= e($order['approved_by_name'] ? $order['approved_by_name'] . ', ' . format_date($order['approved_at']) : 'Not yet') ?></span></li>
                     </ul>
                     <?php if ($order['notes']): ?><p class="mt-4 mb-0 text-muted fs-12" id="purchase-order-view-notes"><?= e($order['notes']) ?></p><?php endif; ?>
-                    <?php if (in_array($status, ['open', 'partial'], true) && $can('receiving') && $shortReasons !== []): ?>
+                    <?php if (in_array($status, ['open', 'partial'], true) && $can('purchasing.write') && $shortReasons !== []): ?>
                         <form class="mt-4 pt-4 border-top" id="purchase-order-view-close-short-form" hx-post="/purchase-orders/<?= e($id) ?>/close-short" hx-target="#page-content" hx-swap="innerHTML">
                             <label class="fw-semibold fs-12 mb-2" for="purchase-order-view-close-short-reason">Close the rest short</label>
                             <div class="input-group">

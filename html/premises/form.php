@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
-$user = require_role();
+$user = require_right('cidery.admin');
 $id = request_integer('id');
 if ($id !== null) {
     $premises = find_premises(db(), $id) ?? not_found('That premises does not exist.');

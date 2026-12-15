@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/standard-costs/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
-$user = require_role();
+$user = require_right('cidery.admin');
 $pdo = db();
 $premises = premises_options($pdo);
 $input = ['premises_id' => request_integer('premises_id') ?? (count($premises) === 1 ? array_key_first($premises) : null), 'rate' => '', 'effective_from' => today()];

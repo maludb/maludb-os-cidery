@@ -12,7 +12,7 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
   `services/`, configuration in `config/local.php` + `config/services.env`.
 - **Beside the Business OS kernel** (`OS_ENABLED=1` in `config/.env`, written by the kernel's installer
   `bin/app_install.php` from `maludb-os.json`): the kernel's hand-off token is the only way in (`/sso`, `/sso/logout`),
-  people and their roles come from the kernel's directory (`users.os_member_id`, `users.os_roles`, `bin/directory_sync.php`
+  people and their roles come from the kernel's directory (`users.os_member_id`, `users.roles` — `os_roles` is what the kernel last said —, `bin/directory_sync.php`
   every minute), the local account screens are read-only ("Managed in the operating system"), the kernel's actions server
   reaches the handlers with the tenant's tokens in JSON mode (`app/json_mode.php`), the command bar runs Cidery's expert
   in the kernel (`app/os_assistant.php`), activity ships to the tenant's one MaluDB as well as the local memory schema
@@ -23,7 +23,12 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
 - `php-patterns` governs PHP, `design-system` the screens (no modals — a form chooses a record through the record picker, `app/picker.php`, the one sanctioned modal; 375px), `chat-actions` the command bar. A new
   screen or action goes into `docs/05-action-manifest.md` first; then `services/actions_mcp/build_manifest.py` (the
   standalone manifest) and `php bin/build_action_registry.php` (the kernel's registry) — commit both outputs.
-- Every POST handler: `require_post()` + `verify_csrf()` + `require_role(...)` + `log_activity()`. A handler keeps
+- Roles (2026-12-15, `docs/20-user-roles.md`, `db/024_roles.sql`): a role is (application, function) — "cidery, purchasing"; a person holds a
+  SET (`users.roles`); what a role gives is the catalogue's rows (`app.app_roles`, `app.app_rights`, `app.app_role_rights`). Code never names
+  a role: a screen asks `require_right('<function>.read')`, a write `require_right('<function>.write')`, a button `user_has_right()`, a menu
+  item its `rights`, a records/activity tool its entry in `services/common/tool_rights.py`. A new function is new catalogue rows in a new
+  `db/` file, then the kernel's "Read roles from the application". Proof: `scripts/prove-roles.sh` (scratch checkout, a `*_prove*` database).
+- Every POST handler: `require_post()` + `verify_csrf()` + `require_right(...)` + `log_activity()`. A handler keeps
   answering HTMX; JSON mode translates it for the kernel — a handler that needs to say more than its HTML does calls
   `emit_action_status()`.
 - Schema changes are new numbered files in `db/` (never edit an applied one); `db/020_grants.sql` is re-run after

@@ -9,7 +9,7 @@ foreach ($result['rows'] as $lot) {
         . '<td id="' . e($r) . '-status">' . status_badge($lot['quality_status']) . '</td>'
         . '<td id="' . e($r) . '-coa">' . ($lot['has_coa'] ? badge('On file', 'success') : badge('None', 'secondary')) . '</td>'
         . '<td id="' . e($r) . '-actions" class="text-end"><div class="hstack gap-2 justify-content-end">'
-        . (user_can($user, 'quality') ? nav_button($r . '-release-btn', $url, 'Review', 'feather-check-circle', 'btn btn-sm btn-primary') : '') . '</div></td></tr>';
+        . (user_has_right($user, 'quality.write') ? nav_button($r . '-release-btn', $url, 'Review', 'feather-check-circle', 'btn btn-sm btn-primary') : '') . '</div></td></tr>';
 }
 echo view('shared/list-card.php', [
     'screen' => 'release-queue-lots', 'title' => 'Lots in quarantine or hold', 'url' => '/releases/', 'query' => $query, 'paging' => $result, 'rowsHtml' => $rowsHtml,

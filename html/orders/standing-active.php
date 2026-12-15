@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/standing.php';
 // Pause or resume a standing order (active = 0 or 1).
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $id = request_integer('sub_id') ?? not_found('That standing order does not exist.');
 $standing = find_standing_order($pdo, $id) ?? not_found('That standing order does not exist.');

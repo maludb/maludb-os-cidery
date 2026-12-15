@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/customers/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/orders/queries.php';
 
-$user = require_login();
+$user = require_right('sales.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That customer does not exist.');
 $customer = find_customer($pdo, $id) ?? not_found('That customer does not exist.');

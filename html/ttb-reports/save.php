@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/ttb-reports/queries.php';
 // Accepts period_kind + period from the form, or period_start + period_end (Y-m-d) from the command bar.
 require_post();
 verify_csrf();
-$user = require_role('compliance');
+$user = require_right('compliance.write');
 $pdo = db();
 $premises = ttb_reports_premises_options($pdo);
 $report = ['premises_id' => request_integer('premises_id'), 'period_kind' => request_string('period_kind', 10), 'period' => request_string('period', 10)];

@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/lab/queries.php';
 
-$user = require_login();
+$user = require_right('quality.read');
 $pdo = db();
 $query = list_params('-taken_at');
 $types = find_measurement_types($pdo);

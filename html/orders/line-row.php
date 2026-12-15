@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/queries.php';
 
 // Pattern A fragment: one order line. Called to add a row, and on format change to
 // default the list price and show what stock and bulk stand behind the format.
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $raw = $_GET['lines'][$n] ?? [];
@@ -25,6 +25,6 @@ if ($configId && isset($catalog[$configId]) && request_string('changed', 10) ===
     $line['unit_price'] = $price === null ? '' : number_format((float) $price, 2, '.', '');
 }
 echo view('orders/partials/form-line.php', [
-    'n' => $n, 'line' => $line, 'catalog' => $catalog, 'lineErrors' => [], 'canPrice' => user_can($user, 'sales'), 'orderId' => request_integer('order_id'),
+    'n' => $n, 'line' => $line, 'catalog' => $catalog, 'lineErrors' => [], 'canPrice' => user_has_right($user, 'sales.write'), 'orderId' => request_integer('order_id'),
     'availability' => $configId && isset($catalog[$configId]) ? order_format_availability($pdo, $configId, request_integer('order_id')) : null,
 ]);

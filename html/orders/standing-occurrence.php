@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/standing.php';
 // Turn one date of a standing order into a confirmed customer order.
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $id = request_integer('sub_id') ?? not_found('That standing order does not exist.');
 $standing = find_standing_order($pdo, $id) ?? not_found('That standing order does not exist.');

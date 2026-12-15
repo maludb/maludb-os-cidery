@@ -20,11 +20,11 @@ for f in "$@"; do
       grep -qE "require_post\(\)|REQUEST_METHOD'\] === 'POST'" "$file" || { echo "FAIL $file: writes without require_post()"; fail=1; }
       grep -q 'verify_csrf()' "$file" || { echo "FAIL $file: writes without verify_csrf()"; fail=1; }
       # Self-service screens (own profile, own 2FA) authorize by session; everything else by role.
-      grep -qE 'require_role\(|conformance: self-service' "$file" || { echo "FAIL $file: writes without require_role()"; fail=1; }
+      grep -qE 'require_right\(|conformance: self-service' "$file" || { echo "FAIL $file: writes without require_right()"; fail=1; }
       grep -q 'log_activity(' "$file" || { echo "FAIL $file: writes without log_activity()"; fail=1; }
     elif grep -q 'render_screen(' "$file"; then
       grep -q 'log_screen_entered(' "$file" || grep -q 'http_response_code(422)' "$file" || { echo "FAIL $file: screen without log_screen_entered()"; fail=1; }
-      grep -qE 'require_login\(|require_role\(' "$file" || { echo "FAIL $file: screen without authentication"; fail=1; }
+      grep -qE 'require_login\(|require_right\(' "$file" || { echo "FAIL $file: screen without authentication"; fail=1; }
     fi
   done
   # Query functions take PDO first and never touch the request.

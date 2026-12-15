@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/packaging-configs/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
-$user = require_login();
+$user = require_right('packaging.read');
 $pdo = db();
 $query = list_params('product_name');
 $kind = request_string('package_kind', 10);
@@ -17,7 +17,7 @@ $filters = [
 $data = [
     'result' => find_packaging_configurations($pdo, $query['q'], $filters, $query['sort'], $query['page']),
     'query' => ['q' => $query['q'], 'sort' => $query['sort']] + $filters,
-    'canEdit' => user_can($user, 'production'), 'products' => products_options($pdo, true),
+    'canEdit' => user_has_right($user, 'packaging.write'), 'products' => products_options($pdo, true),
 ];
 
 if (is_results_request('packaging-configs-list-results')) {

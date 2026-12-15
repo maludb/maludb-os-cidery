@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/packaging-runs/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 
 $id = request_integer('id');

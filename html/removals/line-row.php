@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/removals/queries.php';
 
 // Pattern A fragment: one removal line. Added by "Add line"; re-rendered on lot change to show the
 // available units and, for keg lots, the keg multi-select.
-$user = require_role('compliance');
+$user = require_right('shipping.write', 'compliance.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $raw = is_array($_GET['lines'][$n] ?? null) ? $_GET['lines'][$n] : [];

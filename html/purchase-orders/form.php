@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/suppliers/queries.php';
 
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 $pdo = db();
 $id = request_integer('id');
 $catalog = purchasing_item_catalog($pdo);

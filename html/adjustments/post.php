@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/adjustments/queries.php';
 // Same shape as receipts/post.php: lock, validate, write ledger rows, log, commit, navigate.
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That adjustment does not exist.');
 

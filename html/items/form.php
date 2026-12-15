@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/items/queries.php';
 
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 $pdo = db();
 $id = request_integer('id');
 // kind=material (the Add Material button on Inventory, Materials) limits the class list to

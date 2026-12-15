@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 // The Equipment schedule (Pattern B): a timeline of resources × days (default), or a month grid (?view=month).
 // Filters: premises_id, kind (vessel | equipment | a vessel or equipment kind), resource (vessel:12), subject (batch:4);
 // the window: from (a date, taken back to its Monday) and weeks (1–12) for the timeline, month (YYYY-MM) for the month.
-$user = require_login();
+$user = require_right('processing.read');
 $pdo = db();
 $tz = new DateTimeZone((string) config('app.timezone'));
 $isDate = static fn(string $d): bool => (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && ($dt = DateTimeImmutable::createFromFormat('!Y-m-d', $d)) && $dt->format('Y-m-d') === $d;
@@ -47,7 +47,7 @@ $query = ['view' => $view === 'month' ? 'month' : null, 'premises_id' => $premis
     'from' => $monday->format('Y-m-d'), 'weeks' => $weeks, 'month' => $month];
 $data = [
     'view' => $view, 'resources' => $resources, 'bookings' => $bookings, 'occupants' => find_schedule_occupants($pdo), 'query' => $query,
-    'gridStart' => $gridStart, 'gridEnd' => $gridEnd, 'today' => today(), 'premises' => $premises, 'canEdit' => user_can($user, 'production'),
+    'gridStart' => $gridStart, 'gridEnd' => $gridEnd, 'today' => today(), 'premises' => $premises, 'canEdit' => user_has_right($user, 'processing.write', 'packaging.write'),
     'catalog' => reservation_resource_catalog($pdo),
 ];
 if (is_results_request('schedule-results')) {

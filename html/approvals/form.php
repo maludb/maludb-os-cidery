@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/approvals/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
-$user = require_role('compliance');
+$user = require_right('compliance.write');
 $pdo = db();
 $id = request_integer('id');
 if ($id !== null) {

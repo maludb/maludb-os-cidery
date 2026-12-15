@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/press-runs/queries.php';
 
-$user = require_login();
+$user = require_right('processing.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That press run does not exist.');
 $run = find_press_run($pdo, $id) ?? not_found('That press run does not exist.');

@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/orders/import.php';
 
 // /orders/import: upload and past imports. /orders/import/{n}: one import's preview or result.
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $importId = request_integer('sub_id');
 if ($importId === null) {
@@ -27,5 +27,5 @@ if ($import['status'] === 'previewed') {
 log_screen_entered('order-import-view', 'order_import', $importId, $import['number']);
 render_screen($import['number'], 'order-import-view', view('orders/partials/import-view.php', [
     'import' => $import, 'result' => $result, 'readError' => $readError, 'orders' => $import['status'] === 'imported' ? find_import_orders($pdo, $importId) : [],
-    'canPrice' => user_can($user, 'sales'),
+    'canPrice' => user_has_right($user, 'sales.write'),
 ]), 'order_import', $importId);

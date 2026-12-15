@@ -4,7 +4,7 @@ $url = ($record['target_kind'] === 'batch' ? '/batches/' : '/lots/') . (int) $re
 $color = ['pass' => 'success', 'hold' => 'warning', 'fail' => 'danger'][$record['verdict']] ?? 'secondary';
 $faults = json_decode((string) $record['faults'], true) ?: [];
 $faultText = implode(', ', array_map(static fn($f) => (SENSORY_FAULTS[$f['fault']] ?? $f['fault']) . ' ' . (int) $f['intensity'], $faults));
-$canDelete = $record['panelist_id'] !== null && (int) $record['panelist_id'] === (int) $user['id'] && $record['is_today'] && user_can($user, 'quality');
+$canDelete = $record['panelist_id'] !== null && (int) $record['panelist_id'] === (int) $user['id'] && $record['is_today'] && user_has_right($user, 'quality.write');
 ?>
 <tr id="<?= e($r) ?>">
     <td id="<?= e($r) ?>-panel-on"><a <?= nav_attrs($url) ?>><?= status_dot($color) ?><span><?= e(format_date($record['panel_on'])) ?></span></a></td>

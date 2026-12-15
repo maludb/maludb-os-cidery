@@ -29,8 +29,8 @@ $actions = '<button type="submit" form="settings-profile-form" id="settings-prof
                                     <input type="email" class="form-control" id="settings-profile-field-email" value="<?= e($user['email']) ?>" disabled></div></div>
                             </div>
                             <div class="row mb-0 align-items-center" id="settings-profile-field-role-row">
-                                <div class="col-lg-4"><label id="settings-profile-field-role-label" class="fw-semibold">Role:</label></div>
-                                <div class="col-lg-8"><span class="badge bg-soft-success text-success" id="settings-profile-field-role"><?= e(ucfirst($user['role'])) ?></span></div>
+                                <div class="col-lg-4"><label id="settings-profile-field-role-label" class="fw-semibold">Roles:</label></div>
+                                <div class="col-lg-8"><span id="settings-profile-field-role"><?php foreach (user_roles($user) as $heldRole): ?><span class="badge bg-soft-success text-success me-1"><?= e(role_label($heldRole)) ?></span><?php endforeach; ?></span></div>
                             </div>
                         </div>
                     </div>

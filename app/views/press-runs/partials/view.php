@@ -7,14 +7,14 @@ $juiceL = $isDraft ? array_sum(array_map(static fn($o) => $o['kind'] === 'juice'
 $pomaceKg = $isDraft ? array_sum(array_map(static fn($o) => $o['kind'] === 'pomace' ? (float) $o['qty_base'] : 0.0, $outputs)) : (float) $run['pomace_kg_total'];
 $yield = batches_press_yield($isDraft ? ($fruitKg > 0 ? $juiceL / $fruitKg : null) : $run['yield_l_per_kg']);
 $actions = '';
-if ($isDraft && user_can($user, 'production')) {
+if ($isDraft && user_has_right($user, 'processing.write')) {
     $actions .= '<button type="button" class="btn btn-light-brand" id="press-run-view-delete-btn" hx-post="/press-runs/' . e($id) . '/delete" hx-target="#page-content" hx-swap="innerHTML" hx-confirm="Delete draft press run ' . e($run['number']) . '?"><i class="feather-trash-2 me-2"></i><span>Delete</span></button>';
     $actions .= nav_button('press-run-view-edit-btn', '/press-runs/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');
     $actions .= '<button type="button" class="btn btn-primary" id="press-run-view-post-btn" hx-post="/press-runs/' . e($id) . '/post" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-circle me-2"></i><span>Post press run</span></button>';
 }
 $li = static fn(string $key, string $icon, string $label, string $html, bool $last = false) => '<li class="hstack justify-content-between ' . ($last ? 'mb-0' : 'mb-4') . '"><span class="text-muted fw-medium hstack gap-3"><i class="' . e($icon) . '"></i>' . e($label) . '</span><span id="press-run-view-' . e($key) . '" class="text-end">' . $html . '</span></li>';
 ?>
-<?php $actions = nav_button('press-run-view-schedule-btn', '/schedule/?subject=press_run:' . (int) $run['id'], 'Schedule', 'feather-calendar', 'btn btn-light-brand') . (isset($user) && user_can($user, 'production') ? nav_button('press-run-view-reserve-btn', '/reservations/new?subject_kind=press_run&subject_id=' . (int) $run['id'], 'Reserve', 'feather-bookmark', 'btn btn-light-brand') : '') . ($actions ?? ''); ?>
+<?php $actions = nav_button('press-run-view-schedule-btn', '/schedule/?subject=press_run:' . (int) $run['id'], 'Schedule', 'feather-calendar', 'btn btn-light-brand') . (isset($user) && user_has_right($user, 'processing.write') ? nav_button('press-run-view-reserve-btn', '/reservations/new?subject_kind=press_run&subject_id=' . (int) $run['id'], 'Reserve', 'feather-bookmark', 'btn btn-light-brand') : '') . ($actions ?? ''); ?>
 <?= view('shared/page-header.php', ['title' => $run['number'], 'screen' => 'press-run-view', 'crumbs' => ['Production' => null, 'Press runs' => '/press-runs/', $run['number'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="press-run-view-content">
     <div class="row">

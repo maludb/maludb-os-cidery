@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $id = request_integer('id');
 $input = [

@@ -5,11 +5,11 @@ require_once dirname(__DIR__, 2) . '/app/features/suppliers/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/items/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 
-$user = require_login();
+$user = require_right('purchasing.read');
 $id = request_integer('id') ?? not_found('That supplier does not exist.');
 $pdo = db();
 $supplier = find_supplier($pdo, $id) ?? not_found('That supplier does not exist.');
-$canEdit = user_can($user, 'receiving');
+$canEdit = user_has_right($user, 'purchasing.write');
 log_screen_entered('supplier-view', 'supplier', $id, $supplier['name']);
 render_screen('Supplier ' . $supplier['name'], 'supplier-view', view('suppliers/view.php', [
     'supplier' => $supplier, 'items' => find_supplier_items($pdo, $id), 'itemInput' => [], 'itemErrors' => [], 'canEdit' => $canEdit,

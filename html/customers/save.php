@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/customers/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('compliance');
+$user = require_right('sales.write', 'compliance.write');
 $pdo = db();
 
 $id = request_integer('id');

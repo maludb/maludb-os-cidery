@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/lab/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('quality');
+$user = require_right('quality.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That reading does not exist.');
 $reading = find_reading($pdo, $id) ?? not_found('That reading does not exist.');

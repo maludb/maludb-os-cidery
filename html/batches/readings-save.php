@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/batches/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That batch does not exist.');
 $batch = find_batch($pdo, $id) ?? not_found('That batch does not exist.');

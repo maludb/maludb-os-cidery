@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/reservations/queries.php';
 
 // Reserve a resource for a run, or block it (cleaning, maintenance, hold). Prefill: resource (vessel:ID / equipment:ID),
 // on (a date), subject_kind + subject_id (the run), kind.
-$user = require_role('production');
+$user = require_right('processing.write', 'packaging.write');
 $pdo = db();
 $id = request_integer('id');
 $catalog = reservation_resource_catalog($pdo);

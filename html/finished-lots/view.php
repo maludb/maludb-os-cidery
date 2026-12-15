@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/finished-lots/queries.php';
 
-$user = require_login();
+$user = require_right('packaging.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That finished lot does not exist.');
 $lot = find_finished_lot($pdo, $id) ?? not_found('That finished lot does not exist.');

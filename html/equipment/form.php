@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/equipment/queries.php';
 
-$user = require_role('production');
+$user = require_right('processing.write', 'packaging.write');
 $pdo = db();
 $id = request_integer('id');
 if ($id !== null) {

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/item-classes/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 
 $pdo = db();
 $id = request_integer('id');

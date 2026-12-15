@@ -147,7 +147,7 @@ def _fail_from_response(resp: php.PhpResponse, meta: ActionMeta, field_map: dict
             e["field"] = field_map[e["field"]]
     message = "; ".join(e["message"].rstrip(".") for e in errors) + "." if errors else None
     if resp.status == 403:
-        return {"status": "forbidden", "message": f"Your role cannot do this: it needs the {meta.role} role (or owner)."}
+        return {"status": "forbidden", "message": f"Your roles cannot do this: it needs the role cidery, {meta.role} (or cidery, admin)."}
     if resp.status == 404:
         return {"status": "not_found", "message": php.error_message(resp.html) or "That record does not exist."}
     if resp.status == 409:

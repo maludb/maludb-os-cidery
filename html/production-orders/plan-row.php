@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/production-orders/queries.php'
 
 // Pattern A fragment: one equipment-plan row. Called to add a row and on resource change (to refresh the capacity
 // warning against the planned volume in the form and the roles offered for the resource kind).
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $raw = $_GET['plan'][$n] ?? [];

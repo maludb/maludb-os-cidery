@@ -1,6 +1,6 @@
 <?php /** @var array $keg  @var array $movements  @var array $lots  @var array $user  @var bool $deletable */
 $id = (int) $keg['id'];
-$canEdit = user_can($user, 'production');
+$canEdit = user_has_right($user, 'packaging.write');
 $actions = '';
 if ($canEdit) {
     $actions .= nav_button('keg-view-edit-btn', '/kegs/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');

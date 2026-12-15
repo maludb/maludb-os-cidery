@@ -9,7 +9,7 @@ require_once dirname(__DIR__, 2) . '/app/features/receipts/validation.php';
 // log, commit, then navigate with HX-Trigger events for listening regions.
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('receiving.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That receipt does not exist.');
 

@@ -9,7 +9,7 @@ echo view('shared/list-card.php', [
     'columns' => [
         ['key' => 'display-name', 'label' => 'Name', 'sort' => 'display_name'],
         ['key' => 'email', 'label' => 'Email', 'sort' => 'email'],
-        ['key' => 'role', 'label' => 'Role', 'sort' => 'role'],
+        ['key' => 'role', 'label' => 'Roles', 'sort' => 'role'],
         ['key' => 'status', 'label' => 'Status', 'sort' => 'status'],
         ['key' => 'last-login-at', 'label' => 'Last sign-in', 'sort' => 'last_login_at'],
         ['key' => 'two-factor', 'label' => '2FA'],

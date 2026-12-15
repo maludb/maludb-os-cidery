@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/removals/queries.php';
 
-$user = require_login();
+$user = require_right('shipping.read');
 $pdo = db();
 $query = list_params('-removed_at');
 $filters = [
@@ -15,7 +15,7 @@ $filters = [
 ];
 $result = find_removals($pdo, $query['q'], $filters, $query['sort'], $query['page']);
 $data = ['result' => $result, 'query' => ['q' => $query['q'], 'sort' => $query['sort']] + $filters, 'customers' => customers_options($pdo, $filters['customer_id']),
-    'canEdit' => user_can($user, 'compliance')];
+    'canEdit' => user_has_right($user, 'shipping.write', 'compliance.write')];
 
 if (is_results_request('removals-list-results')) {
     header('Vary: HX-Request');

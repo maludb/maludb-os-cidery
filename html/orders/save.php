@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/app/features/customers/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 
 $id = request_integer('id');
@@ -49,7 +49,7 @@ if ($before !== null && !in_array($before['status'], ['draft', 'confirmed'], tru
 
 $keepFormats = $id !== null ? array_column(find_order_lines($pdo, $id), 'packaging_configuration_id') : [];
 $catalog = order_format_catalog($pdo, $keepFormats);
-$canPrice = user_can($user, 'sales');
+$canPrice = user_has_right($user, 'sales.write');
 [$lines, $lineErrors] = validate_order_lines(is_array($_POST['lines'] ?? null) ? $_POST['lines'] : [], $catalog, $canPrice);
 if ($lines === []) { $errors['lines'] = 'Add at least one line.'; }
 if ($lineErrors !== []) { $errors['line_rows'] = 'Fix the highlighted lines.'; }

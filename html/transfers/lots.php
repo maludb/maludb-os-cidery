@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/transfers/queries.php';
 
 // Pattern A fragment: the lot select (released lots at the source, FEFO order) for a chosen item.
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n1';
 $itemId = request_integer('item_id') ?? (int) ($_GET['lines'][$n]['item_id'] ?? 0);

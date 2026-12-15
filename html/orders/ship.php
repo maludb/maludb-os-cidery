@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/fulfillment.php';
 // Draft a shipment (removal) for what is on hand; compliance reviews and posts it on the removal screen.
 require_post();
 verify_csrf();
-$user = require_role('sales', 'compliance');
+$user = require_right('shipping.write', 'compliance.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That order does not exist.');
 $order = find_order($pdo, $id) ?? not_found('That order does not exist.');

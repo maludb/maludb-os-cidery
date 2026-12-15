@@ -217,7 +217,7 @@ async def order_close(call: Call, order: OrderLabel, confirmed: Confirmed = Fals
 
 @action(ActionMeta(
     name="order_package", title="Create packaging runs for an order", doc_actions=["order_package"], endpoint="POST /orders/package-save (use_defaults)",
-    role="sales", confirm="never", undo_kind="delete_row", undo_how="POST /orders/package-undo with the draft runs",
+    role="packaging", confirm="never", undo_kind="delete_row", undo_how="POST /orders/package-undo with the draft runs",
     events=["order_packaging_runs_created"], refresh=["packagingRunsChanged", "ordersChanged"]))
 async def order_package(call: Call, order: OrderLabel) -> dict[str, Any]:
     """Create the draft packaging runs that fill a customer order ("package Joe's order", "set up the canning run for SO-00042").
@@ -245,7 +245,7 @@ async def order_package(call: Call, order: OrderLabel) -> dict[str, Any]:
 
 
 @action(ActionMeta(
-    name="order_ship", title="Ship a customer order", doc_actions=["order_ship"], endpoint="POST /orders/{id}/ship", role="sales",
+    name="order_ship", title="Ship a customer order", doc_actions=["order_ship"], endpoint="POST /orders/{id}/ship", role="shipping",
     confirm="never", undo_kind="delete_row", undo_how="POST /removals/{id}/delete (the draft shipment)",
     events=["order_shipment_created"], refresh=["removalsChanged", "ordersChanged"]))
 async def order_ship(call: Call, order: OrderLabel) -> dict[str, Any]:

@@ -174,7 +174,7 @@ def main() -> int:
     ap.add_argument("--no-undo", action="store_true", help="keep the changes action utterances make")
     ap.add_argument("--user-id", type=int, default=5)
     ap.add_argument("--display-name", default="Ed Honour")
-    ap.add_argument("--role", default="owner")
+    ap.add_argument("--role", default="admin")
     ap.add_argument("--url", default="http://127.0.0.1:8765")
     ap.add_argument("--list", action="store_true", help="parse EVAL.md and print the cases without running")
     args = ap.parse_args()

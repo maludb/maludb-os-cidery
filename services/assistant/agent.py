@@ -7,6 +7,8 @@ SDK options used here were checked against the installed claude-agent-sdk
 _build_command) and https://code.claude.com/docs/en/agent-sdk/{mcp,sessions}."""
 from __future__ import annotations
 
+import contextvars
+
 import asyncio
 import json
 import logging
@@ -143,6 +145,15 @@ def apply_directives(turn: TurnResult, obj: dict[str, Any]) -> None:
 
 # --- running a turn ------------------------------------------------------------------------
 
+# The rights of the person this turn is for (set by app.py from PHP's request body); None = not told (every tool).
+current_rights: contextvars.ContextVar[list[str] | None] = contextvars.ContextVar("current_rights", default=None)
+
+
+def _rights_header() -> dict[str, str]:
+    rights = current_rights.get()
+    return {} if rights is None else {"X-Cidery-Rights": ",".join(rights)}
+
+
 def _mcp_servers(action_token: str | None, confirmed: bool, show_prices: bool = True) -> dict[str, Any]:
     actions_headers = {"X-Action-Token": action_token or ""}
     if confirmed:
@@ -151,9 +162,9 @@ def _mcp_servers(action_token: str | None, confirmed: bool, show_prices: bool = 
     return {
         "records": {"type": "http", "url": f"http://127.0.0.1:{config.get('CIDERY_RECORDS_MCP_PORT', '8701')}/mcp",
                     # Prices and order values only for owner and sales users (records tools leave them out otherwise).
-                    "headers": {"Authorization": f"Bearer {config.get('CIDERY_SERVICE_RECORDS_TOKEN', '')}", "X-Cidery-Show-Prices": "1" if show_prices else "0"}},
+                    "headers": {"Authorization": f"Bearer {config.get('CIDERY_SERVICE_RECORDS_TOKEN', '')}", "X-Cidery-Show-Prices": "1" if show_prices else "0", **_rights_header()}},
         "activity": {"type": "http", "url": f"http://127.0.0.1:{config.get('CIDERY_ACTIVITY_MCP_PORT', '8702')}/mcp",
-                     "headers": {"Authorization": f"Bearer {config.get('CIDERY_SERVICE_ACTIVITY_TOKEN', '')}"}},
+                     "headers": {"Authorization": f"Bearer {config.get('CIDERY_SERVICE_ACTIVITY_TOKEN', '')}", **_rights_header()}},
         "actions": {"type": "http", "url": f"http://127.0.0.1:{config.get('CIDERY_ACTIONS_MCP_PORT', '8703')}/mcp",
                     "headers": actions_headers},
     }

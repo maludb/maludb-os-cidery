@@ -8,7 +8,7 @@ if (request_integer('id') !== null) {
     require __DIR__ . '/edit.php';
     return;
 }
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 
 // Prefill (manifest): product, vessel, production_order — by id or by name/number.

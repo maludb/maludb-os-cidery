@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/tank-board/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
-$user = require_login();
+$user = require_right('processing.read');
 $pdo = db();
 $premises = premises_options($pdo);
 $premisesId = request_integer('premises_id');

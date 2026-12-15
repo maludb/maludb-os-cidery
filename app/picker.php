@@ -11,7 +11,7 @@ declare(strict_types=1);
  *   picker_label($pdo, $key, $id)       the chosen record's label (first render, a 422 re-render)
  *   GET /pick/?source=&q=&page=         html/pick/index.php answers shared/picker-rows.php; assets/js/record-picker.js drives the modal
  *
- * A source (app/pickers.php) is ['title', 'noun', 'roles' => [...], 'params' => [declared filter keys],
+ * A source (app/pickers.php) is ['title', 'noun', 'rights' => [...], 'params' => [declared filter keys],
  *   'search' => fn(PDO, string $q, array $params, int $page): array{rows, total, page, pages},   rows: [id, label, detail?, badge?, color?]
  *   'label'  => fn(PDO, int $id): ?string].
  * `search` reuses the feature's own query function; the endpoint whitelists `params` and never sees anything else.

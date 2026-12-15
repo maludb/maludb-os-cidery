@@ -27,7 +27,7 @@ $tabs = ['stock' => 'Stock', 'removals' => 'Removals', 'kegs' => 'Kegs'];
             </div>
         </div>
         <div class="col-xxl-8 col-xl-6">
-            <?= view('finished-lots/partials/tax-class-card.php', ['lot' => $lot, 'derived' => $derived, 'limits' => $limits, 'reasons' => $reasons, 'defaultReason' => $defaultReason, 'canOverride' => user_can($user, 'compliance'), 'errors' => [], 'input' => [], 'notice' => null]) ?>
+            <?= view('finished-lots/partials/tax-class-card.php', ['lot' => $lot, 'derived' => $derived, 'limits' => $limits, 'reasons' => $reasons, 'defaultReason' => $defaultReason, 'canOverride' => user_has_right($user, 'compliance.write'), 'errors' => [], 'input' => [], 'notice' => null]) ?>
             <div class="card border-top-0" id="finished-lot-view-tabs-card">
                 <div class="card-header p-0">
                     <ul class="nav nav-tabs flex-wrap w-100 text-center customers-nav-tabs" id="finished-lot-view-tabs" role="tablist">

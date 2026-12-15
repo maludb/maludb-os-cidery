@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That order does not exist.');
 $order = find_order($pdo, $id) ?? not_found('That order does not exist.');

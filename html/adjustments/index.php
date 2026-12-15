@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/adjustments/queries.php';
 
-$user = require_login();
+$user = require_right('inventory.read');
 $pdo = db();
 $query = list_params('-adjusted_at');
 $status = request_string('status', 20);
@@ -15,7 +15,7 @@ $result = find_adjustments($pdo, $query['q'], $status ?: null, $query['sort'], $
 $data = [
     'result' => $result, 'reasons' => $reasons,
     'query' => ['q' => $query['q'], 'sort' => $query['sort'], 'status' => $status, 'reason_code_id' => $reasonId],
-    'canEdit' => user_can($user, 'receiving'),
+    'canEdit' => user_has_right($user, 'inventory.write'),
 ];
 
 if (is_results_request('adjustments-list-results')) {

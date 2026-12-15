@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 /**
  * The registry of what a form can pick (app/picker.php has the contract; the design-system reference record-picker.md).
- * One entry per record kind; `search` reuses the feature's own query, `label` names one record, `roles` gates the endpoint
+ * One entry per record kind; `search` reuses the feature's own query, `label` names one record, `rights` gates the endpoint
  * like the screens that use the field, `params` are the only filter keys the endpoint forwards (integers).
  */
 return [
     'supplier' => [
-        'title' => 'Suppliers', 'noun' => 'supplier', 'roles' => ['receiving', 'production', 'sales'], 'params' => [],
+        'title' => 'Suppliers', 'noun' => 'supplier', 'rights' => ['purchasing.write', 'receiving.write', 'processing.write'], 'params' => [],
         'search' => static function (PDO $pdo, string $q, array $params, int $page): array {
             require_once __DIR__ . '/features/suppliers/queries.php';
             $result = find_suppliers($pdo, $q, 'name', $page);
@@ -26,7 +26,7 @@ return [
     ],
     'item' => [
         // Purchasable items; with supplier_id (the purchase order's) the supplier's listed items come first with their terms.
-        'title' => 'Items', 'noun' => 'item', 'roles' => ['receiving', 'production'], 'params' => ['supplier_id'],
+        'title' => 'Items', 'noun' => 'item', 'rights' => ['purchasing.write', 'receiving.write', 'inventory.write', 'processing.write', 'packaging.write'], 'params' => ['supplier_id'],
         'search' => static function (PDO $pdo, string $q, array $params, int $page): array {
             require_once __DIR__ . '/features/purchase-orders/queries.php';
             $result = find_purchasable_items($pdo, $q, $params['supplier_id'] ?? null, $page);
@@ -46,7 +46,7 @@ return [
     ],
     'product' => [
         // Products that are not retired (what products_options() listed); retired=1 (the approvals form) includes them.
-        'title' => 'Products', 'noun' => 'product', 'roles' => ['production', 'compliance', 'sales'], 'params' => ['retired'],
+        'title' => 'Products', 'noun' => 'product', 'rights' => ['processing.write', 'packaging.write', 'compliance.write', 'sales.write'], 'params' => ['retired'],
         'search' => static function (PDO $pdo, string $q, array $params, int $page): array {
             require_once __DIR__ . '/features/products/queries.php';
             $result = find_products($pdo, $q, null, 'name', $page);
@@ -69,7 +69,7 @@ return [
     ],
     'product_cider' => [
         // Active cider products — what a batch or a blend is made as (batches_product_options()).
-        'title' => 'Cider products', 'noun' => 'product', 'roles' => ['production'], 'params' => [],
+        'title' => 'Cider products', 'noun' => 'product', 'rights' => ['processing.write'], 'params' => [],
         'search' => static function (PDO $pdo, string $q, array $params, int $page): array {
             require_once __DIR__ . '/features/products/queries.php';
             $result = find_products($pdo, $q, 'active', 'name', $page, 'cider');
@@ -84,7 +84,7 @@ return [
         },
     ],
     'customer' => [
-        'title' => 'Customers', 'noun' => 'customer', 'roles' => ['compliance', 'production', 'sales'], 'params' => [],
+        'title' => 'Customers', 'noun' => 'customer', 'rights' => ['sales.write', 'shipping.write', 'compliance.write', 'packaging.write'], 'params' => [],
         'search' => static function (PDO $pdo, string $q, array $params, int $page): array {
             require_once __DIR__ . '/features/customers/queries.php';
             $result = find_customers($pdo, $q, 'name', $page);

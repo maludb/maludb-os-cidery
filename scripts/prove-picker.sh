@@ -38,10 +38,11 @@ check "node parses the script" "node --check html/assets/js/record-picker.js 2>/
 echo "== 2. the rows (seeded: 30 suppliers beyond the two, one listed item)"
 HASH=$(php -r "echo password_hash('owner-dev-password', PASSWORD_BCRYPT, ['cost' => 10]);")
 sql "INSERT INTO app.users (email, display_name, password_hash, role, status, email_verified_at) VALUES
-     ('picker-owner@cidery.test', 'Picker Owner', '$HASH', 'owner', 'active', now()),
+     ('picker-owner@cidery.test', 'Picker Owner', '$HASH', 'admin', 'active', now()),
      ('picker-receiver@cidery.test', 'Picker Receiver', '$HASH', 'receiving', 'active', now()),
      ('picker-viewer@cidery.test', 'Picker Viewer', '$HASH', 'viewer', 'active', now())
      ON CONFLICT ((lower(email))) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = EXCLUDED.role, status = 'active'" >/dev/null
+sql "UPDATE app.users SET roles = ARRAY[role] WHERE email LIKE 'picker-%@cidery.test'" >/dev/null
 sql "DELETE FROM app.purchase_order_lines WHERE purchase_order_id IN (SELECT id FROM app.purchase_orders WHERE notes = 'picker proof');
      DELETE FROM app.purchase_orders WHERE notes = 'picker proof';
      DELETE FROM app.supplier_items WHERE supplier_id IN (SELECT id FROM app.suppliers WHERE name LIKE 'Picker Supplier %');

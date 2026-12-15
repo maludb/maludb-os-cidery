@@ -42,7 +42,8 @@ if (os_enabled()) {
 
 $started = microtime(true);
 $payload = [
-    'user'         => ['id' => (int) $user['id'], 'display_name' => (string) $user['display_name'], 'role' => (string) $user['role']],
+    'user'         => ['id' => (int) $user['id'], 'display_name' => (string) $user['display_name'], 'role' => (string) $user['role'], 'roles' => user_roles($user),
+                       'rights' => user_rights($user), 'can_price' => user_has_right($user, 'sales.write')],
     'session_id'   => $_SESSION['assistant_session_id'] ?? null,
     'surface'      => $surface,
     'message'      => $message,

@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/counts/queries.php';
 
 // A count has no edit form: its sheet is edited on the view. /counts/new only.
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 if (request_integer('id') !== null) {
     hx_location('/counts/' . request_integer('id'));

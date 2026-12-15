@@ -5,7 +5,7 @@ $id = (int) $target['id']; $editUrl = '/users/' . $id . '/edit'; ?>
         <a <?= nav_attrs($editUrl) ?>><?= status_dot(status_color($target['status'])) ?><span><?= e($target['display_name']) ?></span></a>
     </td>
     <td id="user-row-<?= e($id) ?>-email"><?= e($target['email']) ?></td>
-    <td id="user-row-<?= e($id) ?>-role"><?= badge(USER_ROLES[$target['role']] ?? $target['role'], 'info') ?></td>
+    <td id="user-row-<?= e($id) ?>-role"><?= implode(' ', array_map(static fn(string $r): string => badge(role_label($r), 'info'), user_roles($target))) ?></td>
     <td id="user-row-<?= e($id) ?>-status"><?= status_badge($target['status']) ?></td>
     <td id="user-row-<?= e($id) ?>-last-login-at"><?= e(format_date($target['last_login_at'])) ?></td>
     <td id="user-row-<?= e($id) ?>-two-factor"><?= $target['totp_enabled_at'] !== null ? badge('On', 'success') : '<span class="text-muted">Off</span>' ?></td>

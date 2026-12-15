@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 
 // Pattern A fragment: one PO line row. Called to add a row, and on item change to
 // refresh the unit choices and default the supplier's unit and last price.
-$user = require_role('receiving');
+$user = require_right('purchasing.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $raw = $_GET['lines'][$n] ?? [];

@@ -1,7 +1,7 @@
 <?php /** @var array $report  @var array $lines  @var array $map  @var array $user  @var ?string $filedError */
 $id = (int) $report['id'];
 $status = $report['status'];
-$canEdit = user_can($user, 'compliance');
+$canEdit = user_has_right($user, 'compliance.write');
 $totals = $report['totals'];
 $cells = [];
 foreach ($lines as $line) {

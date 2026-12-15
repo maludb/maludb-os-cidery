@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/items/queries.php';
 
 // On hand, split into two screens: /inventory/materials and /inventory/finished (Pattern B).
 // /inventory/ itself picks the screen from the item_class filter so older links keep working.
-$user = require_login();
+$user = require_right('inventory.read');
 $pdo = db();
 $kind = request_string('kind', 10);
 $itemClass = request_string('item_class', 30);
@@ -24,7 +24,7 @@ $result = find_inventory_balances($pdo, $query['q'], ['item_class' => $itemClass
 $data = [
     'result' => $result, 'classes' => $classes, 'locations' => $locations, 'kind' => $kind,
     'query' => ['q' => $query['q'], 'sort' => $query['sort'], 'item_class' => $itemClass, 'location_id' => $locationId],
-    'canEdit' => user_can($user, 'receiving'),
+    'canEdit' => user_has_right($user, 'inventory.write'), 'canPurchase' => user_has_right($user, 'purchasing.write'),
 ];
 
 if (is_results_request($screen . '-results')) {

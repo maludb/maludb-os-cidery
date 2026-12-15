@@ -8,7 +8,7 @@ require_once dirname(__DIR__, 2) . '/app/features/orders/fulfillment.php';
 // tax determination in wine gallons. One transaction; copies html/receipts/post.php.
 require_post();
 verify_csrf();
-$user = require_role('compliance');
+$user = require_right('shipping.write', 'compliance.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That removal does not exist.');
 

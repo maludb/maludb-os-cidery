@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/batches/queries.php';
 // POST /batches/{id}/save (through save.php): batch_update, and batch_tax_class_override when the override changes.
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That batch does not exist.');
 $batch = find_batch($pdo, $id) ?? not_found('That batch does not exist.');
@@ -16,7 +16,7 @@ if ($batch['status'] !== 'active') {   // I5
     exit;
 }
 $reasons = override_reason_options($pdo);
-$canOverride = user_can($user, 'compliance');
+$canOverride = user_has_right($user, 'compliance.write');
 $input = [
     'notes' => request_string('notes', 2000),
     'tax_class_override' => $canOverride ? request_string('tax_class_override', 40) : ($batch['tax_class_override'] ?? 'none'),

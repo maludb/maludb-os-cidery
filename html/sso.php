@@ -59,6 +59,6 @@ try {
 }
 
 complete_login($user, 'os');                        // Cidery's own login function: session id regenerated, CSRF rotated, the session listed, logged
-log_activity($pdo, 'os_sign_on', 'user', (int) $user['id'], $user['display_name'], null, ['capability' => $claims['capability'], 'roles' => user_os_roles($user)], [], 'sso', 'web', (int) $user['id'], 'user/' . $user['id'] . ' ' . $user['display_name']);
+log_activity($pdo, 'os_sign_on', 'user', (int) $user['id'], $user['display_name'], null, ['capability' => $claims['capability'], 'roles' => user_roles($user)], [], 'sso', 'web', (int) $user['id'], 'user/' . $user['id'] . ' ' . $user['display_name']);
 header('Location: /', true, 302);
 exit;

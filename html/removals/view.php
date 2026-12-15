@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/removals/queries.php';
 
-$user = require_login();
+$user = require_right('shipping.read');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That removal does not exist.');
 $removal = find_removal($pdo, $id) ?? not_found('That removal does not exist.');

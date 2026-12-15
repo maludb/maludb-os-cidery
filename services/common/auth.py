@@ -54,6 +54,11 @@ class BearerTokenMiddleware:
         name = await check_token(token, self.scope)
         kernel_var = os_kernel.request_is_kernel.set(False)
         grants_var = os_kernel.request_grants.set(None)
+        rights_var = os_kernel.request_rights.set(None)
+        if name is not None and "x-cidery-rights" in headers:
+            # Standalone: the assistant asks with its service token FOR a person and names that person's rights.
+            from . import tool_rights
+            os_kernel.request_rights.set(await tool_rights.with_marker({r.strip() for r in headers["x-cidery-rights"].split(",") if r.strip()}))
         if name is None and token and config.os_enabled():
             # Beside the Business OS kernel: the kernel's own token, an agent's run token, a person's action token (os_kernel).
             who = await os_kernel.classify(token, self.endpoint_name)
@@ -61,9 +66,11 @@ class BearerTokenMiddleware:
                 kind, name, grants = who
                 os_kernel.request_is_kernel.set(kind == "kernel")
                 os_kernel.request_grants.set(grants if kind == "agent" else None)
+                os_kernel.request_rights.set(grants if kind == "person" else None)
         if name is None:
             os_kernel.request_is_kernel.reset(kernel_var)
             os_kernel.request_grants.reset(grants_var)
+            os_kernel.request_rights.reset(rights_var)
             await _respond(send, 401, {"error": "invalid_token", "error_description": f"A valid {self.scope} access token is required. Create one under Setup > AI access tokens."},
                            extra=[(b"www-authenticate", b'Bearer realm="cidery"')])
             return
@@ -78,6 +85,7 @@ class BearerTokenMiddleware:
             current_show_prices.reset(prices_var)
             os_kernel.request_is_kernel.reset(kernel_var)
             os_kernel.request_grants.reset(grants_var)
+            os_kernel.request_rights.reset(rights_var)
 
 
 async def _respond(send: Any, status: int, body: dict, extra: list | None = None) -> None:

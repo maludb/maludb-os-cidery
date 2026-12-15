@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/adjustments/queries.php';
 
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 $id = request_integer('id');
 $lines = [];

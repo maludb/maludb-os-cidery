@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/dispositions/queries.php';
 
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $lots = find_co_product_lot_options($pdo);
 // Prefill (manifest): lot_number, destination.

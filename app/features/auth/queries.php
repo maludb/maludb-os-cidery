@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Auth data access: users, identities, login attempts, tokens, recovery codes.
 
-const USER_COLUMNS = 'id, email, display_name, password_hash, role, status, email_verified_at, totp_secret, totp_enabled_at, totp_last_timestep, last_login_at, created_at, updated_at, os_member_id, os_roles, os_capability, os_member_kind, os_synced_at';   // os_* since db/021
+const USER_COLUMNS = 'id, email, display_name, password_hash, role, roles, status, email_verified_at, totp_secret, totp_enabled_at, totp_last_timestep, last_login_at, created_at, updated_at, os_member_id, os_roles, os_capability, os_member_kind, os_synced_at';   // os_* since db/021
 
 function find_user(PDO $pdo, int $id): ?array
 {
@@ -24,9 +24,9 @@ function find_user_by_email(PDO $pdo, string $email): ?array
 function insert_user(PDO $pdo, string $email, string $displayName, string $role, string $status, ?string $passwordHash, bool $emailVerified): array
 {
     $statement = $pdo->prepare(<<<'SQL'
-        INSERT INTO app.users (email, display_name, role, status, password_hash, email_verified_at)
-        VALUES (:email, :display_name, :role, :status, :password_hash, CASE WHEN :verified THEN now() ELSE NULL END)
-        RETURNING id, email, display_name, role, status
+        INSERT INTO app.users (email, display_name, role, roles, status, password_hash, email_verified_at)
+        VALUES (:email, :display_name, :role, ARRAY[:role]::text[], :status, :password_hash, CASE WHEN :verified THEN now() ELSE NULL END)
+        RETURNING id, email, display_name, role, roles, status
     SQL);
     $statement->execute([
         'email' => $email, 'display_name' => $displayName, 'role' => $role, 'status' => $status,

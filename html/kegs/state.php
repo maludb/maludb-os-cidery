@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/kegs/queries.php';
 // Manifest endpoints /kegs/{id}/fill|clean|lost|found|retire map here with event=.
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('packaging.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That keg does not exist.');
 $keg = find_keg($pdo, $id) ?? not_found('That keg does not exist.');

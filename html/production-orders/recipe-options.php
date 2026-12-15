@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/production-orders/queries.php'
 
 // Pattern A fragment: the recipe-version select for a product (default the active one),
 // plus an out-of-band refresh of the planned volume field prefilled from the chosen recipe.
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $productId = request_integer('product_id');
 $recipes = $productId ? find_recipe_options($pdo, $productId) : [];

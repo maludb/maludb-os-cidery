@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/customers/queries.php';
 require_post();
 verify_csrf();
 // Compliance, and sales (who can add customers from the order form), may delete a customer with no history.
-$user = require_role('compliance', 'sales');
+$user = require_right('sales.write', 'compliance.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That customer does not exist.');
 $customer = find_customer($pdo, $id) ?? not_found('That customer does not exist.');

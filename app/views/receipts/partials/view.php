@@ -2,11 +2,11 @@
 $id = (int) $receipt['id'];
 $status = $receipt['status'];
 $actions = '';
-if ($status === 'draft' && user_can($user, 'receiving')) {
+if ($status === 'draft' && user_has_right($user, 'receiving.write')) {
     $actions .= nav_button('receipt-view-edit-btn', '/receipts/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');
     $actions .= '<button type="button" class="btn btn-primary" id="receipt-view-post-btn" hx-post="/receipts/' . e($id) . '/post" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-circle me-2"></i><span>Post receipt</span></button>';
 }
-if ($status === 'posted' && user_can($user, 'receiving')) {
+if ($status === 'posted' && user_has_right($user, 'receiving.write')) {
     $actions .= nav_button('receipt-view-putaway-btn', '/receipts/' . $id . '/putaway', 'Putaway', 'feather-move');
 }
 $fruitUnit = display_unit('kg', 'fruit');

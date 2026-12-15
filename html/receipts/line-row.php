@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 
 // Pattern A fragment: one receipt line. Added by "Add line"; re-rendered on item change
 // to refresh units, show or hide the weigh tag, and default unit, price and expiry.
-$user = require_role('receiving');
+$user = require_right('receiving.write');
 $pdo = db();
 $n = preg_replace('/[^a-z0-9]/i', '', request_string('n', 20)) ?: 'n' . time();
 $raw = is_array($_GET['lines'][$n] ?? null) ? $_GET['lines'][$n] : [];

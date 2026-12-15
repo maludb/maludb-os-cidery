@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/adjustments/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role('receiving');
+$user = require_right('inventory.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That adjustment does not exist.');
 $adjustment = find_adjustment($pdo, $id) ?? not_found('That adjustment does not exist.');

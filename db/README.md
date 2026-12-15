@@ -30,6 +30,12 @@ An operator registry database `cidery_host` (see `host/000_host.sql`) lists the 
 - Reporting derivations are views in `012_costing_views.sql`; the TTB line mapping is data in `app.ttb_line_map`.
 - Activity rows reach MaluDB through `app.activity_ingest_pending()`, run every minute by `deploy/cidery-activity-ingest.timer`.
 
+## Roles and rights (024)
+
+`024_roles.sql` holds the catalogue: `app.app_roles` (the functions of the application — a role is read "cidery, purchasing"),
+`app.app_rights` (a `.read` and a `.write` per function, `activity.read`, `cidery.admin`) and `app.app_role_rights` (what each role gives).
+`app.users.roles` is the set a person holds. Regrouping what a role may do is a change to `app_role_rights` in a new numbered file.
+
 ## Changing the schema after Phase 1
 
 Schema changes during Phase 3 are exceptional and need owner sign-off. Add a new numbered file (`016_...sql`) rather than editing an applied one, and record it in `clients.schema_version`.

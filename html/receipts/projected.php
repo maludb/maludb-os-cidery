@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/receipts/queries.php';
 
 // Projected receipts: a month calendar of open purchase order lines by expected date (Pattern B).
-$user = require_login();
+$user = require_right('receiving.read');
 $month = request_string('month', 7);
 if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
     $month = substr(today(), 0, 7);

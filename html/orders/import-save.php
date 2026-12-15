@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/lots/queries.php';
 // Upload a spreadsheet: store it, guess the column mapping, and open the preview. Nothing is imported yet.
 require_post();
 verify_csrf();
-$user = require_role('sales');
+$user = require_right('sales.write');
 $pdo = db();
 $futureStatus = request_string('future_status', 10) === 'draft' ? 'draft' : 'confirmed';
 $errors = [];

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/recipes/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/recipes/validation.php';
 require_once dirname(__DIR__, 2) . '/app/features/products/queries.php';
 
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That recipe version does not exist.');
 $version = find_recipe_version($pdo, $id) ?? not_found('That recipe version does not exist.');

@@ -7,14 +7,14 @@ require_once dirname(__DIR__, 2) . '/app/mail.php';
 require_post();
 os_refuse_if_managed();           // os-adoption: people are granted in the kernel
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $id = request_integer('id');
 $input = [
     'id' => $id,
     'email' => normalize_email(request_string('email', 200)),
     'display_name' => request_string('display_name', 120),
-    'role' => request_string('role', 20),
+    'roles' => request_roles(),
 ];
 $errors = [];
 $pdo = db();
@@ -22,7 +22,7 @@ $before = null;
 if ($id !== null) {
     $before = find_user($pdo, $id) ?? not_found('That user does not exist.');
     $input['email'] = $before['email'];
-    $input['role'] = $before['role'];
+    $input['roles'] = user_roles($before);
     $input['status'] = $before['status'];
     $input['totp_enabled_at'] = $before['totp_enabled_at'];
 }
@@ -30,7 +30,7 @@ if ($input['display_name'] === '') { $errors['display_name'] = 'Name is required
 if ($id === null) {
     if ($input['email'] === '' || !filter_var($input['email'], FILTER_VALIDATE_EMAIL)) { $errors['email'] = 'Enter a valid email address.'; }
     elseif (find_user_by_email($pdo, $input['email']) !== null) { $errors['email'] = 'A user with that email already exists.'; }
-    if (!in_options($input['role'], USER_ROLES)) { $errors['role'] = 'Choose a role.'; }
+    if ($input['roles'] === []) { $errors['roles'] = 'Choose at least one role.'; }
 }
 
 if ($errors === []) {
@@ -38,7 +38,7 @@ if ($errors === []) {
     try {
         $pdo->beginTransaction();
         if ($id === null) {
-            $created = insert_invited_user($pdo, $input['email'], $input['display_name'], $input['role']);
+            $created = insert_invited_user($pdo, $input['email'], $input['display_name'], $input['roles']);
             $token = generate_token();
             insert_one_time_token($pdo, (int) $created['id'], 'invite', token_hash($token), 72 * 60);
             log_activity($pdo, 'user_invited', 'user', (int) $created['id'], $created['display_name'], null, users_log_snapshot($created), [], 'user-add');
@@ -70,4 +70,4 @@ if ($errors === []) {
     }
 }
 http_response_code(422);
-render_screen($id ? 'Edit User' : 'Invite User', $id ? 'user-edit' : 'user-add', view('users/partials/form.php', ['target' => $input, 'errors' => $errors, 'currentUserId' => (int) $user['id']]), 'user', $id);
+render_screen($id ? 'Edit User' : 'Invite User', $id ? 'user-edit' : 'user-add', view('users/partials/form.php', ['target' => $input, 'roleChoices' => user_role_choices($pdo), 'errors' => $errors, 'currentUserId' => (int) $user['id']]), 'user', $id);

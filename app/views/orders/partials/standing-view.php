@@ -1,7 +1,7 @@
 <?php /** @var array $standing  @var array $lines  @var array $occurrences  @var array $orders  @var array $user  @var bool $canPrice */
 $id = (int) $standing['id'];
 $s = 'standing-order-view';
-$canEdit = user_can($user, 'sales');
+$canEdit = user_has_right($user, 'sales.write');
 $running = $standing['active'] && ($standing['ends_on'] === null || $standing['ends_on'] >= today());
 $actions = '';
 if ($canEdit) {

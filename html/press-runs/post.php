@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/app/features/press-runs/queries.php';
 // through query functions, log inside the transaction, commit, navigate with HX-Trigger.
 require_post();
 verify_csrf();
-$user = require_role('production');
+$user = require_right('processing.write');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That press run does not exist.');
 

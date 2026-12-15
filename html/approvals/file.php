@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/approvals/queries.php';
 
 // Streams the document attached to an approval (COLA, formula). The file lives outside the web root.
-$user = require_login();
+$user = require_right('compliance.read');
 $pdo = db();
 $approval = find_approval($pdo, request_integer('id') ?? 0) ?? not_found('That approval does not exist.');
 $statement = $pdo->prepare("SELECT * FROM app.attachments WHERE id = :id AND entity_type = 'product_approval'");

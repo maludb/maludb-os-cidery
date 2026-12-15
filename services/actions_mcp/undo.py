@@ -271,7 +271,7 @@ async def undo(call: Call, undo_id: int | None, confirmed: bool = False) -> dict
     if plan.get("confirm") and not confirmed:
         return needs_confirmation(f"Undo: {plan['summary']}? This changes tax state.")
     events = plan["event"] if isinstance(plan["event"], list) else [plan["event"]]
-    result = await perform(call, meta or ActionMeta(row["action"], "", [], "", "owner", "never", "", "", events, []),
+    result = await perform(call, meta or ActionMeta(row["action"], "", [], "", "admin", "never", "", "", events, []),
                            plan["path"], plan["fields"], done=plan["summary"], events=events)
     if result["status"] != "success":
         result["message"] = "Could not undo: " + result.get("message", "")

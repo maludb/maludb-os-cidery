@@ -5,7 +5,7 @@ $actions = list_search('lab-list', '/lab/', $query['q'], 'Search batch, lot, mea
     . list_filter('lab-list', 'spec_result', '/lab/', ['fail' => 'Out of spec only'], $query['spec_result'], 'All results')
     . list_filter('lab-list', 'measurement_type_code', '/lab/', $typeOptions, $query['measurement_type_code'], 'All measurements')
     . list_filter('lab-list', 'days', '/lab/', READING_DAY_OPTIONS, $query['days'], 'Last 30 days')
-    . (user_can($user, 'quality') ? nav_button('lab-list-add-btn', '/lab/new', 'Record reading') : '');
+    . (user_has_right($user, 'quality.write') ? nav_button('lab-list-add-btn', '/lab/new', 'Record reading') : '');
 ?>
 <?= view('shared/page-header.php', ['title' => 'Lab readings', 'screen' => 'lab-list', 'crumbs' => ['Quality' => null, 'Lab' => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="lab-list-content">

@@ -2,12 +2,12 @@
 $id = (int) $transfer['id'];
 $status = $transfer['status'];
 $actions = '';
-if ($status === 'draft' && user_can($user, 'receiving')) {
+if ($status === 'draft' && user_has_right($user, 'inventory.write')) {
     $actions .= nav_button('transfer-view-edit-btn', '/transfers/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');
     $actions .= '<button type="button" class="btn btn-light-brand" id="transfer-view-cancel-btn" hx-post="/transfers/' . e($id) . '/cancel" hx-confirm="Cancel this draft transfer?" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-x-circle me-2"></i><span>Cancel</span></button>';
     $actions .= '<button type="button" class="btn btn-primary" id="transfer-view-post-btn" hx-post="/transfers/' . e($id) . '/post" hx-target="#page-content" hx-swap="innerHTML"><i class="feather-check-circle me-2"></i><span>Post transfer</span></button>';
 }
-if ($status === 'posted' && user_can($user, 'receiving')) {
+if ($status === 'posted' && user_has_right($user, 'inventory.write')) {
     $actions .= '<button type="button" class="btn btn-light-brand" id="transfer-view-reverse-btn" hx-post="/transfers/' . e($id) . '/reverse" hx-confirm="Reverse ' . e($transfer['number']) . '? This posts compensating ledger rows." hx-target="#page-content" hx-swap="innerHTML"><i class="feather-rotate-ccw me-2"></i><span>Reverse</span></button>';
 }
 ?>

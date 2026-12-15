@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/app/features/reservations/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_role();
+$user = require_right('cidery.admin');
 
 $pdo = db();
 $before = find_client_settings($pdo);

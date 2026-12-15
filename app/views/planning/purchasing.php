@@ -1,6 +1,6 @@
 <?php /** @var array $p  @var array $user  @var bool $canPrice */
 $s = 'planning-purchasing';
-$canCreate = user_can($user, 'receiving');
+$canCreate = user_has_right($user, 'purchasing.write');
 $actions = view('planning/partials/levels.php', ['screen' => $s, 'url' => '/planning/purchasing', 'level' => $p['level']]);
 ?>
 <?= view('shared/page-header.php', ['title' => 'Suggested purchases', 'screen' => $s, 'crumbs' => ['Planning' => '/planning/', 'Suggested purchases' => null], 'actionsHtml' => $actions]) ?>

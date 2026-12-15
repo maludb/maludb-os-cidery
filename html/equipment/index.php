@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/equipment/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 
 // Equipment as cards (Pattern B): search, kind, status and premises filters refresh only the results region.
-$user = require_login();
+$user = require_right('processing.read');
 $pdo = db();
 $premises = premises_options($pdo);
 $q = request_string('q', 100);
@@ -19,7 +19,7 @@ $data = [
     'rows' => find_equipment_list($pdo, $q, $kind, $status, $premisesId),
     'query' => ['q' => $q, 'kind' => $kind, 'status' => $status, 'premises_id' => $premisesId],
     'premises' => $premises,
-    'canEdit' => user_can($user, 'production'),
+    'canEdit' => user_has_right($user, 'processing.write', 'packaging.write'),
 ];
 
 if (is_results_request('equipment-list-results')) {
