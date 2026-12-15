@@ -18,8 +18,8 @@ $receivedAt = substr(str_replace(' ', 'T', (string) $receivedAt), 0, 16);
                     <div class="mb-4"><h5 class="fw-bold mb-0 me-4"><span class="d-block mb-2">Delivery</span><span class="fs-12 fw-normal text-muted text-truncate-1-line">Save as a draft, then post to create lots and stock.</span></h5></div>
                     <?= view('shared/validation-errors.php', ['errors' => array_values($errors), 'id' => 'receipt-form-errors']) ?>
                     <?= form_select($p, 'purchase_order_id', 'Purchase order', $openOrders, $receipt['purchase_order_id'] ?? '', $errors, [
-                        'blank' => 'Unplanned (no order)', 'help' => 'Choosing an order loads its outstanding lines.',
-                        'extra' => ' hx-get="/receipts/po-lines" hx-trigger="change" hx-target="#receipt-form-lines" hx-swap="innerHTML"',
+                        'blank' => 'Unplanned (no order)', 'help' => 'Choosing an order loads its outstanding lines and sets the supplier and premises from it.',
+                        'extra' => ' hx-get="/receipts/po-lines" hx-trigger="change" hx-target="#receipt-form-lines" hx-swap="innerHTML" hx-include="#receipt-form-field-receiving-location-id"',
                     ]) ?>
                     <?= form_select($p, 'supplier_id', 'Supplier', $suppliers, $receipt['supplier_id'] ?? '', $errors, ['required' => true, 'blank' => 'Choose a supplier', 'help' => 'Taken from the order when one is chosen.']) ?>
                     <?= form_select($p, 'premises_id', 'Premises', $premises, $receipt['premises_id'] ?? '', $errors, ['required' => true, 'blank' => count($premises) === 1 ? null : 'Choose a premises']) ?>
