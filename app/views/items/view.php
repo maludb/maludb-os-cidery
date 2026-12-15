@@ -56,7 +56,7 @@ $tabs = ['overview' => 'Overview', 'units' => 'Alternate units', 'suppliers' => 
                         <?= view('items/units-tab.php', ['item' => $item, 'units' => $units, 'unitInput' => $unitInput, 'unitErrors' => $unitErrors, 'canEdit' => $canEdit]) ?>
                     </div>
                     <div class="tab-pane fade p-4" id="item-view-pane-suppliers" role="tabpanel">
-                        <?= view('items/suppliers-tab.php', ['item' => $item, 'suppliers' => $suppliers]) ?>
+                        <?= view('items/suppliers-tab.php', ['item' => $item, 'suppliers' => $suppliers, 'supplierInput' => [], 'supplierErrors' => [], 'unitOptions' => $unitOptions ?? [], 'canEdit' => $canEdit]) ?>
                     </div>
                     <div class="tab-pane fade" id="item-view-pane-stock" role="tabpanel">
                         <?php if ($stock !== null): ?>

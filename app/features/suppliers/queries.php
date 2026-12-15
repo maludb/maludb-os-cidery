@@ -69,7 +69,7 @@ function find_supplier_items(PDO $pdo, int $supplierId): array
 {
     $statement = $pdo->prepare(<<<'SQL'
         SELECT si.id, si.supplier_id, si.item_id, i.code AS item_code, i.name AS item_name, i.base_unit_code, si.supplier_sku,
-               si.purchase_unit_code, si.to_base_factor, si.last_price, si.lead_time_days, si.active
+               si.purchase_unit_code, si.to_base_factor, si.last_price, si.quoted_on, si.lead_time_days, si.active
         FROM app.supplier_items si JOIN app.items i ON i.id = si.item_id
         WHERE si.supplier_id = :supplier_id ORDER BY i.code
     SQL);
@@ -79,7 +79,7 @@ function find_supplier_items(PDO $pdo, int $supplierId): array
 
 function find_supplier_item(PDO $pdo, int $id): ?array
 {
-    $statement = $pdo->prepare('SELECT id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, lead_time_days, active FROM app.supplier_items WHERE id = :id');
+    $statement = $pdo->prepare('SELECT id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days, active FROM app.supplier_items WHERE id = :id');
     $statement->execute(['id' => $id]);
     $row = $statement->fetch();
     return $row === false ? null : $row;
@@ -112,33 +112,33 @@ function supplier_unit_factor(PDO $pdo, int $itemId, string $unitCode): ?float
     return $factor === false ? null : (float) $factor;
 }
 
-function insert_supplier_item(PDO $pdo, int $supplierId, int $itemId, ?string $supplierSku, string $purchaseUnitCode, float $toBaseFactor, ?float $lastPrice, ?int $leadTimeDays): array
+function insert_supplier_item(PDO $pdo, int $supplierId, int $itemId, ?string $supplierSku, string $purchaseUnitCode, float $toBaseFactor, ?float $lastPrice, ?string $quotedOn, ?int $leadTimeDays, bool $active = true): array
 {
     $statement = $pdo->prepare(<<<'SQL'
-        INSERT INTO app.supplier_items (supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, lead_time_days)
-        VALUES (:supplier_id, :item_id, :supplier_sku, :purchase_unit_code, :to_base_factor, :last_price, :lead_time_days)
-        RETURNING id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, lead_time_days, active
+        INSERT INTO app.supplier_items (supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days, active)
+        VALUES (:supplier_id, :item_id, :supplier_sku, :purchase_unit_code, :to_base_factor, :last_price, :quoted_on, :lead_time_days, :active)
+        RETURNING id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days, active
     SQL);
     $statement->execute([
         'supplier_id' => $supplierId, 'item_id' => $itemId, 'supplier_sku' => $supplierSku, 'purchase_unit_code' => $purchaseUnitCode,
-        'to_base_factor' => number_format($toBaseFactor, 8, '.', ''), 'last_price' => $lastPrice === null ? null : number_format($lastPrice, 4, '.', ''),
-        'lead_time_days' => $leadTimeDays,
+        'to_base_factor' => number_format($toBaseFactor, 8, '.', ''), 'last_price' => $lastPrice === null ? null : number_format($lastPrice, 6, '.', ''),
+        'quoted_on' => $quotedOn, 'lead_time_days' => $leadTimeDays, 'active' => $active ? 't' : 'f',
     ]);
     return $statement->fetch();
 }
 
-function update_supplier_item(PDO $pdo, int $id, ?string $supplierSku, string $purchaseUnitCode, float $toBaseFactor, ?float $lastPrice, ?int $leadTimeDays): array
+function update_supplier_item(PDO $pdo, int $id, ?string $supplierSku, string $purchaseUnitCode, float $toBaseFactor, ?float $lastPrice, ?string $quotedOn, ?int $leadTimeDays, bool $active = true): array
 {
     $statement = $pdo->prepare(<<<'SQL'
         UPDATE app.supplier_items SET supplier_sku = :supplier_sku, purchase_unit_code = :purchase_unit_code, to_base_factor = :to_base_factor,
-            last_price = :last_price, lead_time_days = :lead_time_days
+            last_price = :last_price, quoted_on = :quoted_on, lead_time_days = :lead_time_days, active = :active
         WHERE id = :id
-        RETURNING id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, lead_time_days, active
+        RETURNING id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days, active
     SQL);
     $statement->execute([
         'id' => $id, 'supplier_sku' => $supplierSku, 'purchase_unit_code' => $purchaseUnitCode,
-        'to_base_factor' => number_format($toBaseFactor, 8, '.', ''), 'last_price' => $lastPrice === null ? null : number_format($lastPrice, 4, '.', ''),
-        'lead_time_days' => $leadTimeDays,
+        'to_base_factor' => number_format($toBaseFactor, 8, '.', ''), 'last_price' => $lastPrice === null ? null : number_format($lastPrice, 6, '.', ''),
+        'quoted_on' => $quotedOn, 'lead_time_days' => $leadTimeDays, 'active' => $active ? 't' : 'f',
     ]);
     $row = $statement->fetch();
     if ($row === false) {

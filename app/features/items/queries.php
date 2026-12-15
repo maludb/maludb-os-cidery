@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Item classes live in app.item_classes (017): see item_class_options(). Built-in codes keep
-// behaviour in PHP (fruit, finished_good, packaging...); custom classes behave by their flags.
+// behaviour in PHP (fruit, juice, finished_good...); every class also behaves by its flags (028).
 // A class's kind (025): product lists its items under Inventory, Finished product; every other kind under Inventory, Materials.
 const ITEM_CLASS_KINDS = ['ingredient' => 'Ingredient', 'packaging' => 'Packaging', 'in_process' => 'In-Process', 'product' => 'Product', 'other' => 'Other'];
 const ITEM_CLASS_CODE_PATTERN = '/^[a-z][a-z0-9_]{1,29}$/';
@@ -22,7 +22,7 @@ function item_class_rows(PDO $pdo): array
 {
     if (!isset($GLOBALS['__item_class_rows'])) {
         $rows = [];
-        foreach ($pdo->query('SELECT id, code, name, kind, purchasable, recipe_ingredient, display_order, is_builtin, active, notes FROM app.item_classes ORDER BY display_order, name') as $row) {
+        foreach ($pdo->query('SELECT id, code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, display_order, is_builtin, active, notes FROM app.item_classes ORDER BY display_order, name') as $row) {
             $rows[$row['code']] = $row;
         }
         $GLOBALS['__item_class_rows'] = $rows;
@@ -64,7 +64,7 @@ function item_class_name(PDO $pdo, ?string $code): string
     return item_class_rows($pdo)[$code]['name'] ?? (string) $code;
 }
 
-/** Active class codes with a behaviour flag set: 'purchasable' or 'recipe_ingredient'. */
+/** Active class codes with a behaviour flag set: 'purchasable', 'recipe_ingredient', 'packaging_component' or 'co_product'. */
 function item_classes_where(PDO $pdo, string $flag): array
 {
     $codes = [];
@@ -275,7 +275,7 @@ function find_item_suppliers(PDO $pdo, int $itemId): array
 {
     $statement = $pdo->prepare(<<<'SQL'
         SELECT si.id, si.supplier_id, s.name AS supplier_name, s.kind AS supplier_kind, s.active AS supplier_active, si.supplier_sku,
-               si.purchase_unit_code, si.to_base_factor, si.last_price, si.lead_time_days, si.active
+               si.item_id, si.purchase_unit_code, si.to_base_factor, si.last_price, si.quoted_on, si.lead_time_days, si.active
         FROM app.supplier_items si JOIN app.suppliers s ON s.id = si.supplier_id
         WHERE si.item_id = :item_id ORDER BY s.name
     SQL);

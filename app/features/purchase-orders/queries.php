@@ -240,7 +240,7 @@ function purchasing_item_catalog(PDO $pdo, ?array $classes = null): array
 /** The supplier's own purchase unit and last price for an item, or null. */
 function find_supplier_item_terms(PDO $pdo, int $supplierId, int $itemId): ?array
 {
-    $statement = $pdo->prepare('SELECT purchase_unit_code, to_base_factor, last_price, lead_time_days FROM app.supplier_items WHERE supplier_id = :s AND item_id = :i AND active');
+    $statement = $pdo->prepare('SELECT purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days FROM app.supplier_items WHERE supplier_id = :s AND item_id = :i AND active');
     $statement->execute(['s' => $supplierId, 'i' => $itemId]);
     $row = $statement->fetch();
     return $row === false ? null : $row;
@@ -263,8 +263,9 @@ function find_supplier_performance(PDO $pdo, int $supplierId): array
 
 /**
  * Purchasable items for the item picker (app/pickers.php `item`): active items of the classes flagged purchasable,
- * searched by code or name; with a supplier, the items the supplier lists come first with their SKU and terms.
- * Rows: id, code, name, item_class, class_name, base_unit_code, listed, supplier_sku, purchase_unit_code, last_price.
+ * searched by code or name; with a supplier, ONLY the items that supplier lists (its active supplier_items), with their SKU,
+ * purchase unit and dated quote — the order's supplier drives the list.
+ * Rows: id, code, name, item_class, class_name, base_unit_code, listed, supplier_sku, purchase_unit_code, last_price, quoted_on.
  */
 function find_purchasable_items(PDO $pdo, string $search = '', ?int $supplierId = null, int $page = 1): array
 {
@@ -274,11 +275,14 @@ function find_purchasable_items(PDO $pdo, string $search = '', ?int $supplierId 
         $where .= ' AND (i.code ILIKE :s OR i.name ILIKE :s)';
         $params['s'] = '%' . $search . '%';
     }
+    if ($supplierId !== null) {
+        $where .= ' AND si.id IS NOT NULL';
+    }
     $join = ' FROM app.items i JOIN app.item_classes c ON c.code = i.item_class'
         . ' LEFT JOIN app.supplier_items si ON si.item_id = i.id AND si.active AND si.supplier_id = CAST(:supplier AS bigint)';
     return paged_query(
         $pdo,
-        'SELECT i.id, i.code, i.name, i.item_class, c.name AS class_name, i.base_unit_code, (si.id IS NOT NULL) AS listed, si.supplier_sku, si.purchase_unit_code, si.last_price'
+        'SELECT i.id, i.code, i.name, i.item_class, c.name AS class_name, i.base_unit_code, (si.id IS NOT NULL) AS listed, si.supplier_sku, si.purchase_unit_code, si.last_price, si.quoted_on'
         . $join . $where . ' ORDER BY (si.id IS NULL), i.code',
         'SELECT count(*)' . $join . $where,
         $params,

@@ -255,12 +255,13 @@ Role column: the function whose write right the endpoint asks for — the role i
 | `vessel_create` / `vessel_update` | `POST /vessels/save` | name, kind, capacity_gal, location | delete_row / restore_prior | no | processing |
 | `vessel_set_status` | `POST /vessels/{id}/status` | status (empty, cleaning, out_of_service) | restore_prior | no | processing |
 | `item_create` / `item_update` | `POST /items/save` | name, item_class, base_unit, lot_controlled, quarantine_default, reorder_point | delete_row / restore_prior | no | purchasing |
-| `item_class_create` / `item_class_update` | `POST /item-classes/save` | code, name, kind, purchasable, recipe_ingredient, display_order | delete_row / restore_prior | no | purchasing |
+| `item_class_create` / `item_class_update` | `POST /item-classes/save` | code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, display_order | delete_row / restore_prior | no | purchasing |
 | `item_class_delete` | `POST /item-classes/{id}/delete` | — (custom classes with no items only; built-in classes cannot be deleted) | none | yes | purchasing |
 | `item_unit_add` | `POST /items/{id}/units/save` | unit_name, to_base_factor | delete_row | no | purchasing |
 | `supplier_create` / `supplier_update` | `POST /suppliers/save` | name, kind, contact | delete_row / restore_prior | no | purchasing |
 | `supplier_delete` | `POST /suppliers/{id}/delete` | — (deleted with no purchase orders, receipts or lots; otherwise deactivated) | none | yes | purchasing |
-| `supplier_item_add` | `POST /suppliers/{id}/items/save` | item, purchase_unit, price, lead_time_days | delete_row | no | purchasing |
+| `supplier_item_add` | `POST /suppliers/{id}/items/save` | item, purchase_unit, price (`last_price`, the supplier's quote per purchase unit, up to six decimals), quoted_on (the quote's date; blank is today), lead_time_days | delete_row | no | purchasing |
+| `supplier_item_update` | `POST /suppliers/{id}/items/save` | supplier_item_id (the listed item's id), supplier_sku, purchase_unit, to_base_factor, last_price, quoted_on, lead_time_days, active | restore_prior | no | purchasing |
 | `user_invite` | `POST /users/save` | email, display_name, role (one function or a comma list: purchasing, receiving) | delete_row (if never signed in) | no | admin |
 | `user_invite_resend` | `POST /users/{id}/resend` | — (new 3-day link; earlier links stop working; emails the invitee) | none | yes | admin |
 | `user_set_role` | `POST /users/{id}/role` | role (one function or a comma list — the whole set the person holds) | restore_prior | yes | admin |

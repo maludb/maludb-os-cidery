@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../items/queries.php';
 
 const PACKAGE_KINDS = ['keg' => 'Keg', 'can' => 'Can', 'bottle' => 'Bottle'];
 const PACKAGING_SORTS = ['product_name' => 'p.name', 'name' => 'pc.name', 'package_kind' => 'pc.package_kind'];
 const PACKAGING_FILL_UNITS = ['gal', 'L', 'floz', 'mL'];
-const PACKAGING_BOM_CLASSES = ['packaging', 'consumable', 'returnable_asset'];
 
 function find_packaging_configurations(PDO $pdo, string $search = '', array $filters = [], string $sort = 'product_name', int $page = 1): array
 {
@@ -57,11 +57,11 @@ function packaging_finished_item_options(PDO $pdo): array
     return array_column($rows, 'label', 'id');
 }
 
-/** Items usable in a BOM: id => [code, name, base_unit_code]. */
+/** Items usable in a BOM (classes flagged packaging_component): id => [code, name, base_unit_code]. */
 function packaging_bom_item_catalog(PDO $pdo): array
 {
     $statement = $pdo->prepare('SELECT id, code, name, base_unit_code FROM app.items WHERE active AND item_class = ANY(:classes::text[]) ORDER BY code');
-    $statement->execute(['classes' => '{' . implode(',', PACKAGING_BOM_CLASSES) . '}']);
+    $statement->execute(['classes' => '{' . implode(',', item_classes_where($pdo, 'packaging_component')) . '}']);
     $catalog = [];
     foreach ($statement->fetchAll() as $row) {
         $catalog[(int) $row['id']] = ['code' => $row['code'], 'name' => $row['name'], 'base_unit_code' => $row['base_unit_code']];

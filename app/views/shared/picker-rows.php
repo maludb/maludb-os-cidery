@@ -2,7 +2,7 @@
 /**
  * The record picker's rows (app/picker.php; assets/js/record-picker.js swaps this into #record-picker-results).
  * @var ?string $error  @var string $source  @var string $q  @var array $params  @var ?int $selected  @var string $noun
- * @var array $result  rows [id, label, detail?, badge?, color?], total, page, pages
+ * @var array $result  rows [id, label, detail?, badge?, color?], total, page, pages, empty? (what to say when there is nothing to list)
  * The first page renders the list; a later page (the "Show more" button's answer) renders only its rows and the next button,
  * which replace the button that asked.
  */
@@ -14,7 +14,7 @@ $rows = $result['rows'];
 $firstPage = (int) $result['page'] <= 1;
 $shown = min((int) $result['total'], (int) $result['page'] * (int) $result['page_size']);
 if ($firstPage && $rows === []): ?>
-<div class="record-picker-empty p-4 text-center text-muted" id="record-picker-empty"><?= $q === '' ? 'Nothing to choose from yet.' : 'No ' . e($noun) . ' matches “' . e($q) . '”.' ?></div>
+<div class="record-picker-empty p-4 text-center text-muted" id="record-picker-empty"><?= $q === '' ? e($result['empty'] ?? 'Nothing to choose from yet.') : 'No ' . e($noun) . ' matches “' . e($q) . '”.' ?></div>
 <?php return; endif;
 if ($firstPage): ?><div class="list-group list-group-flush" id="record-picker-list" role="listbox"><?php endif; ?>
 <?php foreach ($rows as $row): $active = $selected !== null && (int) $row['id'] === $selected; ?>

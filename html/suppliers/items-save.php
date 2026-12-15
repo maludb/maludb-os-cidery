@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
+// POST /suppliers/{id}/items/save — adds an item the supplier sells or, with supplier_item_id, changes its terms and quote.
+// Answers the supplier's Items tab (a fragment of the supplier screen).
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
-require_once dirname(__DIR__, 2) . '/app/features/suppliers/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/items/queries.php';
+require_once dirname(__DIR__, 2) . '/app/features/suppliers/item-terms.php';
 
 require_post();
 verify_csrf();
@@ -13,47 +15,39 @@ $pdo = db();
 $supplier = find_supplier($pdo, $id) ?? not_found('That supplier does not exist.');
 $unitOptions = supplier_purchase_unit_options($pdo);
 $itemOptions = item_options($pdo);
-$input = [
-    'item_id' => request_string('item_id', 20),
-    'supplier_sku' => request_string('supplier_sku', 60),
-    'purchase_unit_code' => request_string('purchase_unit_code', 20),
-    'to_base_factor' => request_string('to_base_factor', 20),
-    'last_price' => request_string('last_price', 20),
-    'lead_time_days' => request_string('lead_time_days', 10),
-];
+$rowId = request_integer('supplier_item_id');
+$before = null;
+if ($rowId !== null) {
+    $before = find_supplier_item($pdo, $rowId);
+    if ($before === null || (int) $before['supplier_id'] !== $id) { not_found('That supplier item does not exist.'); }
+}
+$itemId = $before !== null ? (int) $before['item_id'] : request_integer('item_id');
 $errors = [];
-$itemId = request_integer('item_id');
-if ($itemId === null || !isset($itemOptions[$itemId])) { $errors['item_id'] = 'Choose an item.'; }
-if (!in_options($input['purchase_unit_code'], $unitOptions)) { $errors['purchase_unit_code'] = 'Choose a purchase unit.'; }
-$factor = post_decimal('to_base_factor');
-if ($factor === false || ($factor !== null && $factor <= 0)) { $errors['to_base_factor'] = 'Base units per purchase unit must be greater than 0.'; }
-elseif ($factor === null && !isset($errors['item_id']) && !isset($errors['purchase_unit_code'])) {
-    $factor = supplier_unit_factor($pdo, $itemId, $input['purchase_unit_code']);
-    if ($factor === null) { $errors['to_base_factor'] = 'Enter the base units per purchase unit.'; }
-}
-$price = post_decimal('last_price');
-if ($price === false || ($price !== null && $price < 0)) { $errors['last_price'] = 'Last price must be a number, 0 or more.'; $price = null; }
-$lead = null;
-if ($input['lead_time_days'] !== '') {
-    if (!ctype_digit($input['lead_time_days'])) { $errors['lead_time_days'] = 'Lead time must be a whole number of days, 0 or more.'; }
-    else { $lead = (int) $input['lead_time_days']; }
-}
+if ($before === null && ($itemId === null || !isset($itemOptions[$itemId]))) { $errors['item_id'] = 'Choose an item.'; $itemId = null; }
+[$input, $fieldErrors, $v] = supplier_item_read_post($pdo, $itemId, $unitOptions);
+$errors += $fieldErrors;
+$input += ['item_id' => (string) ($itemId ?? request_string('item_id', 20)), 'id' => $rowId];
 
 if ($errors === []) {
     try {
         $pdo->beginTransaction();
-        $row = insert_supplier_item($pdo, $id, $itemId, $input['supplier_sku'] ?: null, $input['purchase_unit_code'], (float) $factor, $price, $lead);
-        log_activity($pdo, 'supplier_item_added', 'supplier', $id, $supplier['name'], null, $row, [], 'supplier-view');
+        if ($before === null) {
+            $row = insert_supplier_item($pdo, $id, $itemId, $v['supplier_sku'], $v['purchase_unit_code'], $v['to_base_factor'], $v['last_price'], $v['quoted_on'], $v['lead_time_days'], $v['active']);
+            log_activity($pdo, 'supplier_item_added', 'supplier', $id, $supplier['name'], null, $row, [], 'supplier-view');
+        } else {
+            $row = update_supplier_item($pdo, $rowId, $v['supplier_sku'], $v['purchase_unit_code'], $v['to_base_factor'], $v['last_price'], $v['quoted_on'], $v['lead_time_days'], $v['active']);
+            log_activity($pdo, 'supplier_item_updated', 'supplier', $id, $supplier['name'], $before, $row, [], 'supplier-view');
+        }
         $pdo->commit();
         hx_trigger('supplierChanged');
         $input = [];
     } catch (PDOException $exception) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
         if (is_unique_violation($exception)) {
-            $errors['item_id'] = 'Already listed.';
+            $errors['item_id'] = 'Already listed — use Edit on its row to change the quote.';
         } else {
             error_log($exception->getMessage());
-            $errors['form'] = db_error_message($exception) ?? 'The item could not be added.';
+            $errors['form'] = db_error_message($exception) ?? 'The item could not be saved.';
         }
     }
 }

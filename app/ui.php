@@ -36,6 +36,16 @@ function status_dot(string $color): string
     return '<span class="wd-10 ht-10 bg-' . e($color) . ' me-2 d-inline-block rounded-circle"></span>';
 }
 
+/** A price with at least two decimals and as many as it carries, up to six: $0.41082, $12.50. */
+function fmt_price(float|string|null $value): string
+{
+    if ($value === null || $value === '') {
+        return '';
+    }
+    [$whole, $decimals] = explode('.', rtrim(number_format((float) $value, 6, '.', ','), '0'));
+    return '$' . $whole . '.' . str_pad($decimals, 2, '0');
+}
+
 function badge(string $label, string $color = 'secondary', ?string $id = null): string
 {
     return '<span class="badge bg-soft-' . e($color) . ' text-' . e($color) . '"' . ($id ? ' id="' . e($id) . '"' : '') . '>' . e($label) . '</span>';

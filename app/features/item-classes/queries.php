@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../items/queries.php';
 
 const ITEM_CLASS_SORTS = ['display_order' => 'c.display_order', 'code' => 'c.code', 'name' => 'c.name', 'kind' => 'c.kind', 'items' => 'item_count'];
-const ITEM_CLASS_COLUMNS = 'c.id, c.code, c.name, c.kind, c.purchasable, c.recipe_ingredient, c.display_order, c.is_builtin, c.active, c.notes,
+const ITEM_CLASS_COLUMNS = 'c.id, c.code, c.name, c.kind, c.purchasable, c.recipe_ingredient, c.packaging_component, c.co_product, c.display_order, c.is_builtin, c.active, c.notes,
     (SELECT count(*) FROM app.items i WHERE i.item_class = c.code) AS item_count';
 
 function find_item_classes(PDO $pdo, string $search = '', string $sort = 'display_order', int $page = 1, ?string $kind = null): array
@@ -32,30 +32,33 @@ function find_item_class(PDO $pdo, int $id): ?array
     return $row === false ? null : $row;
 }
 
-function insert_item_class(PDO $pdo, string $code, string $name, string $kind, bool $purchasable, bool $recipeIngredient, int $displayOrder, bool $active, ?string $notes): array
+function insert_item_class(PDO $pdo, string $code, string $name, string $kind, bool $purchasable, bool $recipeIngredient, bool $packagingComponent, bool $coProduct, int $displayOrder, bool $active, ?string $notes): array
 {
     $statement = $pdo->prepare(<<<'SQL'
-        INSERT INTO app.item_classes (code, name, kind, purchasable, recipe_ingredient, display_order, active, notes)
-        VALUES (:code, :name, :kind, :purchasable, :recipe_ingredient, :display_order, :active, :notes)
-        RETURNING id, code, name, kind, purchasable, recipe_ingredient, display_order, is_builtin, active, notes
+        INSERT INTO app.item_classes (code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, display_order, active, notes)
+        VALUES (:code, :name, :kind, :purchasable, :recipe_ingredient, :packaging_component, :co_product, :display_order, :active, :notes)
+        RETURNING id, code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, display_order, is_builtin, active, notes
     SQL);
     $statement->execute(['code' => $code, 'name' => $name, 'kind' => $kind, 'purchasable' => $purchasable ? 't' : 'f', 'recipe_ingredient' => $recipeIngredient ? 't' : 'f',
+        'packaging_component' => $packagingComponent ? 't' : 'f', 'co_product' => $coProduct ? 't' : 'f',
         'display_order' => $displayOrder, 'active' => $active ? 't' : 'f', 'notes' => $notes]);
     item_class_cache_reset();
     return $statement->fetch();
 }
 
 /** Built-in classes keep their code (the database trigger is the backstop). */
-function update_item_class(PDO $pdo, int $id, string $code, string $name, string $kind, bool $purchasable, bool $recipeIngredient, int $displayOrder, bool $active, ?string $notes): array
+function update_item_class(PDO $pdo, int $id, string $code, string $name, string $kind, bool $purchasable, bool $recipeIngredient, bool $packagingComponent, bool $coProduct, int $displayOrder, bool $active, ?string $notes): array
 {
     $statement = $pdo->prepare(<<<'SQL'
         UPDATE app.item_classes
         SET code = :code, name = :name, kind = :kind, purchasable = :purchasable, recipe_ingredient = :recipe_ingredient,
+            packaging_component = :packaging_component, co_product = :co_product,
             display_order = :display_order, active = :active, notes = :notes
         WHERE id = :id
-        RETURNING id, code, name, kind, purchasable, recipe_ingredient, display_order, is_builtin, active, notes
+        RETURNING id, code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, display_order, is_builtin, active, notes
     SQL);
     $statement->execute(['id' => $id, 'code' => $code, 'name' => $name, 'kind' => $kind, 'purchasable' => $purchasable ? 't' : 'f', 'recipe_ingredient' => $recipeIngredient ? 't' : 'f',
+        'packaging_component' => $packagingComponent ? 't' : 'f', 'co_product' => $coProduct ? 't' : 'f',
         'display_order' => $displayOrder, 'active' => $active ? 't' : 'f', 'notes' => $notes]);
     $row = $statement->fetch();
     if ($row === false) {

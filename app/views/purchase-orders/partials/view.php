@@ -70,7 +70,7 @@ if (in_array($status, ['draft', 'open'], true) && $can('purchasing.write') && (f
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-ordered"><?= e(format_qty($line['qty_ordered'], 2) . ' ' . $line['purchase_unit_code']) ?> <small class="text-muted">(<?= e(fmt_qty($line['qty_ordered_base'], $line['base_unit_code'])) ?>)</small></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-received"><?= fmt_qty_html($line['qty_received_base'], $line['base_unit_code']) ?></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-outstanding"><?= fmt_qty_html(max(0, (float) $line['qty_outstanding_base']), $line['base_unit_code']) ?></td>
-                                        <td id="purchase-order-line-row-<?= e($lid) ?>-price">$<?= e(number_format((float) $line['unit_price'], 2)) ?> <small class="text-muted">/ <?= e($line['purchase_unit_code']) ?></small></td>
+                                        <td id="purchase-order-line-row-<?= e($lid) ?>-price"><?= e(fmt_price($line['unit_price'])) ?> <small class="text-muted">/ <?= e($line['purchase_unit_code']) ?></small></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-status"><?= status_badge($line['status']) ?><?= $line['close_reason'] ? ' <small class="text-muted">' . e($line['close_reason']) . '</small>' : '' ?></td>
                                     </tr>
                                 <?php endforeach; ?>

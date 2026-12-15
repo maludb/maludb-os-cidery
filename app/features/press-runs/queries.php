@@ -111,7 +111,7 @@ function find_lot_primary_location(PDO $pdo, int $lotId): ?array
 function press_run_output_items(PDO $pdo): array
 {
     $items = ['juice' => [], 'pomace' => []];
-    foreach ($pdo->query("SELECT id, code, name, item_class, base_unit_code FROM app.items WHERE active AND item_class IN ('juice', 'co_product') ORDER BY code") as $row) {
+    foreach ($pdo->query("SELECT id, code, name, item_class, base_unit_code FROM app.items WHERE active AND (item_class = 'juice' OR item_class IN (SELECT code FROM app.item_classes WHERE co_product AND active)) ORDER BY code") as $row) {
         $items[$row['item_class'] === 'juice' ? 'juice' : 'pomace'][(int) $row['id']] = $row;
     }
     return $items;

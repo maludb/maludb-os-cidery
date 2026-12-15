@@ -10,7 +10,7 @@ if ($id !== null) {
     $screen = 'item-class-edit';
 } else {
     $kind = request_string('kind', 10);
-    $class = ['kind' => in_options($kind, ITEM_CLASS_KINDS) ? $kind : 'ingredient', 'purchasable' => true, 'recipe_ingredient' => false, 'display_order' => 100, 'active' => true, 'is_builtin' => false];
+    $class = ['kind' => in_options($kind, ITEM_CLASS_KINDS) ? $kind : 'ingredient', 'purchasable' => true, 'recipe_ingredient' => false, 'packaging_component' => false, 'co_product' => false, 'display_order' => 100, 'active' => true, 'is_builtin' => false];
     $screen = 'item-class-add';
 }
 log_screen_entered($screen, 'item_class', $id, $class['code'] ?? null);

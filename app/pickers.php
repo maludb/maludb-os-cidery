@@ -25,7 +25,7 @@ return [
         },
     ],
     'item' => [
-        // Purchasable items; with supplier_id (the purchase order's) the supplier's listed items come first with their terms.
+        // Purchasable items; with supplier_id (the purchase order's) only the items that supplier lists, with their dated quote.
         'title' => 'Items', 'noun' => 'item', 'rights' => ['purchasing.write', 'receiving.write', 'inventory.write', 'processing.write', 'packaging.write'], 'params' => ['supplier_id'],
         'search' => static function (PDO $pdo, string $q, array $params, int $page): array {
             require_once __DIR__ . '/features/purchase-orders/queries.php';
@@ -33,9 +33,12 @@ return [
             $result['rows'] = array_map(static fn(array $i): array => [
                 'id' => (int) $i['id'], 'label' => $i['code'] . ' — ' . $i['name'],
                 'detail' => implode(' · ', array_filter([$i['class_name'], 'per ' . $i['base_unit_code'], $i['supplier_sku'] !== null ? 'SKU ' . $i['supplier_sku'] : null,
-                    $i['last_price'] !== null ? '$' . number_format((float) $i['last_price'], 2) . ' / ' . $i['purchase_unit_code'] : null])),
+                    $i['last_price'] !== null ? fmt_price($i['last_price']) . ' / ' . $i['purchase_unit_code'] . ($i['quoted_on'] !== null ? ' quoted ' . format_date($i['quoted_on']) : '') : null])),
                 'badge' => $i['listed'] ? 'Listed' : null, 'color' => 'success',
             ], $result['rows']);
+            if (($params['supplier_id'] ?? null) !== null) {
+                $result['empty'] = 'This supplier lists no items yet. Add them on the supplier\'s Items tab or the item\'s Suppliers tab.';
+            }
             return $result;
         },
         'label' => static function (PDO $pdo, int $id): ?string {

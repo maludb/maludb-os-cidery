@@ -20,6 +20,8 @@ $input = [
     'kind' => request_string('kind', 10),
     'purchasable' => post_bool('purchasable'),
     'recipe_ingredient' => post_bool('recipe_ingredient'),
+    'packaging_component' => post_bool('packaging_component'),
+    'co_product' => post_bool('co_product'),
     'display_order' => request_string('display_order', 6),
     'active' => post_bool('active'),
     'notes' => request_string('notes', 1000),
@@ -35,7 +37,7 @@ if ($builtin && !$input['active'] && $before['code'] === 'finished_good') { $err
 if ($errors === []) {
     try {
         $pdo->beginTransaction();
-        $args = [$input['code'], $input['name'], $input['kind'], $input['purchasable'], $input['recipe_ingredient'], (int) $input['display_order'], $input['active'], $input['notes'] ?: null];
+        $args = [$input['code'], $input['name'], $input['kind'], $input['purchasable'], $input['recipe_ingredient'], $input['packaging_component'], $input['co_product'], (int) $input['display_order'], $input['active'], $input['notes'] ?: null];
         $class = $id === null ? insert_item_class($pdo, ...$args) : update_item_class($pdo, $id, ...$args);
         log_activity($pdo, $id === null ? 'item_class_created' : 'item_class_updated', 'item_class', (int) $class['id'], $class['code'],
             $before, $class, [], $id === null ? 'item-class-add' : 'item-class-edit');

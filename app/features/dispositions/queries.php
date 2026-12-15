@@ -16,7 +16,7 @@ function find_co_product_lot_options(PDO $pdo): array
     $statement = $pdo->query(<<<'SQL'
         SELECT b.lot_id, b.lot_number, b.item_id, b.item_code, b.item_name, b.base_unit_code, b.unit_cost_base, sum(b.qty_on_hand) AS on_hand
         FROM app.v_lot_balances b
-        WHERE b.item_class = 'co_product' AND b.qty_on_hand > 0
+        WHERE b.item_class IN (SELECT code FROM app.item_classes WHERE co_product) AND b.qty_on_hand > 0
         GROUP BY b.lot_id, b.lot_number, b.item_id, b.item_code, b.item_name, b.base_unit_code, b.unit_cost_base
         ORDER BY b.lot_number
     SQL);

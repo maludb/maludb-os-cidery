@@ -885,7 +885,7 @@ SELECT d.destination, i.base_unit_code, count(*) AS dispositions, sum(d.qty_base
 
 CO_PRODUCT_ON_HAND = """
 SELECT l.lot_number, i.name AS item_name, i.base_unit_code, loc.name AS location_name, b.qty_on_hand
-  FROM app.inventory_balances b JOIN app.items i ON i.id = b.item_id AND i.item_class = 'co_product'
+  FROM app.inventory_balances b JOIN app.items i ON i.id = b.item_id AND i.item_class IN (SELECT code FROM app.item_classes WHERE co_product)
   JOIN app.lots l ON l.id = b.lot_id JOIN app.locations loc ON loc.id = b.location_id
  WHERE b.qty_on_hand > 0 ORDER BY l.lot_number
 """
