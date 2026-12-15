@@ -369,7 +369,7 @@
       "id": "item-classes-list",
       "url": "/item-classes/",
       "title": "Item classes",
-      "when": "see or manage the item classes (material types): material or finished product, purchasable, recipe ingredient",
+      "when": "see or manage the item classes (material types): kind (ingredient, packaging, in_process, product, other), purchasable, recipe ingredient",
       "section": "Slice 1: foundation",
       "prefill": [
         "kind"
@@ -386,7 +386,7 @@
       "id": "item-class-add",
       "url": "/item-classes/new",
       "title": "Item class",
-      "when": "add a material type or change a class's name, flags or order — the empty form for a new one",
+      "when": "add a material type or change a class's name, kind, flags or order — the empty form for a new one",
       "section": "Slice 1: foundation",
       "prefill": [
         "kind"
@@ -403,7 +403,7 @@
       "id": "item-class-edit",
       "url": "/item-classes/{id}/edit",
       "title": "Item class",
-      "when": "add a material type or change a class's name, flags or order — the form for an existing record",
+      "when": "add a material type or change a class's name, kind, flags or order — the form for an existing record",
       "section": "Slice 1: foundation",
       "prefill": [],
       "record_kind": null,

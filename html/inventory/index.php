@@ -11,7 +11,7 @@ $pdo = db();
 $kind = request_string('kind', 10);
 $itemClass = request_string('item_class', 30);
 if (!isset(INVENTORY_KINDS[$kind])) {
-    $kind = ($itemClass !== '' && (item_class_rows($pdo)[$itemClass]['kind'] ?? 'material') === 'finished') ? 'finished' : 'materials';
+    $kind = ($itemClass !== '' && item_class_screen(item_class_rows($pdo)[$itemClass]['kind'] ?? 'other') === 'finished') ? 'finished' : 'materials';
 }
 $screen = INVENTORY_KINDS[$kind]['screen'];
 $classes = item_class_options($pdo, $kind === 'finished' ? 'finished' : 'material', false);

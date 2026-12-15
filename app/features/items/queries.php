@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 // Item classes live in app.item_classes (017): see item_class_options(). Built-in codes keep
 // behaviour in PHP (fruit, finished_good, packaging...); custom classes behave by their flags.
-const ITEM_CLASS_KINDS = ['material' => 'Material', 'finished' => 'Finished product'];
+// A class's kind (025): product lists its items under Inventory, Finished product; every other kind under Inventory, Materials.
+const ITEM_CLASS_KINDS = ['ingredient' => 'Ingredient', 'packaging' => 'Packaging', 'in_process' => 'In-Process', 'product' => 'Product', 'other' => 'Other'];
 const ITEM_CLASS_CODE_PATTERN = '/^[a-z][a-z0-9_]{1,29}$/';
 const ITEM_QUARANTINE_CLASSES = ['fruit', 'juice', 'yeast', 'additive'];
 const ITEM_RECEIPT_STATUSES = ['quarantine' => 'Quarantine', 'released' => 'Released'];
@@ -35,16 +36,22 @@ function item_class_cache_reset(): void
     unset($GLOBALS['__item_class_rows']);
 }
 
+/** The On hand screen that lists a kind's items: 'finished' for product, 'material' for every other kind. */
+function item_class_screen(string $kind): string
+{
+    return $kind === 'product' ? 'finished' : 'material';
+}
+
 /**
- * Item classes as code => name for selects and filters. $kind limits to 'material' or 'finished';
- * inactive classes are left out unless $activeOnly is false or the code is in $keepCodes (an
+ * Item classes as code => name for selects and filters. $screen limits to the classes of one On hand
+ * screen, 'material' or 'finished' (item_class_screen()); inactive classes are left out unless $activeOnly is false or the code is in $keepCodes (an
  * existing record's class stays selectable).
  */
-function item_class_options(PDO $pdo, ?string $kind = null, bool $activeOnly = true, array $keepCodes = []): array
+function item_class_options(PDO $pdo, ?string $screen = null, bool $activeOnly = true, array $keepCodes = []): array
 {
     $options = [];
     foreach (item_class_rows($pdo) as $code => $row) {
-        if ($kind !== null && $row['kind'] !== $kind) { continue; }
+        if ($screen !== null && item_class_screen($row['kind']) !== $screen) { continue; }
         if ($activeOnly && !$row['active'] && !in_array($code, $keepCodes, true)) { continue; }
         $options[$code] = $row['name'];
     }

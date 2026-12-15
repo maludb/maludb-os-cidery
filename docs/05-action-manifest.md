@@ -52,8 +52,8 @@ Prefill parameters (for `navigate(screen, params)`) are listed where a create fo
 | `items-list` | `/items/` | Items | browse everything that can be stocked |  |
 | `item-add` / `item-edit` | `/items/new`, `/items/{id}/edit` | Item | add or change an item (class, unit, lot control, quarantine default, reorder point); `kind=material` adds a material from Inventory, Materials | `name`, `item_class`, `kind` |
 | `item-view` | `/items/{id}` | Item | see an item's stock, lots, alternate units, suppliers |  |
-| `item-classes-list` | `/item-classes/` | Item classes | see or manage the item classes (material types): material or finished product, purchasable, recipe ingredient | `kind` |
-| `item-class-add` / `item-class-edit` | `/item-classes/new`, `/item-classes/{id}/edit` | Item class | add a material type or change a class's name, flags or order | `kind` |
+| `item-classes-list` | `/item-classes/` | Item classes | see or manage the item classes (material types): kind (ingredient, packaging, in_process, product, other), purchasable, recipe ingredient | `kind` |
+| `item-class-add` / `item-class-edit` | `/item-classes/new`, `/item-classes/{id}/edit` | Item class | add a material type or change a class's name, kind, flags or order | `kind` |
 | `units-list` | `/units/` | Units | see the unit conversions (read only) |  |
 | `suppliers-list` | `/suppliers/` | Vendors | see vendors (suppliers) and orchards, under Purchasing |  |
 | `supplier-add` / `supplier-edit` | `/suppliers/new`, `/suppliers/{id}/edit` | Supplier | add or change a supplier | `name`, `kind` |

@@ -3,7 +3,7 @@
     <td id="<?= e($r) ?>-order"><?= e($class['display_order']) ?></td>
     <td id="<?= e($r) ?>-code"><a <?= $canEdit ? nav_attrs($editUrl) : 'href="javascript:void(0);"' ?>><?= status_dot($class['active'] ? 'success' : 'secondary') ?><span><?= e($class['code']) ?></span></a></td>
     <td id="<?= e($r) ?>-name"><?= e($class['name']) ?></td>
-    <td id="<?= e($r) ?>-kind"><?= badge(ITEM_CLASS_KINDS[$class['kind']] ?? $class['kind'], $class['kind'] === 'finished' ? 'primary' : 'info') ?></td>
+    <td id="<?= e($r) ?>-kind"><?= badge(ITEM_CLASS_KINDS[$class['kind']] ?? $class['kind'], ['ingredient' => 'info', 'packaging' => 'warning', 'in_process' => 'secondary', 'product' => 'primary', 'other' => 'dark'][$class['kind']] ?? 'secondary') ?></td>
     <td id="<?= e($r) ?>-purchasable"><?= e(yes_no($class['purchasable'])) ?></td>
     <td id="<?= e($r) ?>-recipe-ingredient"><?= e(yes_no($class['recipe_ingredient'])) ?></td>
     <td id="<?= e($r) ?>-items"><a <?= nav_attrs('/items/?item_class=' . rawurlencode($class['code'])) ?>><?= e($class['item_count']) ?></a></td>

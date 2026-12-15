@@ -14,10 +14,10 @@ $builtin = $before !== null && $before['is_builtin'];
 $input = [
     'id' => $id,
     'is_builtin' => $builtin,
-    // A built-in class keeps its code and kind whatever the form sends.
+    // A built-in class keeps its code whatever the form sends.
     'code' => $builtin ? $before['code'] : strtolower(trim(request_string('code', 30))),
     'name' => request_string('name', 80),
-    'kind' => $builtin ? $before['kind'] : request_string('kind', 10),
+    'kind' => request_string('kind', 10),
     'purchasable' => post_bool('purchasable'),
     'recipe_ingredient' => post_bool('recipe_ingredient'),
     'display_order' => request_string('display_order', 6),
@@ -28,7 +28,7 @@ $errors = [];
 if ($input['code'] === '') { $errors['code'] = 'Code is required.'; }
 elseif (!preg_match(ITEM_CLASS_CODE_PATTERN, $input['code'])) { $errors['code'] = 'Start with a letter; use lowercase letters, digits and underscores, 2 to 30 characters.'; }
 if ($input['name'] === '') { $errors['name'] = 'Name is required.'; }
-if (!in_options($input['kind'], ITEM_CLASS_KINDS)) { $errors['kind'] = 'Choose material or finished product.'; }
+if (!in_options($input['kind'], ITEM_CLASS_KINDS)) { $errors['kind'] = 'Choose ingredient, packaging, in-process, product or other.'; }
 if ($input['display_order'] === '' || !ctype_digit($input['display_order'])) { $errors['display_order'] = 'Display order must be a whole number, 0 or more.'; }
 if ($builtin && !$input['active'] && $before['code'] === 'finished_good') { $errors['active'] = 'Finished good is the Finished product screen and stays active.'; }
 

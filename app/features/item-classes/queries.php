@@ -45,7 +45,7 @@ function insert_item_class(PDO $pdo, string $code, string $name, string $kind, b
     return $statement->fetch();
 }
 
-/** Built-in classes keep their code and kind (the database trigger is the backstop). */
+/** Built-in classes keep their code (the database trigger is the backstop). */
 function update_item_class(PDO $pdo, int $id, string $code, string $name, string $kind, bool $purchasable, bool $recipeIngredient, int $displayOrder, bool $active, ?string $notes): array
 {
     $statement = $pdo->prepare(<<<'SQL'

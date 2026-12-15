@@ -1,6 +1,6 @@
 {
     "generated_from": "config/manifest.json (docs/05-action-manifest.md)",
-    "generated_at": "2026-12-15T15:52:01+00:00",
+    "generated_at": "2026-12-15T17:53:28+00:00",
     "screens": {
         "dashboard": {
             "screen": "dashboard",
@@ -227,7 +227,7 @@
             "screen": "item-classes-list",
             "url": "/item-classes/",
             "section": "Slice 1: foundation",
-            "when": "see or manage the item classes (material types): material or finished product, purchasable, recipe ingredient",
+            "when": "see or manage the item classes (material types): kind (ingredient, packaging, in_process, product, other), purchasable, recipe ingredient",
             "params": [
                 "kind"
             ],
@@ -238,7 +238,7 @@
             "screen": "item-class-add",
             "url": "/item-classes/new",
             "section": "Slice 1: foundation",
-            "when": "add a material type or change a class's name, flags or order — the empty form for a new one",
+            "when": "add a material type or change a class's name, kind, flags or order — the empty form for a new one",
             "params": [
                 "kind"
             ],
@@ -249,7 +249,7 @@
             "screen": "item-class-edit",
             "url": "/item-classes/{id}/edit",
             "section": "Slice 1: foundation",
-            "when": "add a material type or change a class's name, flags or order — the form for an existing record",
+            "when": "add a material type or change a class's name, kind, flags or order — the form for an existing record",
             "params": [],
             "built": true,
             "stub": false
