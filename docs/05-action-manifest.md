@@ -54,6 +54,8 @@ Prefill parameters (for `navigate(screen, params)`) are listed where a create fo
 | `item-view` | `/items/{id}` | Item | see an item's stock, lots, alternate units, suppliers |  |
 | `item-classes-list` | `/item-classes/` | Item classes | see or manage the item classes (material types): kind (ingredient, packaging, in_process, product, other), purchasable, recipe ingredient | `kind` |
 | `item-class-add` / `item-class-edit` | `/item-classes/new`, `/item-classes/{id}/edit` | Item class | add a material type or change a class's name, kind, flags or order | `kind` |
+| `stages-list` | `/stages/` | Stages | see or manage the production stages a recipe chooses from: name, order, active |  |
+| `stage-add` / `stage-edit` | `/stages/new`, `/stages/{id}/edit` | Stage | add a stage, or rename, reorder or deactivate one |  |
 | `units-list` | `/units/` | Units | see the unit conversions (read only) |  |
 | `suppliers-list` | `/suppliers/` | Vendors | see vendors (suppliers) and orchards, under Purchasing |  |
 | `supplier-add` / `supplier-edit` | `/suppliers/new`, `/suppliers/{id}/edit` | Supplier | add or change a supplier | `name`, `kind` |
@@ -257,6 +259,8 @@ Role column: the function whose write right the endpoint asks for — the role i
 | `item_create` / `item_update` | `POST /items/save` | name, item_class, base_unit, lot_controlled, quarantine_default, reorder_point | delete_row / restore_prior | no | purchasing |
 | `item_class_create` / `item_class_update` | `POST /item-classes/save` | code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, display_order | delete_row / restore_prior | no | purchasing |
 | `item_class_delete` | `POST /item-classes/{id}/delete` | — (custom classes with no items only; built-in classes cannot be deleted) | none | yes | purchasing |
+| `stage_create` / `stage_update` | `POST /stages/save` | code (new stages only), name, display_order, active | delete_row / restore_prior | no | processing |
+| `stage_delete` | `POST /stages/{id}/delete` | — (a client's own stage that nothing uses; built-in stages cannot be deleted) | none | yes | processing |
 | `item_unit_add` | `POST /items/{id}/units/save` | unit_name, to_base_factor | delete_row | no | purchasing |
 | `supplier_create` / `supplier_update` | `POST /suppliers/save` | name, kind, contact | delete_row / restore_prior | no | purchasing |
 | `supplier_delete` | `POST /suppliers/{id}/delete` | — (deleted with no purchase orders, receipts or lots; otherwise deactivated) | none | yes | purchasing |

@@ -90,6 +90,7 @@ function navigation_groups(): array
             ['screen' => 'equipment-list', 'label' => 'Equipment', 'url' => '/equipment/', 'slice' => 13, 'rights' => ['processing.read']],
             ['screen' => 'items-list', 'label' => 'Items', 'url' => '/items/', 'slice' => 1, 'rights' => ['purchasing.read']],
             ['screen' => 'item-classes-list', 'label' => 'Item classes', 'url' => '/item-classes/', 'slice' => 1, 'rights' => ['purchasing.read']],
+            ['screen' => 'stages-list', 'label' => 'Stages', 'url' => '/stages/', 'slice' => 4, 'rights' => ['processing.read']],
             ['screen' => 'units-list', 'label' => 'Units', 'url' => '/units/', 'slice' => 1],
             ['screen' => 'reason-codes-list', 'label' => 'Reason codes', 'url' => '/reason-codes/', 'slice' => 1],
             ['screen' => 'users-list', 'label' => 'Users', 'url' => '/users/', 'slice' => 1, 'rights' => ['cidery.admin']],

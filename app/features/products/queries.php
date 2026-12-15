@@ -101,10 +101,10 @@ function find_product_id_by_code(PDO $pdo, string $code): ?int
     return $id === false ? null : (int) $id;
 }
 
-/** Stages used by a beverage type as code => name, in display order. */
+/** Active stages used by a beverage type as code => name, in display order (Setup, Stages; db/031) — what a recipe or a spec chooses from. */
 function product_stage_options(PDO $pdo, string $beverageType): array
 {
-    $statement = $pdo->prepare('SELECT code, name FROM app.stages WHERE beverage_types @> ARRAY[:b]::text[] ORDER BY display_order');
+    $statement = $pdo->prepare('SELECT code, name FROM app.stages WHERE active AND beverage_types @> ARRAY[:b]::text[] ORDER BY display_order, name');
     $statement->execute(['b' => $beverageType]);
     return array_column($statement->fetchAll(), 'name', 'code');
 }
