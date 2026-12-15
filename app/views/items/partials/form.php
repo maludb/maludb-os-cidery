@@ -37,7 +37,7 @@ $tabs = ['basics' => 'Basics', 'control' => 'Control', 'planning' => 'Planning']
                             <?= form_input($p, 'code', 'Code', $item['code'] ?? '', $errors, ['required' => true, 'maxlength' => 40, 'icon' => 'feather-hash', 'autofocus' => !$isEdit]) ?>
                             <?= form_input($p, 'name', 'Name', $item['name'] ?? '', $errors, ['required' => true, 'maxlength' => 160, 'icon' => 'feather-package']) ?>
                             <?= form_select($p, 'item_class', 'Item class', $classes, $item['item_class'] ?? '', $errors, ['required' => true, 'blank' => 'Choose a class', 'help' => 'Classes are maintained under Setup, Item classes.']) ?>
-                            <?= form_select($p, 'base_unit_code', 'Base unit', items_base_unit_options(), $base, $errors, ['required' => true, 'blank' => 'Choose a unit', 'help' => 'Stock is held in this unit.']) ?>
+                            <?= form_select($p, 'base_unit_code', 'Base unit', items_base_unit_options(), $base, $errors, ['required' => true, 'blank' => 'Choose a unit', 'help' => 'Stock is held in this unit: L for volume, kg for weight, ea for counted items. Other units (mL, hL, gal, mg, g and so on) are chosen when you buy the item — on its Suppliers tab and on the purchase order line.']) ?>
                             <?= form_input($p, 'units_per_case', 'Units per case', $item['units_per_case'] ?? '', $errors, ['type' => 'number', 'min' => 1, 'step' => 1, 'icon' => 'feather-box', 'help' => 'Finished goods only.']) ?>
                             <?= form_textarea($p, 'notes', 'Notes', $item['notes'] ?? '', $errors) ?>
                             <?= form_checkbox($p, 'active', 'Active', (bool) ($item['active'] ?? true), ['last' => true]) ?>

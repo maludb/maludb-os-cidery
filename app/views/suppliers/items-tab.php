@@ -1,13 +1,15 @@
 <?php /** @var array $supplier  @var array $items  @var array $itemInput  @var array $itemErrors  @var bool $canEdit  @var array $itemOptions  @var array $unitOptions
  * The items a supplier sells (app.supplier_items; db/029 the dated quote): a table, and — for purchasing — one form that adds
  * an item or, when $itemInput carries an id, changes that one's terms and quote. Rendered inside #supplier-view-pane-items;
- * items-save and items-edit answer with this same fragment. A purchase order for the supplier offers exactly the active rows. */
+ * items-save, items-edit and items-delete answer with this same fragment. A row can be removed until the item is on one of the
+ * supplier's purchase orders. A purchase order for the supplier offers exactly the active rows. */
 require_once dirname(__DIR__, 2) . '/features/suppliers/item-terms.php';
 $id = (int) $supplier['id'];
 $p = 'supplier-items-form';
 $paneTarget = '#supplier-view-pane-items';
 $editingId = (int) ($itemInput['id'] ?? 0);
 $base = '/suppliers/' . $id . '/items/';
+$onOrders = $canEdit ? supplier_item_order_counts(db(), $id) : [];
 ?>
 <div class="mb-4"><h5 class="fw-bold mb-0 me-4"><span class="d-block mb-2">Items</span><span class="fs-12 fw-normal text-muted text-truncate-1-line">Items this supplier sells, with purchase unit and dated quote. A purchase order for this supplier offers these items.</span></h5></div>
 <?= view('shared/validation-errors.php', ['errors' => $itemErrors, 'id' => 'supplier-items-form-errors']) ?>
@@ -45,6 +47,13 @@ $base = '/suppliers/' . $id . '/items/';
                     <div class="hstack gap-2 justify-content-end">
                         <button type="button" id="supplier-item-row-<?= e($rid) ?>-edit-btn" class="avatar-text avatar-md border-0 bg-transparent" data-bs-toggle="tooltip" title="Edit"
                             hx-get="<?= e($base) ?>edit" hx-vals='<?= e(json_encode(['supplier_item_id' => $rid])) ?>' hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML" hx-push-url="false"><i class="feather-edit"></i></button>
+                        <?php if (($onOrders[(int) $row['item_id']] ?? 0) === 0): ?>
+                        <button type="button" id="supplier-item-row-<?= e($rid) ?>-delete-btn" class="avatar-text avatar-md border-0 bg-transparent" data-bs-toggle="tooltip" title="Remove"
+                            hx-post="<?= e($base) ?>delete" hx-vals='<?= e(json_encode(['supplier_item_id' => $rid])) ?>' hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML"
+                            hx-confirm="Remove <?= e($row['item_code']) ?> from the items this supplier sells?"><i class="feather-trash-2"></i></button>
+                        <?php else: ?>
+                        <span id="supplier-item-row-<?= e($rid) ?>-delete-locked" class="avatar-text avatar-md border-0 bg-transparent text-muted" data-bs-toggle="tooltip" title="On a purchase order — turn Active off instead of removing"><i class="feather-lock"></i></span>
+                        <?php endif; ?>
                     </div>
                     <?php endif; ?>
                 </td>

@@ -262,6 +262,7 @@ Role column: the function whose write right the endpoint asks for — the role i
 | `supplier_delete` | `POST /suppliers/{id}/delete` | — (deleted with no purchase orders, receipts or lots; otherwise deactivated) | none | yes | purchasing |
 | `supplier_item_add` | `POST /suppliers/{id}/items/save` | item, purchase_unit, price (`last_price`, the supplier's quote per purchase unit, up to six decimals), quoted_on (the quote's date; blank is today), lead_time_days | delete_row | no | purchasing |
 | `supplier_item_update` | `POST /suppliers/{id}/items/save` | supplier_item_id (the listed item's id), supplier_sku, purchase_unit, to_base_factor, last_price, quoted_on, lead_time_days, active | restore_prior | no | purchasing |
+| `supplier_item_remove` | `POST /suppliers/{id}/items/delete` | supplier_item_id (the listed item's id; refused once the item is on one of the supplier's purchase orders) | none | yes | purchasing |
 | `user_invite` | `POST /users/save` | email, display_name, role (one function or a comma list: purchasing, receiving) | delete_row (if never signed in) | no | admin |
 | `user_invite_resend` | `POST /users/{id}/resend` | — (new 3-day link; earlier links stop working; emails the invitee) | none | yes | admin |
 | `user_set_role` | `POST /users/{id}/role` | role (one function or a comma list — the whole set the person holds) | restore_prior | yes | admin |

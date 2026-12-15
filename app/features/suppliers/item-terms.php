@@ -64,3 +64,17 @@ function supplier_item_quote_text(array $row): string
     }
     return fmt_price($row['last_price']) . ' / ' . $row['purchase_unit_code'] . (($row['quoted_on'] ?? null) !== null ? ' · quoted ' . format_date($row['quoted_on']) : '');
 }
+
+/** How many of the supplier's purchase orders (any status) carry each item: item_id => count. A listed item with none can be removed. */
+function supplier_item_order_counts(PDO $pdo, int $supplierId): array
+{
+    $statement = $pdo->prepare('SELECT pol.item_id, count(DISTINCT po.id) FROM app.purchase_order_lines pol JOIN app.purchase_orders po ON po.id = pol.purchase_order_id
+        WHERE po.supplier_id = :s GROUP BY pol.item_id');
+    $statement->execute(['s' => $supplierId]);
+    return array_map('intval', $statement->fetchAll(PDO::FETCH_KEY_PAIR));
+}
+
+function delete_supplier_item(PDO $pdo, int $id): void
+{
+    $pdo->prepare('DELETE FROM app.supplier_items WHERE id = :id')->execute(['id' => $id]);
+}
