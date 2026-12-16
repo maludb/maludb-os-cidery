@@ -1,4 +1,4 @@
-<?php /** @var array $supplier  @var array $items  @var array $itemInput  @var array $itemErrors  @var bool $canEdit  @var array $itemOptions  @var array $unitOptions  @var array $history */
+<?php /** @var array $supplier  @var array $contacts  @var array $items  @var array $itemInput  @var array $itemErrors  @var bool $canEdit  @var array $itemOptions  @var array $unitOptions  @var array $history */
 $id = (int) $supplier['id'];
 $actions = nav_button('supplier-view-back-btn', '/suppliers/', 'Suppliers', 'feather-arrow-left', 'btn btn-light-brand')
     . ($canEdit ? nav_button('supplier-view-edit-btn', '/suppliers/' . $id . '/edit', 'Edit Supplier', 'feather-edit') : '');
@@ -8,7 +8,7 @@ if ($canEdit && ($history === [] || $supplier['active'])) {
         ? '<button type="button" class="btn btn-light-brand" id="supplier-view-delete-btn" hx-post="/suppliers/' . e($id) . '/delete" hx-target="#page-content" hx-swap="innerHTML" hx-confirm="Delete ' . e($supplier['name']) . '? It has no purchase orders, receipts or lots, so it is removed for good with its item list."><i class="feather-trash-2 me-2"></i><span>Delete</span></button>'
         : '<button type="button" class="btn btn-light-brand" id="supplier-view-delete-btn" hx-post="/suppliers/' . e($id) . '/delete" hx-target="#page-content" hx-swap="innerHTML" hx-confirm="' . e($supplier['name']) . ' has history (' . e(history_summary($history)) . '), so it cannot be deleted. Deactivate it instead?"><i class="feather-slash me-2"></i><span>Deactivate</span></button>';
 }
-$tabs = ['overview' => 'Overview', 'items' => 'Items', 'orders' => 'Orders', 'performance' => 'Performance'];
+$tabs = ['overview' => 'Overview', 'contacts' => 'Contacts', 'items' => 'Items', 'orders' => 'Orders', 'performance' => 'Performance'];
 ?>
 <?= view('shared/page-header.php', ['title' => $supplier['name'], 'screen' => 'supplier-view', 'crumbs' => ['Purchasing' => null, 'Vendors' => '/suppliers/', $supplier['name'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="supplier-view-content">
@@ -48,6 +48,9 @@ $tabs = ['overview' => 'Overview', 'items' => 'Items', 'orders' => 'Orders', 'pe
                         <?= detail_row('supplier-view-detail-phone', 'Phone', e($supplier['phone'])) ?>
                         <?= detail_row('supplier-view-detail-address', 'Address', nl2br(e($supplier['address']))) ?>
                         <?= detail_row('supplier-view-detail-notes', 'Notes', nl2br(e($supplier['notes'])), true) ?>
+                    </div>
+                    <div class="tab-pane fade p-4" id="supplier-view-pane-contacts" role="tabpanel">
+                        <?= view('suppliers/contacts-tab.php', ['supplier' => $supplier, 'contacts' => $contacts ?? [], 'contactInput' => [], 'contactErrors' => [], 'canEdit' => $canEdit]) ?>
                     </div>
                     <div class="tab-pane fade p-4" id="supplier-view-pane-items" role="tabpanel">
                         <?= view('suppliers/items-tab.php', ['supplier' => $supplier, 'items' => $items, 'itemInput' => $itemInput, 'itemErrors' => $itemErrors, 'canEdit' => $canEdit, 'itemOptions' => $itemOptions, 'unitOptions' => $unitOptions]) ?>

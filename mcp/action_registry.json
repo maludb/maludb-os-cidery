@@ -1,6 +1,6 @@
 {
     "generated_from": "config/manifest.json (docs/05-action-manifest.md)",
-    "generated_at": "2026-12-15T17:53:28+00:00",
+    "generated_at": "2026-12-15T18:09:43+00:00",
     "screens": {
         "dashboard": {
             "screen": "dashboard",
@@ -297,7 +297,7 @@
             "screen": "supplier-view",
             "url": "/suppliers/{id}",
             "section": "Slice 1: foundation",
-            "when": "see a supplier's items, prices, orders and performance",
+            "when": "see a supplier's contacts, items, prices, orders and performance",
             "params": [],
             "built": true,
             "stub": false
@@ -6269,6 +6269,156 @@
             "who": "sales",
             "built": true,
             "controller": "orders/standing-active.php"
+        },
+        "supplier_contact_add": {
+            "action": "supplier_contact_add",
+            "section": "Foundation",
+            "endpoint": "/suppliers/{supplier}/contacts/save",
+            "method": "POST",
+            "params": [
+                {
+                    "name": "supplier",
+                    "required": true,
+                    "repeated": false,
+                    "hint": "the supplier (its number or name, or its id)"
+                },
+                {
+                    "name": "name",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "office_phone",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "mobile_phone",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "email",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "address",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "notes",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                }
+            ],
+            "undo": "delete row",
+            "confirm": false,
+            "approval": null,
+            "fixed": [],
+            "log_event": "supplier.contact_add",
+            "who": "purchasing",
+            "built": true,
+            "controller": "suppliers/contacts-save.php"
+        },
+        "supplier_contact_remove": {
+            "action": "supplier_contact_remove",
+            "section": "Foundation",
+            "endpoint": "/suppliers/{supplier}/contacts/delete",
+            "method": "POST",
+            "params": [
+                {
+                    "name": "supplier",
+                    "required": true,
+                    "repeated": false,
+                    "hint": "the supplier (its number or name, or its id)"
+                },
+                {
+                    "name": "contact_id",
+                    "required": false,
+                    "repeated": false,
+                    "hint": "the contact's id"
+                }
+            ],
+            "undo": null,
+            "confirm": true,
+            "approval": null,
+            "fixed": [],
+            "log_event": "supplier.contact_remove",
+            "who": "purchasing",
+            "built": true,
+            "controller": "suppliers/contacts-delete.php"
+        },
+        "supplier_contact_update": {
+            "action": "supplier_contact_update",
+            "section": "Foundation",
+            "endpoint": "/suppliers/{supplier}/contacts/save",
+            "method": "POST",
+            "params": [
+                {
+                    "name": "supplier",
+                    "required": true,
+                    "repeated": false,
+                    "hint": "the supplier (its number or name, or its id)"
+                },
+                {
+                    "name": "contact_id",
+                    "required": false,
+                    "repeated": false,
+                    "hint": "the contact's id"
+                },
+                {
+                    "name": "name",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "office_phone",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "mobile_phone",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "email",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "address",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                },
+                {
+                    "name": "notes",
+                    "required": false,
+                    "repeated": false,
+                    "hint": ""
+                }
+            ],
+            "undo": "restore prior",
+            "confirm": false,
+            "approval": null,
+            "fixed": [],
+            "log_event": "supplier.contact_update",
+            "who": "purchasing",
+            "built": true,
+            "controller": "suppliers/contacts-save.php"
         },
         "supplier_create": {
             "action": "supplier_create",

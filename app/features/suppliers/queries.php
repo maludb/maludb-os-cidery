@@ -177,3 +177,66 @@ function delete_supplier(PDO $pdo, int $id): bool
     return true;
 }
 
+
+// ---- contacts (db/027): any number of people at a supplier ---------------------------------------------------
+
+const SUPPLIER_CONTACT_COLUMNS = 'id, supplier_id, name, office_phone, mobile_phone, email, address, notes';
+/** field => max length; name is required, the rest may be empty. */
+const SUPPLIER_CONTACT_FIELDS = ['name' => 120, 'office_phone' => 40, 'mobile_phone' => 40, 'email' => 200, 'address' => 500, 'notes' => 2000];
+
+function find_supplier_contacts(PDO $pdo, int $supplierId): array
+{
+    $statement = $pdo->prepare('SELECT ' . SUPPLIER_CONTACT_COLUMNS . ' FROM app.supplier_contacts WHERE supplier_id = :id ORDER BY lower(name), id');
+    $statement->execute(['id' => $supplierId]);
+    return $statement->fetchAll();
+}
+
+/** One contact of THIS supplier, or null (a contact id from another supplier is not found). */
+function find_supplier_contact(PDO $pdo, int $supplierId, int $contactId): ?array
+{
+    $statement = $pdo->prepare('SELECT ' . SUPPLIER_CONTACT_COLUMNS . ' FROM app.supplier_contacts WHERE id = :c AND supplier_id = :s');
+    $statement->execute(['c' => $contactId, 's' => $supplierId]);
+    return $statement->fetch() ?: null;
+}
+
+/** [values (empty strings as null), errors] from what a form sent. */
+function supplier_contact_from_input(array $input): array
+{
+    $values = [];
+    $errors = [];
+    foreach (SUPPLIER_CONTACT_FIELDS as $field => $max) {
+        $value = trim((string) ($input[$field] ?? ''));
+        if (mb_strlen($value) > $max) {
+            $errors[$field] = ucfirst(str_replace('_', ' ', $field)) . ' is at most ' . $max . ' characters.';
+        }
+        $values[$field] = $value === '' ? null : $value;
+    }
+    if ($values['name'] === null) {
+        $errors['name'] = 'Name is required.';
+    }
+    if ($values['email'] !== null && !isset($errors['email']) && !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Enter a valid email address.';
+    }
+    return [$values, $errors];
+}
+
+function insert_supplier_contact(PDO $pdo, int $supplierId, array $values): array
+{
+    $statement = $pdo->prepare('INSERT INTO app.supplier_contacts (supplier_id, name, office_phone, mobile_phone, email, address, notes)
+                                VALUES (:supplier_id, :name, :office_phone, :mobile_phone, :email, :address, :notes) RETURNING ' . SUPPLIER_CONTACT_COLUMNS);
+    $statement->execute(['supplier_id' => $supplierId] + array_intersect_key($values, SUPPLIER_CONTACT_FIELDS));
+    return $statement->fetch();
+}
+
+function update_supplier_contact(PDO $pdo, int $contactId, array $values): array
+{
+    $statement = $pdo->prepare('UPDATE app.supplier_contacts SET name = :name, office_phone = :office_phone, mobile_phone = :mobile_phone,
+                                       email = :email, address = :address, notes = :notes WHERE id = :id RETURNING ' . SUPPLIER_CONTACT_COLUMNS);
+    $statement->execute(['id' => $contactId] + array_intersect_key($values, SUPPLIER_CONTACT_FIELDS));
+    return $statement->fetch();
+}
+
+function delete_supplier_contact(PDO $pdo, int $contactId): void
+{
+    $pdo->prepare('DELETE FROM app.supplier_contacts WHERE id = :id')->execute(['id' => $contactId]);
+}

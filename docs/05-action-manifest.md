@@ -59,7 +59,7 @@ Prefill parameters (for `navigate(screen, params)`) are listed where a create fo
 | `units-list` | `/units/` | Units | see the unit conversions (read only) |  |
 | `suppliers-list` | `/suppliers/` | Vendors | see vendors (suppliers) and orchards, under Purchasing |  |
 | `supplier-add` / `supplier-edit` | `/suppliers/new`, `/suppliers/{id}/edit` | Supplier | add or change a supplier | `name`, `kind` |
-| `supplier-view` | `/suppliers/{id}` | Supplier | see a supplier's items, prices, orders and performance |  |
+| `supplier-view` | `/suppliers/{id}` | Supplier | see a supplier's contacts, items, prices, orders and performance |  |
 | `users-list` | `/users/` | Users | see who can sign in (owner only) |  |
 | `user-add` / `user-edit` | `/users/new`, `/users/{id}/edit` | User | invite a user or change a role | `email`, `role` |
 | `reason-codes-list` | `/reason-codes/` | Reason codes | see or manage reason codes and their TTB categories |  |
@@ -267,6 +267,9 @@ Role column: the function whose write right the endpoint asks for — the role i
 | `supplier_item_add` | `POST /suppliers/{id}/items/save` | item, purchase_unit, price (`last_price`, the supplier's quote per purchase unit, up to six decimals), quoted_on (the quote's date; blank is today), lead_time_days | delete_row | no | purchasing |
 | `supplier_item_update` | `POST /suppliers/{id}/items/save` | supplier_item_id (the listed item's id), supplier_sku, purchase_unit, to_base_factor, last_price, quoted_on, lead_time_days, active | restore_prior | no | purchasing |
 | `supplier_item_remove` | `POST /suppliers/{id}/items/delete` | supplier_item_id (the listed item's id; refused once the item is on one of the supplier's purchase orders) | none | yes | purchasing |
+| `supplier_contact_add` | `POST /suppliers/{id}/contacts/save` | name, office_phone, mobile_phone, email, address, notes | delete_row | no | purchasing |
+| `supplier_contact_update` | `POST /suppliers/{id}/contacts/save` | contact_id (the contact's id), name, office_phone, mobile_phone, email, address, notes | restore_prior | no | purchasing |
+| `supplier_contact_remove` | `POST /suppliers/{id}/contacts/delete` | contact_id (the contact's id) | none | yes | purchasing |
 | `user_invite` | `POST /users/save` | email, display_name, role (one function or a comma list: purchasing, receiving) | delete_row (if never signed in) | no | admin |
 | `user_invite_resend` | `POST /users/{id}/resend` | — (new 3-day link; earlier links stop working; emails the invitee) | none | yes | admin |
 | `user_set_role` | `POST /users/{id}/role` | role (one function or a comma list — the whole set the person holds) | restore_prior | yes | admin |

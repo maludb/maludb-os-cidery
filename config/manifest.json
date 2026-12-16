@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T15:52:01+00:00",
+  "generated_at": "2026-12-15T18:09:43+00:00",
   "generated_by": "services/actions_mcp/build_manifest.py",
   "source": "docs/05-action-manifest.md",
   "screens": [
@@ -481,7 +481,7 @@
       "id": "supplier-view",
       "url": "/suppliers/{id}",
       "title": "Supplier",
-      "when": "see a supplier's items, prices, orders and performance",
+      "when": "see a supplier's contacts, items, prices, orders and performance",
       "section": "Slice 1: foundation",
       "prefill": [],
       "record_kind": "supplier",
@@ -2980,6 +2980,39 @@
       "params": "item, purchase_unit, price, lead_time_days",
       "undo": "delete_row",
       "confirm": "no",
+      "role": "purchasing",
+      "exposed_by": null,
+      "exposed": false
+    },
+    {
+      "name": "supplier_contact_add",
+      "section": "Foundation",
+      "endpoint": "POST /suppliers/{id}/contacts/save",
+      "params": "name, office_phone, mobile_phone, email, address, notes",
+      "undo": "delete_row",
+      "confirm": "no",
+      "role": "purchasing",
+      "exposed_by": null,
+      "exposed": false
+    },
+    {
+      "name": "supplier_contact_update",
+      "section": "Foundation",
+      "endpoint": "POST /suppliers/{id}/contacts/save",
+      "params": "contact_id (the contact's id), name, office_phone, mobile_phone, email, address, notes",
+      "undo": "restore_prior",
+      "confirm": "no",
+      "role": "purchasing",
+      "exposed_by": null,
+      "exposed": false
+    },
+    {
+      "name": "supplier_contact_remove",
+      "section": "Foundation",
+      "endpoint": "POST /suppliers/{id}/contacts/delete",
+      "params": "contact_id (the contact's id)",
+      "undo": "none",
+      "confirm": "yes",
       "role": "purchasing",
       "exposed_by": null,
       "exposed": false
