@@ -96,9 +96,26 @@ if ($errors === []) {
         replace_packaging_run_materials($pdo, (int) $saved['id'], $materialLines);
         log_activity($pdo, $id === null ? 'packaging_run_created' : 'packaging_run_updated', 'packaging_run', (int) $saved['id'], $saved['number'],
             $before === null ? null : array_intersect_key($before, $saved), $saved + ['materials' => array_values($materialLines)], [], $id === null ? 'packaging-run-add' : 'packaging-run-edit');
+        // Save and Post: posted in the same transaction, by the rules of html/packaging-runs/post.php; whatever stops
+        // the posting rolls the save back too and is shown on the form.
+        $posted = null;
+        if (post_bool('post')) {
+            $toPost = find_packaging_run($pdo, (int) $saved['id'], true);
+            $posted = post_packaging_run($pdo, (int) $saved['id'], (int) $user['id']);
+            $details = ['batch' => $toPost['batch_number'], 'loss_classification' => $posted['loss_classification'], 'batch_packaged' => $posted['batch_packaged'], 'with_save' => true];
+            if ($posted['release_missing']) { $details['release_missing'] = true; }
+            log_activity($pdo, 'packaging_run_posted', 'packaging_run', (int) $saved['id'], $saved['number'], ['status' => 'draft'],
+                ['status' => 'posted', 'finished_lot' => $posted['finished_lot'], 'units_out' => $posted['units_out'], 'loss_l' => $posted['loss_l'], 'tax_class' => $posted['tax_class']],
+                $details, $id === null ? 'packaging-run-add' : 'packaging-run-edit');
+        }
         $pdo->commit();
-        flash('success', 'Packaging run ' . $saved['number'] . ' saved as a draft. Post it to create the finished lot.');
-        hx_trigger('packagingRunsChanged');
+        if ($posted !== null) {
+            flash('success', 'Packaging run ' . $saved['number'] . ' posted: lot ' . $posted['finished_lot'] . ', ' . $posted['units_out'] . ' units, ' . str_replace('_', ' ', $posted['tax_class']) . '.');
+            hx_trigger('packagingRunsChanged, finishedLotsChanged, lotsChanged, inventoryChanged, batchesChanged');
+        } else {
+            flash('success', 'Packaging run ' . $saved['number'] . ' saved as a draft. Post it to create the finished lot.');
+            hx_trigger('packagingRunsChanged');
+        }
         hx_location('/packaging-runs/' . $saved['id']);
     } catch (PDOException | RuntimeException $exception) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }

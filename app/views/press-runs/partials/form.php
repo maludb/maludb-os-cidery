@@ -5,7 +5,7 @@ $title = $isEdit ? 'Edit ' . ($run['number'] ?? 'Press Run') : 'Add Press Run';
 $cancelUrl = $isEdit ? '/press-runs/' . $id : '/press-runs/';
 $p = 'press-run-form';
 ?>
-<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'press-run-form', 'crumbs' => ['Production' => null, 'Press runs' => '/press-runs/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions('press-run-form', $cancelUrl, 'Save Press Run')]) ?>
+<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'press-run-form', 'crumbs' => ['Production' => null, 'Press runs' => '/press-runs/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions_one_step('press-run-form', $cancelUrl, 'post', 'Save and Post')]) ?>
 <div class="main-content" id="press-run-form-content">
     <form id="press-run-form" method="post" action="/press-runs/save" hx-post="/press-runs/save" hx-target="#page-content" hx-swap="innerHTML">
         <?= csrf_field() ?>

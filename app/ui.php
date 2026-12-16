@@ -86,6 +86,18 @@ function form_actions(string $formId, string $cancelUrl, string $saveLabel = 'Sa
         . '<button type="submit" form="' . e($formId) . '" id="' . e($formId) . '-save-btn" class="btn btn-primary"><i class="feather-check me-2"></i><span>' . e($saveLabel) . '</span></button>';
 }
 
+/**
+ * Form actions for a document that is finished in one step: Cancel, Save as Draft (secondary), and the primary
+ * button that saves and completes it (posts, approves, confirms). The primary carries $flag=1 as the submitter;
+ * the save handler reads it with post_bool($flag).
+ */
+function form_actions_one_step(string $formId, string $cancelUrl, string $flag, string $label): string
+{
+    return '<a id="' . e($formId) . '-cancel-btn" class="btn btn-light-brand" ' . nav_attrs($cancelUrl) . '><i class="feather-x me-2"></i><span>Cancel</span></a>'
+        . '<button type="submit" form="' . e($formId) . '" id="' . e($formId) . '-save-btn" class="btn btn-light-brand"><i class="feather-save me-2"></i><span>Save as Draft</span></button>'
+        . '<button type="submit" form="' . e($formId) . '" name="' . e($flag) . '" value="1" id="' . e($formId) . '-' . e($flag) . '-btn" class="btn btn-primary"><i class="feather-check-circle me-2"></i><span>' . e($label) . '</span></button>';
+}
+
 /** Search box for a list page header; refreshes only the results region. */
 function list_search(string $screen, string $url, string $q, string $placeholder, string $include = ''): string
 {

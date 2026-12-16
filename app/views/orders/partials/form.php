@@ -6,7 +6,7 @@ $cancelUrl = $isEdit ? '/orders/' . $id : '/orders/';
 $p = 'order-form';
 $isDraft = ($order['status'] ?? 'draft') === 'draft';
 ?>
-<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'order-form', 'crumbs' => ['Sales' => null, 'Customer orders' => '/orders/', $isEdit ? 'Edit' : 'New' => null], 'actionsHtml' => form_actions('order-form', $cancelUrl, 'Save Order')]) ?>
+<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'order-form', 'crumbs' => ['Sales' => null, 'Customer orders' => '/orders/', $isEdit ? 'Edit' : 'New' => null], 'actionsHtml' => form_actions_one_step('order-form', $cancelUrl, 'confirm', 'Save and Confirm')]) ?>
 <div class="main-content" id="order-form-content">
     <form id="order-form" method="post" action="/orders/save" hx-post="/orders/save" hx-target="#page-content" hx-swap="innerHTML">
         <?= csrf_field() ?>

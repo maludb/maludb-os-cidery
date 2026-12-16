@@ -57,9 +57,22 @@ if ($errors === []) {
         log_activity($pdo, $id === null ? 'transfer_created' : 'transfer_updated', 'transfer', (int) $saved['id'], $saved['number'],
             $before === null ? null : ['from_location_id' => $before['from_location_id'], 'to_location_id' => $before['to_location_id'], 'lines' => count($before['lines'])],
             $saved + ['lines' => $summary], [], $id === null ? 'transfer-add' : 'transfer-edit');
+        // Save and Transfer: posted in the same transaction, by the rules of html/transfers/post.php; whatever stops
+        // the posting rolls the save back too and is shown on the form.
+        $posted = null;
+        if (post_bool('post')) {
+            $posted = post_transfer($pdo, (int) $saved['id'], (int) $user['id']);
+            log_activity($pdo, 'transfer_posted', 'transfer', (int) $saved['id'], $posted['number'], ['status' => 'draft'], ['status' => 'posted', 'lines' => $posted['lines'], 'group_ids' => $posted['groups']],
+                ['with_save' => true], $id === null ? 'transfer-add' : 'transfer-edit');
+        }
         $pdo->commit();
-        flash('success', 'Transfer ' . $saved['number'] . ' saved as a draft. Post it to move the stock.');
-        hx_trigger('transfersChanged');
+        if ($posted !== null) {
+            flash('success', 'Transfer ' . $posted['number'] . ' posted: ' . count($posted['lines']) . ' line(s) moved.');
+            hx_trigger('transfersChanged, inventoryChanged');
+        } else {
+            flash('success', 'Transfer ' . $saved['number'] . ' saved as a draft. Post it to move the stock.');
+            hx_trigger('transfersChanged');
+        }
         hx_location('/transfers/' . $saved['id']);
     } catch (PDOException | RuntimeException $exception) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }

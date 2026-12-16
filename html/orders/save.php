@@ -62,8 +62,17 @@ if ($errors === []) {
         log_activity($pdo, $id === null ? 'order_created' : 'order_updated', 'sales_order', (int) $saved['id'], $saved['number'],
             $before === null ? null : array_intersect_key($before, $saved), $saved + ['lines' => array_values($lines)],
             ['customer' => $customers[$saved['customer_id']]['name'] ?? null], $id === null ? 'order-add' : 'order-edit');
+        // Save and Confirm: confirmed in the same transaction (html/orders/confirm.php). An order recorded as history
+        // is saved closed and has nothing to confirm.
+        $confirmed = false;
+        if (post_bool('confirm') && $saved['status'] === 'draft') {
+            $after = confirm_order($pdo, (int) $saved['id'], (int) $user['id']);
+            log_activity($pdo, 'order_confirmed', 'sales_order', (int) $saved['id'], $saved['number'], ['status' => 'draft'], $after,
+                ['customer' => $customers[$saved['customer_id']]['name'] ?? null, 'with_save' => true], $id === null ? 'order-add' : 'order-edit');
+            $confirmed = true;
+        }
         $pdo->commit();
-        flash('success', 'Order ' . $saved['number'] . ($saved['fulfilled_outside'] ? ' recorded as history.' : ' saved.'));
+        flash('success', 'Order ' . $saved['number'] . ($saved['fulfilled_outside'] ? ' recorded as history.' : ($confirmed ? ' saved and confirmed.' : ($saved['status'] === 'draft' ? ' saved as a draft.' : ' saved.'))));
         hx_trigger('ordersChanged');
         hx_location('/orders/' . $saved['id']);
     } catch (PDOException | RuntimeException $exception) {

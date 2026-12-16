@@ -11,7 +11,7 @@ $transferredAt = $transfer['transferred_at'] ?? (new DateTimeImmutable('now', ne
 $transferredAt = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', (string) $transferredAt) ? $transferredAt
     : (new DateTimeImmutable((string) $transferredAt))->setTimezone(new DateTimeZone((string) config('app.timezone')))->format('Y-m-d\TH:i');
 ?>
-<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'transfer-form', 'crumbs' => ['Inventory' => null, 'Transfers' => '/transfers/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions('transfer-form', $cancelUrl, 'Save Transfer')]) ?>
+<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'transfer-form', 'crumbs' => ['Inventory' => null, 'Transfers' => '/transfers/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions_one_step('transfer-form', $cancelUrl, 'post', 'Save and Transfer')]) ?>
 <div class="main-content" id="transfer-form-content">
     <form id="transfer-form" method="post" action="/transfers/save" hx-post="/transfers/save" hx-target="#page-content" hx-swap="innerHTML">
         <?= csrf_field() ?>

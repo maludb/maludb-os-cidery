@@ -51,17 +51,34 @@ if ($errors === []) {
             'outputs' => array_values(array_map(static fn($o) => ['kind' => $o['kind'], 'item_id' => $o['item_id'], 'qty_base' => $o['qty_base'], 'vessel_id' => $o['vessel_id']], $outputs))];
         log_activity($pdo, $id === null ? 'press_run_created' : 'press_run_updated', 'press_run', (int) $saved['id'], $saved['number'],
             $before === null ? null : array_intersect_key($before, $saved), $saved + $summary, $warnings !== [] ? ['capacity_warning' => true] : [], $id === null ? 'press-run-add' : 'press-run-edit');
-        $pdo->commit();
-        foreach ($warnings as $warning) {
-            flash('warning', $warning);
+        // Save and Post: posted in the same transaction, by the rules of html/press-runs/post.php; whatever stops the
+        // posting rolls the save back too and is shown on the form.
+        $posted = null;
+        if (post_bool('post')) {
+            $posted = post_press_run($pdo, (int) $saved['id'], (int) $user['id']);
+            log_activity($pdo, 'press_run_posted', 'press_run', (int) $saved['id'], $posted['run']['number'], ['status' => 'draft'],
+                ['status' => 'posted', 'totals' => $posted['totals'], 'lots' => $posted['lots'], 'ledger_group_id' => $posted['ledger_group_id']],
+                ($posted['capacity_warnings'] !== [] ? ['capacity_warning' => true] : []) + ['with_save' => true], $id === null ? 'press-run-add' : 'press-run-edit');
         }
-        flash('success', 'Press run ' . $saved['number'] . ' saved as a draft. Post it to create the juice and pomace lots.');
-        hx_trigger('pressRunsChanged');
+        $pdo->commit();
+        if ($posted !== null) {
+            foreach ($posted['capacity_warnings'] as $warning) {
+                flash('warning', $warning);
+            }
+            flash('success', 'Press run ' . $posted['run']['number'] . ' posted: ' . implode(', ', array_column($posted['lots'], 'lot_number')) . ' created.');
+            hx_trigger('pressRunsChanged, lotsChanged, inventoryChanged, batchesChanged');
+        } else {
+            foreach ($warnings as $warning) {
+                flash('warning', $warning);
+            }
+            flash('success', 'Press run ' . $saved['number'] . ' saved as a draft. Post it to create the juice and pomace lots.');
+            hx_trigger('pressRunsChanged');
+        }
         hx_location('/press-runs/' . $saved['id']);
     } catch (PDOException | RuntimeException $exception) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
         error_log($exception->getMessage());
-        $errors['form'] = $exception instanceof PDOException ? (db_error_message($exception) ?? 'The press run could not be saved.') : $exception->getMessage();
+        $errors['form'] = $exception instanceof PDOException ? (db_error_message($exception) ?? (is_unique_violation($exception) ? 'A vessel was filled by someone else meanwhile; check the tank board.' : 'The press run could not be saved.')) : $exception->getMessage();
     }
 }
 http_response_code(422);

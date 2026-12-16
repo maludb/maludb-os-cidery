@@ -7,7 +7,7 @@ $p = 'packaging-run-form';
 $tabs = ['details' => 'Details', 'materials' => 'Materials'];
 $when = static fn($value) => substr(str_replace(' ', 'T', (string) $value), 0, 16);
 ?>
-<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'packaging-run-form', 'crumbs' => ['Packaging' => null, 'Packaging runs' => '/packaging-runs/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions('packaging-run-form', $cancelUrl, 'Save Packaging Run')]) ?>
+<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'packaging-run-form', 'crumbs' => ['Packaging' => null, 'Packaging runs' => '/packaging-runs/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions_one_step('packaging-run-form', $cancelUrl, 'post', 'Save and Post')]) ?>
 <div class="main-content" id="packaging-run-form-content">
     <form id="packaging-run-form" method="post" action="/packaging-runs/save" hx-post="/packaging-runs/save" hx-target="#page-content" hx-swap="innerHTML">
         <?= csrf_field() ?>
