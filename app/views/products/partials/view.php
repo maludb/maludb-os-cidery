@@ -17,27 +17,29 @@ $tabs = [
 <?= view('shared/page-header.php', ['title' => $product['name'], 'screen' => 'product-view', 'crumbs' => ['Products' => null, 'Products and recipes' => '/products/', $product['name'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="product-view-content">
     <div class="row">
-        <div class="col-xxl-4 col-xl-6">
+        <div class="col-12">
             <div class="card" id="product-view-summary">
-                <div class="card-body">
-                    <div class="mb-4 d-flex align-items-center justify-content-between">
-                        <div><h5 class="fw-bold mb-1"><?= e($product['name']) ?></h5><div class="fs-12 text-muted"><?= e($product['code']) ?></div></div>
-                        <?= status_badge($product['status'], 'product-view-status') ?>
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        <div class="me-auto hstack gap-3">
+                            <div><h5 class="fw-bold mb-1"><?= e($product['name']) ?></h5><div class="fs-12 text-muted"><?= e($product['code']) ?></div></div>
+                            <?= status_badge($product['status'], 'product-view-status') ?>
+                        </div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-droplet"></i>Beverage</span><span id="product-view-beverage"><?= e(PRODUCT_BEVERAGES[$product['beverage_type']] ?? $product['beverage_type']) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-tag"></i>Style</span><span id="product-view-style"><?= e($product['style'] ?: '—') ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-dollar-sign"></i>Intended tax class</span><span id="product-view-tax-class"><?= e(PRODUCT_TAX_CLASSES[$product['intended_tax_class']] ?? $product['intended_tax_class']) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-book-open"></i>Active recipe</span><span id="product-view-active-recipe"><?php if ($active): ?><a <?= nav_attrs('/recipes/' . (int) $active['id']) ?>>v<?= e($active['version_no']) ?></a><?php else: ?><span class="text-muted">none</span><?php endif; ?></span></div>
                     </div>
-                    <ul class="list-unstyled mb-0">
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-droplet"></i>Beverage</span><span id="product-view-beverage"><?= e(PRODUCT_BEVERAGES[$product['beverage_type']] ?? $product['beverage_type']) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-tag"></i>Style</span><span id="product-view-style"><?= e($product['style'] ?: '—') ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-dollar-sign"></i>Intended tax class</span><span id="product-view-tax-class"><?= e(PRODUCT_TAX_CLASSES[$product['intended_tax_class']] ?? $product['intended_tax_class']) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-percent"></i>Target ABV</span><span id="product-view-abv"><?= $product['target_abv'] === null ? '—' : e(number_format((float) $product['target_abv'], 2)) . '%' ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-percent"></i>Fruit share</span><span id="product-view-fruit-share"><?= $product['target_fruit_share_pct'] === null ? '—' : e(rtrim(rtrim(number_format((float) $product['target_fruit_share_pct'], 2), '0'), '.')) . '%' ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-alert-circle"></i>Other fruit / flavoring</span><span id="product-view-flags"><?= e(yes_no($product['contains_other_fruit'])) ?> / <?= e(yes_no($product['contains_flavoring'])) ?></span></li>
-                        <li class="hstack justify-content-between mb-0"><span class="text-muted fw-medium hstack gap-3"><i class="feather-book-open"></i>Active recipe</span><span id="product-view-active-recipe"><?php if ($active): ?><a <?= nav_attrs('/recipes/' . (int) $active['id']) ?>>v<?= e($active['version_no']) ?></a><?php else: ?><span class="text-muted">none</span><?php endif; ?></span></li>
-                    </ul>
-                    <?php if ($product['notes']): ?><p class="mt-4 mb-0 text-muted fs-12" id="product-view-notes"><?= e($product['notes']) ?></p><?php endif; ?>
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-4 mt-3" id="product-view-summary-line-2">
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-percent"></i>Target ABV</span><span id="product-view-abv"><?= $product['target_abv'] === null ? '—' : e(number_format((float) $product['target_abv'], 2)) . '%' ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-percent"></i>Fruit share</span><span id="product-view-fruit-share"><?= $product['target_fruit_share_pct'] === null ? '—' : e(rtrim(rtrim(number_format((float) $product['target_fruit_share_pct'], 2), '0'), '.')) . '%' ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-alert-circle"></i>Other fruit / flavoring</span><span id="product-view-flags"><?= e(yes_no($product['contains_other_fruit'])) ?> / <?= e(yes_no($product['contains_flavoring'])) ?></span></div>
+                    </div>
+                    <?php if ($product['notes']): ?><p class="mt-3 mb-0 text-muted fs-12" id="product-view-notes"><?= e($product['notes']) ?></p><?php endif; ?>
                 </div>
             </div>
         </div>
-        <div class="col-xxl-8 col-xl-6">
+        <div class="col-xxl-12">
             <div class="card border-top-0" id="product-view-tabs-card">
                 <div class="card-header p-0">
                     <ul class="nav nav-tabs flex-wrap w-100 text-center customers-nav-tabs" id="product-view-tabs" role="tablist">
