@@ -25,5 +25,5 @@ if ($errors === []) {
 }
 http_response_code(422);
 render_screen('Edit ' . $before['lot_number'], 'lot-edit', view('lots/partials/form.php', [
-    'lot' => array_merge($before, ['supplier_lot_number' => $supplierLot, 'expires_on' => request_string('expires_on', 10), 'notes' => $notes]), 'errors' => $errors,
+    'lot' => array_merge($before, ['supplier_lot_number' => $supplierLot, 'expires_on' => request_string('expires_on', 10), 'notes' => $notes]), 'errors' => $errors, 'user' => $user,
 ]), 'lot', $id);

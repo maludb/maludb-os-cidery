@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/lots/queries.php';
 
 require_post();
 verify_csrf();
-$user = require_right('quality.write');
+$user = require_right('lots.release');
 $pdo = db();
 $id = request_integer('id') ?? not_found('That lot does not exist.');
 $lot = find_lot($pdo, $id) ?? not_found('That lot does not exist.');

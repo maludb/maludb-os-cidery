@@ -78,7 +78,7 @@ Prefill parameters (for `navigate(screen, params)`) are listed where a create fo
 | `receipts-projected` | `/receipts/projected` | Projected | see a calendar of when shipments are expected, from the expected dates on open purchase orders |  |
 | `lots-list` | `/lots/` | Lots | find lots by item, status, expiry |  |
 | `lot-view` | `/lots/{id}` | Lot | see a lot: balances by location, attributes, CoA values, release history |  |
-| `lot-edit` | `/lots/{id}/edit` | Lot | change a lot's expiry, supplier lot number, attributes |  |
+| `lot-edit` | `/lots/{id}/edit` | Lot | change a lot's expiry, supplier lot number, attributes; go on to its release decision |  |
 | `lot-coa-add` | `/lots/{id}/coa/new` | Certificate of analysis | attach a CoA and enter its values |  |
 | `lot-release` | `/lots/{id}/release` | Release lot | release, hold, or reject a lot with a basis |  |
 | `putaway` | `/receipts/{id}/putaway` | Putaway | move a receipt's lots from the dock to storage |  |

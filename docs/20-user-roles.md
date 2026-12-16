@@ -42,6 +42,11 @@ the Purchasing menu group.
 The "also sees" column is data (`app.app_role_rights`), chosen so that a function can read what it works from.
 Changing it is a new `db/` file that inserts or deletes rows — no code changes.
 
+One write stands apart too (db/033, 2026-12-16 — the owner's decision that the people who buy, receive and keep a
+lot can release it): `lots.release`, a release decision on a lot (release, hold, reject, back to quarantine), held
+by admin, quality, purchasing, receiving and inventory. Batch releases, a lot's attributes and its certificates stay
+with `quality.write`.
+
 ## Where a right is asked
 
 | Place | How |

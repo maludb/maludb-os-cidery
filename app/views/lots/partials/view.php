@@ -2,8 +2,9 @@
 $id = (int) $lot['id'];
 $kind = $lot['item_class'] === 'fruit' ? 'fruit' : 'default';
 $canQuality = user_has_right($user, 'quality.write');
+$canRelease = user_has_right($user, 'lots.release');
 $actions = nav_button('lot-view-edit-btn', '/lots/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand')
-    . ($canQuality ? nav_button('lot-view-header-release-btn', '/lots/' . $id . '/release', 'Release decision', 'feather-check-circle') : '');
+    . ($canRelease ? nav_button('lot-view-header-release-btn', '/lots/' . $id . '/release', 'Release decision', 'feather-check-circle') : '');
 ?>
 <?= view('shared/page-header.php', ['title' => $lot['lot_number'], 'screen' => 'lot-view', 'crumbs' => ['Receiving' => null, 'Lots' => '/lots/', $lot['lot_number'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="lot-view-content">
@@ -63,7 +64,7 @@ $actions = nav_button('lot-view-edit-btn', '/lots/' . $id . '/edit', 'Edit', 'fe
                         <?= view('lots/partials/certificates-tab.php', ['lot' => $lot, 'certificates' => $certificates, 'canEdit' => $canQuality]) ?>
                     </div>
                     <div class="tab-pane fade<?= $activeTab === 'releases' ? ' show active' : '' ?>" id="lot-view-pane-releases" role="tabpanel">
-                        <?= view('lots/partials/releases-tab.php', ['lot' => $lot, 'decisions' => $decisions, 'canRelease' => $canQuality]) ?>
+                        <?= view('lots/partials/releases-tab.php', ['lot' => $lot, 'decisions' => $decisions, 'canRelease' => $canRelease]) ?>
                     </div>
                     <div class="tab-pane fade<?= $activeTab === 'movements' ? ' show active' : '' ?>" id="lot-view-pane-movements" role="tabpanel">
                         <div class="table-responsive">

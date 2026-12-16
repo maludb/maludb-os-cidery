@@ -762,7 +762,7 @@
       "id": "lot-edit",
       "url": "/lots/{id}/edit",
       "title": "Lot",
-      "when": "change a lot's expiry, supplier lot number, attributes",
+      "when": "change a lot's expiry, supplier lot number, attributes; go on to its release decision",
       "section": "Slice 2: receiving (exemplar)",
       "prefill": [],
       "record_kind": "lot",

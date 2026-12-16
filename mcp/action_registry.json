@@ -470,7 +470,7 @@
             "screen": "lot-edit",
             "url": "/lots/{id}/edit",
             "section": "Slice 2: receiving (exemplar)",
-            "when": "change a lot's expiry, supplier lot number, attributes",
+            "when": "change a lot's expiry, supplier lot number, attributes; go on to its release decision",
             "params": [],
             "built": true,
             "stub": false
