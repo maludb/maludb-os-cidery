@@ -13,23 +13,23 @@ $tabs = ['overview' => 'Overview', 'contacts' => 'Contacts', 'items' => 'Items',
 <?= view('shared/page-header.php', ['title' => $supplier['name'], 'screen' => 'supplier-view', 'crumbs' => ['Purchasing' => null, 'Vendors' => '/suppliers/', $supplier['name'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="supplier-view-content">
     <div class="row">
-        <div class="col-xxl-4 col-xl-6">
+        <div class="col-12">
             <div class="card" id="supplier-view-summary">
-                <div class="card-body">
-                    <div class="mb-4">
-                        <span class="fs-14 fw-bold d-block" id="supplier-view-name"><?= status_dot($supplier['active'] ? 'success' : 'secondary') ?><?= e($supplier['name']) ?></span>
-                        <span class="fs-12 fw-normal text-muted d-block" id="supplier-view-contact"><?= e($supplier['contact_name']) ?></span>
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        <div class="me-auto">
+                            <span class="fs-14 fw-bold d-block" id="supplier-view-name"><?= status_dot($supplier['active'] ? 'success' : 'secondary') ?><?= e($supplier['name']) ?></span>
+                            <span class="fs-12 fw-normal text-muted d-block" id="supplier-view-contact"><?= e($supplier['contact_name']) ?></span>
+                        </div>
+                        <div class="hstack gap-2" id="supplier-view-kind"><span class="text-muted fw-medium hstack gap-2"><i class="feather-tag"></i>Kind</span><?= badge(SUPPLIER_KINDS[$supplier['kind']] ?? $supplier['kind'], 'info') ?></div>
+                        <div class="hstack gap-2" id="supplier-view-email"><span class="text-muted fw-medium hstack gap-2"><i class="feather-mail"></i>Email</span><span><?= e($supplier['email']) ?></span></div>
+                        <div class="hstack gap-2" id="supplier-view-phone"><span class="text-muted fw-medium hstack gap-2"><i class="feather-phone"></i>Phone</span><span><?= e($supplier['phone']) ?></span></div>
+                        <div class="hstack gap-2" id="supplier-view-status"><span class="text-muted fw-medium hstack gap-2"><i class="feather-activity"></i>Status</span><?= status_badge($supplier['active'] ? 'active' : 'inactive') ?></div>
                     </div>
-                    <ul class="list-unstyled mb-0">
-                        <li class="hstack justify-content-between mb-4" id="supplier-view-kind"><span class="text-muted fw-medium hstack gap-3"><i class="feather-tag"></i>Kind</span><?= badge(SUPPLIER_KINDS[$supplier['kind']] ?? $supplier['kind'], 'info') ?></li>
-                        <li class="hstack justify-content-between mb-4" id="supplier-view-email"><span class="text-muted fw-medium hstack gap-3"><i class="feather-mail"></i>Email</span><span><?= e($supplier['email']) ?></span></li>
-                        <li class="hstack justify-content-between mb-4" id="supplier-view-phone"><span class="text-muted fw-medium hstack gap-3"><i class="feather-phone"></i>Phone</span><span><?= e($supplier['phone']) ?></span></li>
-                        <li class="hstack justify-content-between mb-0" id="supplier-view-status"><span class="text-muted fw-medium hstack gap-3"><i class="feather-activity"></i>Status</span><?= status_badge($supplier['active'] ? 'active' : 'inactive') ?></li>
-                    </ul>
                 </div>
             </div>
         </div>
-        <div class="col-xxl-8 col-xl-6">
+        <div class="col-xxl-12">
             <div class="card border-top-0" id="supplier-view-card">
                 <div class="card-header p-0">
                     <ul class="nav nav-tabs flex-wrap w-100 text-center customers-nav-tabs" id="supplier-view-tabs" role="tablist">
