@@ -19,24 +19,26 @@ if (in_array($status, ['draft', 'open'], true) && $can('purchasing.write') && (f
 <?= view('shared/page-header.php', ['title' => $order['number'], 'screen' => 'purchase-order-view', 'crumbs' => ['Purchasing' => null, 'Purchase Orders' => '/purchase-orders/', $order['number'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="purchase-order-view-content">
     <div class="row">
-        <div class="col-xxl-4 col-xl-6">
+        <div class="col-12">
             <div class="card" id="purchase-order-view-summary">
-                <div class="card-body">
-                    <div class="mb-4 d-flex align-items-center justify-content-between">
-                        <h5 class="fw-bold mb-0"><?= e($order['number']) ?></h5>
-                        <?= status_badge($status, 'purchase-order-view-status') ?>
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        <div class="me-auto hstack gap-3">
+                            <h5 class="fw-bold mb-0"><?= e($order['number']) ?></h5>
+                            <?= status_badge($status, 'purchase-order-view-status') ?>
+                        </div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-truck"></i>Supplier</span><span id="purchase-order-view-supplier"><?= e($order['supplier_name']) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-home"></i>Premises</span><span id="purchase-order-view-premises"><?= e($order['premises_name']) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-calendar"></i>Ordered</span><span id="purchase-order-view-ordered-on"><?= e(format_date($order['ordered_on'])) ?></span></div>
                     </div>
-                    <ul class="list-unstyled mb-0">
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-truck"></i>Supplier</span><span id="purchase-order-view-supplier"><?= e($order['supplier_name']) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-home"></i>Premises</span><span id="purchase-order-view-premises"><?= e($order['premises_name']) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-calendar"></i>Ordered</span><span id="purchase-order-view-ordered-on"><?= e(format_date($order['ordered_on'])) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-clock"></i>Expected</span><span id="purchase-order-view-expected-on" class="<?= $order['overdue'] ? 'text-danger fw-semibold' : '' ?>"><?= e(format_date($order['expected_on'])) ?><?= $order['overdue'] ? ' (overdue)' : '' ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-user"></i>Created by</span><span id="purchase-order-view-created-by"><?= e($order['created_by_name']) ?></span></li>
-                        <li class="hstack justify-content-between mb-0"><span class="text-muted fw-medium hstack gap-3"><i class="feather-check-circle"></i>Approved</span><span id="purchase-order-view-approved"><?= e($order['approved_by_name'] ? $order['approved_by_name'] . ', ' . format_date($order['approved_at']) : 'Not yet') ?></span></li>
-                    </ul>
-                    <?php if ($order['notes']): ?><p class="mt-4 mb-0 text-muted fs-12" id="purchase-order-view-notes"><?= e($order['notes']) ?></p><?php endif; ?>
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-4 mt-3" id="purchase-order-view-summary-line-2">
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-clock"></i>Expected</span><span id="purchase-order-view-expected-on" class="<?= $order['overdue'] ? 'text-danger fw-semibold' : '' ?>"><?= e(format_date($order['expected_on'])) ?><?= $order['overdue'] ? ' (overdue)' : '' ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-user"></i>Created by</span><span id="purchase-order-view-created-by"><?= e($order['created_by_name']) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-check-circle"></i>Approved</span><span id="purchase-order-view-approved"><?= e($order['approved_by_name'] ? $order['approved_by_name'] . ', ' . format_date($order['approved_at']) : 'Not yet') ?></span></div>
+                    </div>
+                    <?php if ($order['notes']): ?><p class="mt-3 mb-0 text-muted fs-12" id="purchase-order-view-notes"><?= e($order['notes']) ?></p><?php endif; ?>
                     <?php if (in_array($status, ['open', 'partial'], true) && $can('purchasing.write') && $shortReasons !== []): ?>
-                        <form class="mt-4 pt-4 border-top" id="purchase-order-view-close-short-form" hx-post="/purchase-orders/<?= e($id) ?>/close-short" hx-target="#page-content" hx-swap="innerHTML">
+                        <form class="mt-3 pt-3 border-top" style="max-width: 480px" id="purchase-order-view-close-short-form" hx-post="/purchase-orders/<?= e($id) ?>/close-short" hx-target="#page-content" hx-swap="innerHTML">
                             <label class="fw-semibold fs-12 mb-2" for="purchase-order-view-close-short-reason">Close the rest short</label>
                             <div class="input-group">
                                 <select class="form-select" name="reason_code_id" id="purchase-order-view-close-short-reason" required>
@@ -49,7 +51,7 @@ if (in_array($status, ['draft', 'open'], true) && $can('purchasing.write') && (f
                 </div>
             </div>
         </div>
-        <div class="col-xxl-8 col-xl-6">
+        <div class="col-xxl-12">
             <div class="card border-top-0" id="purchase-order-view-tabs-card">
                 <div class="card-header p-0">
                     <ul class="nav nav-tabs flex-wrap w-100 text-center customers-nav-tabs" id="purchase-order-view-tabs" role="tablist">
