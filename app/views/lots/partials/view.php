@@ -9,26 +9,28 @@ $actions = nav_button('lot-view-edit-btn', '/lots/' . $id . '/edit', 'Edit', 'fe
 <?= view('shared/page-header.php', ['title' => $lot['lot_number'], 'screen' => 'lot-view', 'crumbs' => ['Receiving' => null, 'Lots' => '/lots/', $lot['lot_number'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="lot-view-content">
     <div class="row">
-        <div class="col-xxl-4 col-xl-6">
+        <div class="col-12">
             <div class="card" id="lot-view-summary">
-                <div class="card-body">
-                    <div class="mb-4 d-flex align-items-center justify-content-between">
-                        <div><h5 class="fw-bold mb-1"><?= e($lot['lot_number']) ?></h5><div class="fs-12 text-muted"><?= e($lot['item_code'] . ' — ' . $lot['item_name']) ?></div></div>
-                        <?= status_badge($lot['quality_status'], 'lot-view-status') ?>
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        <div class="me-auto hstack gap-3">
+                            <div><h5 class="fw-bold mb-1"><?= e($lot['lot_number']) ?></h5><div class="fs-12 text-muted"><?= e($lot['item_code'] . ' — ' . $lot['item_name']) ?></div></div>
+                            <?= status_badge($lot['quality_status'], 'lot-view-status') ?>
+                        </div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-package"></i>On hand</span><span id="lot-view-on-hand" class="fw-semibold"><?= fmt_qty_html($lot['qty_on_hand'], $lot['base_unit_code'], 1, $kind) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-truck"></i>Supplier</span><span id="lot-view-supplier"><?= e($lot['supplier_name'] ?? '—') ?><?= $lot['supplier_lot_number'] ? ' <small class="text-muted">(' . e($lot['supplier_lot_number']) . ')</small>' : '' ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-calendar"></i>Received</span><span id="lot-view-received-on"><?= e(format_date($lot['received_on'] ?? $lot['produced_on'])) ?></span></div>
                     </div>
-                    <ul class="list-unstyled mb-0">
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-package"></i>On hand</span><span id="lot-view-on-hand" class="fw-semibold"><?= fmt_qty_html($lot['qty_on_hand'], $lot['base_unit_code'], 1, $kind) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-truck"></i>Supplier</span><span id="lot-view-supplier"><?= e($lot['supplier_name'] ?? '—') ?><?= $lot['supplier_lot_number'] ? ' <small class="text-muted">(' . e($lot['supplier_lot_number']) . ')</small>' : '' ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-calendar"></i>Received</span><span id="lot-view-received-on"><?= e(format_date($lot['received_on'] ?? $lot['produced_on'])) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-alert-triangle"></i>Expires</span><span id="lot-view-expires-on" class="<?= $lot['expiring_soon'] ? 'text-danger fw-semibold' : '' ?>"><?= e(format_date($lot['expires_on']) ?: '—') ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-dollar-sign"></i>Cost</span><span id="lot-view-cost"><?= e(fmt_unit_cost($lot['unit_cost_base'], $lot['base_unit_code'], $kind)) ?></span></li>
-                        <li class="hstack justify-content-between mb-0"><span class="text-muted fw-medium hstack gap-3"><i class="feather-git-commit"></i>Source</span><span id="lot-view-source"><?php if ($lot['source_kind'] === 'receipt_line'): ?><a <?= nav_attrs('/receipts/' . (int) $receiptId) ?>><?= e($receiptNumber) ?></a><?php else: ?><?= e(humanize($lot['source_kind'])) ?><?php endif; ?></span></li>
-                    </ul>
-                    <?php if ($lot['notes']): ?><p class="mt-4 mb-0 text-muted fs-12" id="lot-view-notes"><?= e($lot['notes']) ?></p><?php endif; ?>
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-4 mt-3" id="lot-view-summary-line-2">
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-alert-triangle"></i>Expires</span><span id="lot-view-expires-on" class="<?= $lot['expiring_soon'] ? 'text-danger fw-semibold' : '' ?>"><?= e(format_date($lot['expires_on']) ?: '—') ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-dollar-sign"></i>Cost</span><span id="lot-view-cost"><?= e(fmt_unit_cost($lot['unit_cost_base'], $lot['base_unit_code'], $kind)) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-git-commit"></i>Source</span><span id="lot-view-source"><?php if ($lot['source_kind'] === 'receipt_line'): ?><a <?= nav_attrs('/receipts/' . (int) $receiptId) ?>><?= e($receiptNumber) ?></a><?php else: ?><?= e(humanize($lot['source_kind'])) ?><?php endif; ?></span></div>
+                    </div>
+                    <?php if ($lot['notes']): ?><p class="mt-3 mb-0 text-muted fs-12" id="lot-view-notes"><?= e($lot['notes']) ?></p><?php endif; ?>
                 </div>
             </div>
         </div>
-        <div class="col-xxl-8 col-xl-6">
+        <div class="col-xxl-12">
             <div class="card border-top-0" id="lot-view-tabs-card">
                 <div class="card-header p-0">
                     <ul class="nav nav-tabs flex-wrap w-100 text-center customers-nav-tabs" id="lot-view-tabs" role="tablist">
