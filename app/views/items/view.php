@@ -45,6 +45,7 @@ $tabs = ['overview' => 'Overview', 'units' => 'Alternate units', 'suppliers' => 
                         <?= detail_row('item-view-detail-shelf-life', 'Shelf life', $item['shelf_life_days'] === null ? '' : e($item['shelf_life_days'] . ' days')) ?>
                         <?= detail_row('item-view-detail-consumption-mode', 'Consumption mode', e(ITEM_CONSUMPTION_MODES[$item['consumption_mode']] ?? $item['consumption_mode'])) ?>
                         <?= detail_row('item-view-detail-costing-method', 'Costing method', e(ITEM_COSTING_METHODS[$item['costing_method']] ?? $item['costing_method'])) ?>
+                        <?= detail_row('item-view-detail-recipe-target-price', 'Recipe target price', $item['recipe_target_price'] === null ? '' : e('$' . rtrim(rtrim(number_format((float) $item['recipe_target_price'], 6), '0'), '.') . ' / ' . (($item['recipe_unit_code'] ?? '') ?: display_unit($base, $kind)))) ?>
                         <?= detail_row('item-view-detail-standard-cost', 'Standard cost', e(fmt_unit_cost($item['standard_cost_per_base'], $base, $kind))) ?>
                         <?= detail_row('item-view-detail-ttb-category', 'TTB material category', e(ITEM_TTB_CATEGORIES[$item['ttb_material_category']] ?? $item['ttb_material_category'])) ?>
                         <?= detail_row('item-view-detail-units-per-case', 'Units per case', e($item['units_per_case'])) ?>

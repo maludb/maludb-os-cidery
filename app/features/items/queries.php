@@ -15,7 +15,7 @@ const ITEM_SORTS = ['code' => 'i.code', 'name' => 'i.name', 'item_class' => 'i.i
 
 const ITEM_COLUMNS = 'i.id, i.code, i.name, i.item_class, i.base_unit_code, i.lot_controlled, i.catch_weight, i.shelf_life_days, i.default_receipt_status,
     i.consumption_mode, i.costing_method, i.standard_cost_per_base, i.reorder_point_base, i.min_qty_base, i.max_qty_base,
-    i.ttb_material_category, i.units_per_case, i.stock_unit_code, i.active, i.notes, i.created_at, i.updated_at';
+    i.ttb_material_category, i.units_per_case, i.stock_unit_code, i.recipe_target_price, i.active, i.notes, i.created_at, i.updated_at';
 
 /** Every item class row by code, in display order; cached for the request. */
 function item_class_rows(PDO $pdo): array
@@ -187,6 +187,13 @@ function item_options(PDO $pdo, ?array $classes = null): array
 function set_item_stock_unit(PDO $pdo, int $id, ?string $unitCode): array
 {
     $pdo->prepare('UPDATE app.items SET stock_unit_code = :unit WHERE id = :id')->execute(['unit' => $unitCode, 'id' => $id]);
+    return find_item($pdo, $id);
+}
+
+/** Sets the item's estimated cost per recipe unit, used to estimate what a recipe costs to make; null clears it. */
+function set_item_recipe_target_price(PDO $pdo, int $id, ?float $price): array
+{
+    $pdo->prepare('UPDATE app.items SET recipe_target_price = :price WHERE id = :id')->execute(['price' => $price, 'id' => $id]);
     return find_item($pdo, $id);
 }
 

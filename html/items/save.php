@@ -25,6 +25,7 @@ $input = [
     'item_class' => $class,
     'base_unit_code' => request_string('base_unit_code', 10),
     'stock_unit_code' => request_string('stock_unit_code', 10),
+    'recipe_target_price' => request_string('recipe_target_price', 20),
     'units_per_case' => request_string('units_per_case', 10),
     'notes' => request_string('notes', 2000),
     'active' => post_bool('active'),
@@ -69,6 +70,8 @@ foreach (['standard_cost_per_base' => 'Standard cost', 'reorder_point' => 'Reord
     if ($value === false || ($value !== null && $value < 0)) { $errors[$field] = $label . ' must be a number, 0 or more.'; $value = null; }
     $decimals[$field] = $value;
 }
+$recipeTargetPrice = post_decimal('recipe_target_price');
+if ($recipeTargetPrice === false || ($recipeTargetPrice !== null && $recipeTargetPrice < 0)) { $errors['recipe_target_price'] = 'Recipe target price must be a number, 0 or more.'; $recipeTargetPrice = null; }
 
 if ($errors === []) {
     $base = $input['base_unit_code'];
@@ -82,6 +85,7 @@ if ($errors === []) {
             $unitsPerCase, $input['notes'] ?: null, $input['active']];
         $item = $id === null ? insert_item($pdo, ...$args) : update_item($pdo, $id, ...$args);
         $item = set_item_stock_unit($pdo, (int) $item['id'], $input['stock_unit_code'] ?: null);
+        $item = set_item_recipe_target_price($pdo, (int) $item['id'], $recipeTargetPrice);
         log_activity($pdo, $id === null ? 'item_created' : 'item_updated', 'item', (int) $item['id'], $item['code'],
             $before, $item, [], $id === null ? 'item-add' : 'item-edit');
         $pdo->commit();
