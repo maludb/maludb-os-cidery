@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/reports/params.php';
 
-$user = require_right('inventory.read');
+$user = require_right('reports.read');
 $pdo = db();
 $premises = premises_options($pdo);
 $premisesId = reports_premises_param($premises);

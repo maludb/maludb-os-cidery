@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/units/queries.php';
 
-$user = require_login();
+$user = require_right('setup.read');
 $data = ['units' => find_units(db())];
 
 if (is_results_request('units-list-results')) {

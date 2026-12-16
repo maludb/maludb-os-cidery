@@ -18,6 +18,8 @@ function navigation_groups(): array
         ['label' => 'Purchasing', 'icon' => 'feather-clipboard', 'items' => [
             ['screen' => 'purchase-orders-list', 'label' => 'Purchase Orders', 'url' => '/purchase-orders/', 'slice' => 2, 'rights' => ['purchasing.read']],
             ['screen' => 'suppliers-list', 'label' => 'Vendors', 'url' => '/suppliers/', 'slice' => 1, 'rights' => ['purchasing.read']],
+            ['screen' => 'items-list', 'label' => 'Items', 'url' => '/items/', 'slice' => 1, 'rights' => ['purchasing.read']],
+            ['screen' => 'item-classes-list', 'label' => 'Item classes', 'url' => '/item-classes/', 'slice' => 1, 'rights' => ['purchasing.read']],
         ]],
         ['label' => 'Receiving', 'icon' => 'feather-truck', 'items' => [
             ['screen' => 'receipts-list', 'label' => 'Receipts', 'url' => '/receipts/', 'slice' => 2, 'rights' => ['receiving.read']],
@@ -62,7 +64,7 @@ function navigation_groups(): array
             ['screen' => 'report-yields', 'label' => 'Yields', 'url' => '/reports/yields', 'slice' => 9, 'rights' => ['processing.read']],
             ['screen' => 'report-juice-yield', 'label' => 'Juice yield', 'url' => '/reports/juice-yield', 'slice' => 9, 'rights' => ['processing.read']],
             ['screen' => 'report-batch-costs', 'label' => 'Batch costs', 'url' => '/reports/batch-costs', 'slice' => 9, 'rights' => ['processing.read']],
-            ['screen' => 'report-valuation', 'label' => 'Valuation', 'url' => '/reports/valuation', 'slice' => 9, 'rights' => ['inventory.read']],
+            ['screen' => 'report-valuation', 'label' => 'Valuation', 'url' => '/reports/valuation', 'slice' => 9, 'rights' => ['reports.read']],
             ['screen' => 'report-orders', 'label' => 'Order history', 'url' => '/reports/orders', 'slice' => 12, 'rights' => ['sales.read']],
         ]],
         ['label' => 'Sales', 'icon' => 'feather-shopping-cart', 'items' => [
@@ -72,9 +74,9 @@ function navigation_groups(): array
             ['screen' => 'orders-import', 'label' => 'Import orders', 'url' => '/orders/import', 'slice' => 12, 'rights' => ['sales.write']],
         ]],
         ['label' => 'Planning', 'icon' => 'feather-trending-up', 'items' => [
-            ['screen' => 'planning', 'label' => 'Projections', 'url' => '/planning/', 'slice' => 12, 'rights' => ['sales.read', 'processing.read', 'purchasing.read']],
+            ['screen' => 'planning', 'label' => 'Projections', 'url' => '/planning/', 'slice' => 12, 'rights' => ['sales.read', 'processing.read', 'planning.read']],
             ['screen' => 'planning-production', 'label' => 'Suggested production', 'url' => '/planning/production', 'slice' => 12, 'rights' => ['processing.read']],
-            ['screen' => 'planning-purchasing', 'label' => 'Suggested purchases', 'url' => '/planning/purchasing', 'slice' => 12, 'rights' => ['purchasing.read']],
+            ['screen' => 'planning-purchasing', 'label' => 'Suggested purchases', 'url' => '/planning/purchasing', 'slice' => 12, 'rights' => ['planning.read']],
             ['screen' => 'planning-forecast', 'label' => 'Forecast', 'url' => '/planning/forecast', 'slice' => 12, 'rights' => ['sales.read']],
         ]],
         ['label' => 'Compliance', 'icon' => 'feather-shield', 'items' => [
@@ -84,15 +86,13 @@ function navigation_groups(): array
             ['screen' => 'trace', 'label' => 'Trace', 'url' => '/trace/', 'slice' => 10, 'rights' => ['compliance.read', 'quality.read']],
         ]],
         ['label' => 'Setup', 'icon' => 'feather-settings', 'items' => [
-            ['screen' => 'premises-list', 'label' => 'Premises', 'url' => '/premises/', 'slice' => 1],
-            ['screen' => 'locations-list', 'label' => 'Locations', 'url' => '/locations/', 'slice' => 1],
+            ['screen' => 'premises-list', 'label' => 'Premises', 'url' => '/premises/', 'slice' => 1, 'rights' => ['setup.read']],
+            ['screen' => 'locations-list', 'label' => 'Locations', 'url' => '/locations/', 'slice' => 1, 'rights' => ['setup.read']],
             ['screen' => 'vessels-list', 'label' => 'Vessels', 'url' => '/vessels/', 'slice' => 1, 'rights' => ['processing.read']],
             ['screen' => 'equipment-list', 'label' => 'Equipment', 'url' => '/equipment/', 'slice' => 13, 'rights' => ['processing.read']],
-            ['screen' => 'items-list', 'label' => 'Items', 'url' => '/items/', 'slice' => 1, 'rights' => ['purchasing.read']],
-            ['screen' => 'item-classes-list', 'label' => 'Item classes', 'url' => '/item-classes/', 'slice' => 1, 'rights' => ['purchasing.read']],
             ['screen' => 'stages-list', 'label' => 'Stages', 'url' => '/stages/', 'slice' => 4, 'rights' => ['processing.read']],
-            ['screen' => 'units-list', 'label' => 'Units', 'url' => '/units/', 'slice' => 1],
-            ['screen' => 'reason-codes-list', 'label' => 'Reason codes', 'url' => '/reason-codes/', 'slice' => 1],
+            ['screen' => 'units-list', 'label' => 'Units', 'url' => '/units/', 'slice' => 1, 'rights' => ['setup.read']],
+            ['screen' => 'reason-codes-list', 'label' => 'Reason codes', 'url' => '/reason-codes/', 'slice' => 1, 'rights' => ['setup.read']],
             ['screen' => 'users-list', 'label' => 'Users', 'url' => '/users/', 'slice' => 1, 'rights' => ['cidery.admin']],
             ['screen' => 'settings-client', 'label' => 'Organization', 'url' => '/settings/client', 'slice' => 1, 'rights' => ['cidery.admin']],
             ['screen' => 'settings-mcp-tokens', 'label' => 'AI access tokens', 'url' => '/settings/mcp-tokens', 'slice' => 11, 'rights' => ['cidery.admin']],

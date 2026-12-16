@@ -33,7 +33,6 @@ done
 check "the viewer holds every read and no write" "[ \"\$(sql \"select count(*) filter (where right_key like '%.read') || ' ' || count(*) filter (where right_key not like '%.read') from app.app_role_rights where role_key='viewer'\")\" = \"\$(sql \"select count(*) from app.app_rights where right_key like '%.read'\") 0\" ]"
 check "the admin holds every right" "[ \$(sql \"select count(*) from app.app_role_rights where role_key='admin'\") = \$(sql 'select count(*) from app.app_rights') ]"
 check "no user is left on a role the catalogue does not offer" "[ \$(sql \"select count(*) from app.users u where exists (select 1 from unnest(u.roles) r where r not in (select role_key from app.app_roles)) or u.roles = '{}'\") = 0 ]"
-check "user_has_right() answers from the set" "[ \"\$(sql \"select app.user_has_right(id,'purchasing.write') || '' || app.user_has_right(id,'receiving.write') from app.users where email='t-purchasing@cidery.test'\")\" = truefalse ]"
 
 echo "== 2. the menu and the screens agree, role by role"
 HASH=$(php -r "echo password_hash('owner-dev-password', PASSWORD_BCRYPT, ['cost' => 10]);")
@@ -42,6 +41,8 @@ sql "INSERT INTO app.users (email, display_name, password_hash, role, roles, sta
        FROM unnest(string_to_array('$(echo $ROLES | tr ' ' ',')' || ',purchasing+sales', ',')) k
      ON CONFLICT ((lower(email))) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = EXCLUDED.role, roles = EXCLUDED.roles, status = 'active'" >/dev/null
 sql "DELETE FROM app.login_attempts" >/dev/null 2>&1
+check "user_has_right() answers from the set" "[ \"\$(sql \"select app.user_has_right(id,'purchasing.write') || '' || app.user_has_right(id,'receiving.write') from app.users where email='t-purchasing@cidery.test'\")\" = truefalse ]"
+check "a person holding purchasing, receiving and inventory sees no Setup, Reports or Planning group, and Items under Purchasing" "php -r 'require \"app/navigation.php\"; foreach (navigation_groups() as \$g) foreach (\$g[\"items\"] as \$i) echo \$g[\"label\"], \"|\", implode(\",\", \$i[\"rights\"] ?? []), \"|\", \$i[\"screen\"], PHP_EOL;' | awk -F'|' '\$1==\"Setup\"||\$1==\"Reports\"||\$1==\"Planning\"' | grep -vE 'setup.read|reports.read|planning.read|cidery.admin|processing.read|sales.read' | wc -l | grep -qx 0 && php -r 'require \"app/navigation.php\"; foreach (navigation_groups() as \$g) if (\$g[\"label\"]===\"Purchasing\") echo implode(\",\", array_column(\$g[\"items\"], \"screen\"));' | grep -q 'items-list,item-classes-list'"
 php -S 127.0.0.1:$PORT -t html html/_router.php >$LOG 2>&1 & PHP_PID=$!
 trap 'kill $PHP_PID 2>/dev/null; rm -rf $T' EXIT
 sleep 1.5

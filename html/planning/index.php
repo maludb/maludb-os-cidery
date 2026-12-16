@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/planning/projection.php';
 
-$user = require_right('sales.read', 'processing.read', 'purchasing.read');
+$user = require_right('sales.read', 'processing.read', 'planning.read');
 $level = request_string('demand', 10);
 $level = isset(PLANNING_LEVELS[$level]) ? $level : 'standing';
 $projection = planning_projection(db(), $level);

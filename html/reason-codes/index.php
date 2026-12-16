@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/reason-codes/queries.php';
 
-$user = require_login();
+$user = require_right('setup.read');
 $query = list_params('code');
 $appliesTo = request_string('applies_to', 20);
 $appliesTo = in_options($appliesTo, REASON_APPLIES_TO) ? $appliesTo : '';

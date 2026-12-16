@@ -30,8 +30,14 @@ so the pair is exactly what a kernel grant already is; standalone, the Users scr
 | `cidery, shipping` | ships customer orders, removals | sales, inventory, packaging |
 | `cidery, viewer` | nothing | every function, activity |
 
-Open to anyone signed in: the dashboard frame, Ask me anything, their own profile and 2FA, and the reference lists
-every form needs (premises, locations, units, reason codes).
+Open to anyone signed in: the dashboard frame, Ask me anything, their own profile and 2FA.
+
+Three reads stand apart from the functions (db/026, 2026-12-15 — the owner's decision that purchasing, receiving and
+inventory see no Setup, Reports or Planning items): `setup.read` (the reference lists: premises, locations, units,
+reason codes — held by every role but purchasing, receiving and inventory), `reports.read` (the inventory valuation
+report) and `planning.read` (suggested purchases) — the last two held by admin, compliance and viewer only. Forms
+still fill their selects from the reference lists; only the list screens are gated. Items and item classes sit in
+the Purchasing menu group.
 
 The "also sees" column is data (`app.app_role_rights`), chosen so that a function can read what it works from.
 Changing it is a new `db/` file that inserts or deletes rows — no code changes.
