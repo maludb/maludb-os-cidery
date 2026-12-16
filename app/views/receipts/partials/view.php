@@ -14,27 +14,29 @@ $fruitUnit = display_unit('kg', 'fruit');
 <?= view('shared/page-header.php', ['title' => $receipt['number'], 'screen' => 'receipt-view', 'crumbs' => ['Receiving' => null, 'Receipts' => '/receipts/', $receipt['number'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="receipt-view-content">
     <div class="row">
-        <div class="col-xxl-4 col-xl-6">
+        <div class="col-12">
             <div class="card" id="receipt-view-summary">
-                <div class="card-body">
-                    <div class="mb-4 d-flex align-items-center justify-content-between">
-                        <h5 class="fw-bold mb-0"><?= e($receipt['number']) ?></h5>
-                        <?= status_badge($status, 'receipt-view-status') ?>
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        <div class="me-auto hstack gap-3">
+                            <h5 class="fw-bold mb-0"><?= e($receipt['number']) ?></h5>
+                            <?= status_badge($status, 'receipt-view-status') ?>
+                        </div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-truck"></i>Supplier</span><span id="receipt-view-supplier"><?= e($receipt['supplier_name']) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-file"></i>Order</span><span id="receipt-view-purchase-order"><?php if ($receipt['purchase_order_id']): ?><a <?= nav_attrs('/purchase-orders/' . (int) $receipt['purchase_order_id']) ?>><?= e($receipt['po_number']) ?></a><?php else: ?>Unplanned<?php endif; ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-clock"></i>Received</span><span id="receipt-view-received-at"><?= e(format_datetime($receipt['received_at'])) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-map-pin"></i>Into</span><span id="receipt-view-location"><?= e($receipt['receiving_location_name']) ?> <?= badge(humanize($receipt['receiving_tax_state']), $receipt['receiving_tax_state'] === 'bonded' ? 'info' : 'warning') ?></span></div>
                     </div>
-                    <ul class="list-unstyled mb-0">
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-truck"></i>Supplier</span><span id="receipt-view-supplier"><?= e($receipt['supplier_name']) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-file"></i>Order</span><span id="receipt-view-purchase-order"><?php if ($receipt['purchase_order_id']): ?><a <?= nav_attrs('/purchase-orders/' . (int) $receipt['purchase_order_id']) ?>><?= e($receipt['po_number']) ?></a><?php else: ?>Unplanned<?php endif; ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-clock"></i>Received</span><span id="receipt-view-received-at"><?= e(format_datetime($receipt['received_at'])) ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-map-pin"></i>Into</span><span id="receipt-view-location"><?= e($receipt['receiving_location_name']) ?> <?= badge(humanize($receipt['receiving_tax_state']), $receipt['receiving_tax_state'] === 'bonded' ? 'info' : 'warning') ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-file-text"></i>Delivery note</span><span id="receipt-view-delivery-note"><?= e($receipt['delivery_note_ref'] ?: '—') ?></span></li>
-                        <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-user"></i>Received by</span><span id="receipt-view-received-by"><?= e($receipt['received_by_name']) ?></span></li>
-                        <li class="hstack justify-content-between mb-0"><span class="text-muted fw-medium hstack gap-3"><i class="feather-check-circle"></i>Posted</span><span id="receipt-view-posted"><?= e($receipt['posted_at'] ? $receipt['posted_by_name'] . ', ' . format_datetime($receipt['posted_at']) : 'Not yet') ?></span></li>
-                    </ul>
-                    <?php if ($receipt['notes']): ?><p class="mt-4 mb-0 text-muted fs-12" id="receipt-view-notes"><?= e($receipt['notes']) ?></p><?php endif; ?>
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-4 mt-3" id="receipt-view-summary-line-2">
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-file-text"></i>Delivery note</span><span id="receipt-view-delivery-note"><?= e($receipt['delivery_note_ref'] ?: '—') ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-user"></i>Received by</span><span id="receipt-view-received-by"><?= e($receipt['received_by_name']) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-check-circle"></i>Posted</span><span id="receipt-view-posted"><?= e($receipt['posted_at'] ? $receipt['posted_by_name'] . ', ' . format_datetime($receipt['posted_at']) : 'Not yet') ?></span></div>
+                    </div>
+                    <?php if ($receipt['notes']): ?><p class="mt-3 mb-0 text-muted fs-12" id="receipt-view-notes"><?= e($receipt['notes']) ?></p><?php endif; ?>
                 </div>
             </div>
         </div>
-        <div class="col-xxl-8 col-xl-6">
+        <div class="col-xxl-12">
             <div class="card border-top-0" id="receipt-view-tabs-card">
                 <div class="card-header p-0">
                     <ul class="nav nav-tabs flex-wrap w-100 text-center customers-nav-tabs" id="receipt-view-tabs" role="tablist">
