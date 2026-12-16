@@ -89,6 +89,39 @@ function fmt_qty_html(float|string|null $qtyBase, string $baseUnit, int $decimal
     return '<span data-bs-toggle="tooltip" title="' . e(format_qty($qtyBase, 3) . ' ' . $baseUnit) . '">' . e(fmt_qty($qtyBase, $baseUnit, $decimals, $kind)) . '</span>';
 }
 
+/** Units that measure the same thing as $baseUnit, code => "code (name)"; every unit when the base unit is not known yet. */
+function same_dimension_units(string $baseUnit): array
+{
+    $table = unit_table();
+    $dimension = $table[$baseUnit]['dimension'] ?? null;
+    $options = [];
+    foreach ($table as $code => $unit) {
+        if ($dimension === null || $unit['dimension'] === $dimension) {
+            $options[$code] = $code . ' (' . $unit['name'] . ')';
+        }
+    }
+    return $options;
+}
+
+/**
+ * A base quantity in the item's own stock unit ($stockUnit, app.items.stock_unit_code), e.g. 20 L of flavoring as
+ * "20.0 L" where the client display unit would say "0.2 hL". Falls back to fmt_qty_html when the item names no unit
+ * or names one of another dimension.
+ */
+function fmt_stock_qty_html(float|string|null $qtyBase, string $baseUnit, ?string $stockUnit, int $decimals = 1, string $kind = 'default'): string
+{
+    $table = unit_table();
+    if ($stockUnit === null || $stockUnit === '' || !isset($table[$stockUnit], $table[$baseUnit]) || $table[$stockUnit]['dimension'] !== $table[$baseUnit]['dimension']) {
+        return fmt_qty_html($qtyBase, $baseUnit, $decimals, $kind);
+    }
+    if ($qtyBase === null || $qtyBase === '') {
+        return '';
+    }
+    $decimals = $stockUnit === 'ea' || $stockUnit === 'case' ? 0 : $decimals;
+    return '<span data-bs-toggle="tooltip" title="' . e(format_qty($qtyBase, 3) . ' ' . $baseUnit) . '">'
+        . e(format_qty((float) $qtyBase / unit_factor($stockUnit), $decimals) . ' ' . $stockUnit) . '</span>';
+}
+
 /** Cost per base unit shown per display unit, e.g. "$1.23 / lb". */
 function fmt_unit_cost(float|string|null $costPerBase, string $baseUnit, string $kind = 'default'): string
 {

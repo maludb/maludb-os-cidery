@@ -15,7 +15,7 @@ const ITEM_SORTS = ['code' => 'i.code', 'name' => 'i.name', 'item_class' => 'i.i
 
 const ITEM_COLUMNS = 'i.id, i.code, i.name, i.item_class, i.base_unit_code, i.lot_controlled, i.catch_weight, i.shelf_life_days, i.default_receipt_status,
     i.consumption_mode, i.costing_method, i.standard_cost_per_base, i.reorder_point_base, i.min_qty_base, i.max_qty_base,
-    i.ttb_material_category, i.units_per_case, i.active, i.notes, i.created_at, i.updated_at';
+    i.ttb_material_category, i.units_per_case, i.stock_unit_code, i.active, i.notes, i.created_at, i.updated_at';
 
 /** Every item class row by code, in display order; cached for the request. */
 function item_class_rows(PDO $pdo): array
@@ -181,6 +181,13 @@ function item_options(PDO $pdo, ?array $classes = null): array
     $statement = $pdo->prepare($sql . ' ORDER BY code');
     $statement->execute($params);
     return array_column($statement->fetchAll(), 'label', 'id');
+}
+
+/** Sets the unit the item's stock is shown in on the On hand screens; null clears it (the display unit applies). */
+function set_item_stock_unit(PDO $pdo, int $id, ?string $unitCode): array
+{
+    $pdo->prepare('UPDATE app.items SET stock_unit_code = :unit WHERE id = :id')->execute(['unit' => $unitCode, 'id' => $id]);
+    return find_item($pdo, $id);
 }
 
 function items_write_params(string $code, string $name, string $itemClass, string $baseUnitCode, bool $lotControlled, bool $catchWeight, ?int $shelfLifeDays,

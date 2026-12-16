@@ -3,6 +3,7 @@ $id = (int) $item['item_id'];
 $r = 'inventory-item-row-' . $id;
 $kind = inventory_unit_kind($item['item_class']);
 $unit = $item['base_unit_code'];
+$stockUnit = $item['stock_unit_code'] ?? null;
 $soon = (new DateTimeImmutable(today()))->modify('+30 days')->format('Y-m-d');
 $expiring = $item['expires_on'] !== null && $item['expires_on'] < $soon;
 $count = (int) $item['lot_count'];
@@ -10,9 +11,9 @@ $count = (int) $item['lot_count'];
 <tr id="<?= e($r) ?>" class="inventory-item-row" role="button" data-bs-toggle="collapse" data-bs-target="#<?= e($r) ?>-lots" aria-expanded="<?= $open ? 'true' : 'false' ?>" aria-controls="<?= e($r) ?>-lots" title="Show the lots and purchase orders that make up this quantity">
     <td id="<?= e($r) ?>-item"><i class="feather-chevron-down me-2 text-muted"></i><a <?= nav_attrs('/items/' . $id) ?>><?= e($item['item_name']) ?></a> <small class="text-muted"><?= e($item['item_code']) ?></small></td>
     <td id="<?= e($r) ?>-lots-count"><?= e($count) ?> <?= $count === 1 ? 'lot' : 'lots' ?></td>
-    <td id="<?= e($r) ?>-on-hand" class="fw-semibold"><?= fmt_qty_html($item['qty_on_hand'], $unit, 1, $kind) ?></td>
-    <td id="<?= e($r) ?>-allocated"><?= fmt_qty_html($item['qty_allocated'], $unit, 1, $kind) ?></td>
-    <td id="<?= e($r) ?>-available"><?= fmt_qty_html($item['qty_available'], $unit, 1, $kind) ?></td>
+    <td id="<?= e($r) ?>-on-hand" class="fw-semibold"><?= fmt_stock_qty_html($item['qty_on_hand'], $unit, $stockUnit, 1, $kind) ?></td>
+    <td id="<?= e($r) ?>-allocated"><?= fmt_stock_qty_html($item['qty_allocated'], $unit, $stockUnit, 1, $kind) ?></td>
+    <td id="<?= e($r) ?>-available"><?= fmt_stock_qty_html($item['qty_available'], $unit, $stockUnit, 1, $kind) ?></td>
     <td id="<?= e($r) ?>-expires" class="<?= $expiring ? 'text-danger' : '' ?>"><?= e(format_date($item['expires_on'])) ?></td>
     <td id="<?= e($r) ?>-value" class="text-end"><?= e('$' . number_format((float) $item['value_at_lot_cost'], 2)) ?></td>
 </tr>
@@ -27,9 +28,9 @@ $count = (int) $item['lot_count'];
                         <tr id="<?= e($l) ?>">
                             <td id="<?= e($l) ?>-lot"><a <?= nav_attrs('/lots/' . (int) $lot['lot_id']) ?>><?= status_dot(status_color($lot['quality_status'])) ?><span><?= e($lot['lot_number']) ?></span></a></td>
                             <td id="<?= e($l) ?>-location"><?= e($lot['location_name']) ?> <small class="text-muted"><?= e(humanize($lot['tax_state'])) ?></small></td>
-                            <td id="<?= e($l) ?>-on-hand" class="fw-semibold"><?= fmt_qty_html($lot['qty_on_hand'], $unit, 1, $kind) ?></td>
-                            <td id="<?= e($l) ?>-allocated"><?= fmt_qty_html($lot['qty_allocated'], $unit, 1, $kind) ?></td>
-                            <td id="<?= e($l) ?>-available"><?= fmt_qty_html($lot['qty_available'], $unit, 1, $kind) ?></td>
+                            <td id="<?= e($l) ?>-on-hand" class="fw-semibold"><?= fmt_stock_qty_html($lot['qty_on_hand'], $unit, $stockUnit, 1, $kind) ?></td>
+                            <td id="<?= e($l) ?>-allocated"><?= fmt_stock_qty_html($lot['qty_allocated'], $unit, $stockUnit, 1, $kind) ?></td>
+                            <td id="<?= e($l) ?>-available"><?= fmt_stock_qty_html($lot['qty_available'], $unit, $stockUnit, 1, $kind) ?></td>
                             <td id="<?= e($l) ?>-received"><?= e(format_date($lot['received_on'] ?? $lot['produced_on'])) ?></td>
                             <td id="<?= e($l) ?>-supplier"><?= e($lot['supplier_name']) ?></td>
                             <td id="<?= e($l) ?>-purchase-order"><?php if ($lot['purchase_order_id'] !== null): ?><a <?= nav_attrs('/purchase-orders/' . (int) $lot['purchase_order_id']) ?>><?= e($lot['purchase_order_number']) ?></a><?php elseif ($lot['receipt_id'] !== null): ?><span class="text-muted">No order</span><?php endif; ?></td>

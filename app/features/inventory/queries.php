@@ -80,7 +80,8 @@ function find_inventory_items_on_hand(PDO $pdo, string $search = '', array $filt
     $whereSql = $where === [] ? '' : ' WHERE ' . implode(' AND ', $where);
     return paged_query($pdo,
         'SELECT item_id, item_code, item_name, item_class, base_unit_code, count(DISTINCT lot_id) AS lot_count, sum(qty_on_hand) AS qty_on_hand,
-                sum(qty_allocated) AS qty_allocated, sum(qty_available) AS qty_available, sum(value_at_lot_cost) AS value_at_lot_cost, min(expires_on) AS expires_on
+                sum(qty_allocated) AS qty_allocated, sum(qty_available) AS qty_available, sum(value_at_lot_cost) AS value_at_lot_cost, min(expires_on) AS expires_on,
+                (SELECT it.stock_unit_code FROM app.items it WHERE it.id = v_lot_balances.item_id) AS stock_unit_code
            FROM app.v_lot_balances' . $whereSql . ' GROUP BY item_id, item_code, item_name, item_class, base_unit_code
           ORDER BY ' . order_by($sort, INVENTORY_ITEM_SORTS, 'item_name') . ', item_name, item_code',
         'SELECT count(DISTINCT item_id) FROM app.v_lot_balances' . $whereSql, $params, $page, INVENTORY_PAGE_SIZE);

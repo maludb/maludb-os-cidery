@@ -24,6 +24,7 @@ $input = [
     'name' => request_string('name', 160),
     'item_class' => $class,
     'base_unit_code' => request_string('base_unit_code', 10),
+    'stock_unit_code' => request_string('stock_unit_code', 10),
     'units_per_case' => request_string('units_per_case', 10),
     'notes' => request_string('notes', 2000),
     'active' => post_bool('active'),
@@ -45,6 +46,7 @@ if ($input['code'] === '') { $errors['code'] = 'Code is required.'; }
 if ($input['name'] === '') { $errors['name'] = 'Name is required.'; }
 if (!in_options($class, $classes)) { $errors['item_class'] = 'Choose an item class.'; }
 if (!in_options($input['base_unit_code'], $baseUnits)) { $errors['base_unit_code'] = 'Choose a base unit.'; }
+if ($input['stock_unit_code'] !== '' && (!in_options($input['base_unit_code'], $baseUnits) || !isset(same_dimension_units($input['base_unit_code'])[$input['stock_unit_code']]))) { $errors['stock_unit_code'] = 'Choose a unit that measures the same thing as the base unit.'; }
 if (!in_options($receiptStatus, ITEM_RECEIPT_STATUSES)) { $errors['default_receipt_status'] = 'Choose a default receipt status.'; }
 if (!in_options($input['consumption_mode'], ITEM_CONSUMPTION_MODES)) { $errors['consumption_mode'] = 'Choose a consumption mode.'; }
 if (!in_options($input['costing_method'], ITEM_COSTING_METHODS)) { $errors['costing_method'] = 'Choose a costing method.'; }
@@ -79,6 +81,7 @@ if ($errors === []) {
             from_display($decimals['min_qty'], $base, $kind), from_display($decimals['max_qty'], $base, $kind), $input['ttb_material_category'],
             $unitsPerCase, $input['notes'] ?: null, $input['active']];
         $item = $id === null ? insert_item($pdo, ...$args) : update_item($pdo, $id, ...$args);
+        $item = set_item_stock_unit($pdo, (int) $item['id'], $input['stock_unit_code'] ?: null);
         log_activity($pdo, $id === null ? 'item_created' : 'item_updated', 'item', (int) $item['id'], $item['code'],
             $before, $item, [], $id === null ? 'item-add' : 'item-edit');
         $pdo->commit();
