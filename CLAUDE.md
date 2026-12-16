@@ -20,7 +20,7 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
   The contract is the `maludb-os-integration` plugin; `app/os.php` holds every OS function.
 
 ## Rules that outlive the build
-- `php-patterns` governs PHP, `design-system` the screens (no modals — a form chooses a record through the record picker, `app/picker.php`, the one sanctioned modal; 375px), `chat-actions` the command bar. A new
+- `php-patterns` governs PHP, `design-system` the screens (no modals, with two sanctioned exceptions: the record picker, `app/picker.php`, through which a form chooses a record; and — the owner's decision, 2026-12-16 — a form modal for the add/change form of a list inside a tab, as on the supplier page's Items and Contacts tabs: `.modal[data-form-modal]` in the tab's fragment, handled by the form-modal script in `app/views/layout.php`; 375px), `chat-actions` the command bar. A new
   screen or action goes into `docs/05-action-manifest.md` first; then `services/actions_mcp/build_manifest.py` (the
   standalone manifest) and `php bin/build_action_registry.php` (the kernel's registry) — commit both outputs.
 - Roles (2026-12-15, `docs/20-user-roles.md`, `db/024_roles.sql`): a role is (application, function) — "cidery, purchasing"; a person holds a

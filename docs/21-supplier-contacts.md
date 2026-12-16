@@ -7,9 +7,9 @@ A supplier can have any number of contacts. Each holds a **name** (required), **
 (`/suppliers/{id}`) under a **Contacts** tab, after Overview.
 
 - **Seeing them** needs `purchasing.read` (the supplier screen's own right). Phones and emails are links.
-- **Adding, changing and removing** need `purchasing.write`. One form under the table adds a contact; a row's Edit
-  button loads that contact into the same form; Remove asks first. No separate page and no modal — the three
-  handlers answer the tab itself (`html/suppliers/contacts-save.php`, `contacts-edit.php`, `contacts-delete.php`).
+- **Adding, changing and removing** need `purchasing.write`. The Add a Contact button opens the form in a modal
+  (since 2026-12-16, the owner's decision; before that it sat under the table); a row's Edit button opens the same
+  modal filled; Remove asks first. No separate page — the three handlers answer the tab itself (`html/suppliers/contacts-save.php`, `contacts-edit.php`, `contacts-delete.php`).
 - Logged against the supplier: `supplier_contact_added`, `supplier_contact_updated`, `supplier_contact_removed`,
   with the row before and after.
 - Actions for the assistant: `supplier_contact_add`, `supplier_contact_update`, `supplier_contact_remove`

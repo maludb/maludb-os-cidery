@@ -218,6 +218,57 @@ $appName = (string) config('app.name', 'Cidery');
             }
         });
         window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+        // Form modals (the supplier Items tab's Add an Item; views mark them .modal[data-form-modal="<the region they
+        // swap>"]). The modal lives in the swapped fragment; to sit above the page it is moved to <body> when shown.
+        // Before its region (or the page) is swapped again the moved copy is cleared away, so the new fragment's
+        // modal is the only one; a fragment that arrives with data-open="1" (a row being changed, a refused save) is
+        // shown at once. Closing it by hand re-fetches the region (data-reset-url) so the next opening starts clean.
+        function formModalShow(el, instant) {
+            if (el.parentNode !== document.body) { document.body.appendChild(el); }
+            if (instant) { el.classList.remove('fade'); }
+            bootstrap.Modal.getOrCreateInstance(el).show();
+            if (instant) { setTimeout(function () { el.classList.add('fade'); }, 0); }
+        }
+        function formModalClear(el) {
+            var inst = bootstrap.Modal.getInstance(el);
+            el.dataset.cleared = '1';
+            // Mid-transition Bootstrap still has a callback queued against the instance; disposing now would break it.
+            if (inst && !inst._isTransitioning) { inst.dispose(); }
+            el.remove();
+            if (!document.querySelector('.modal.show')) {
+                document.querySelectorAll('.modal-backdrop').forEach(function (b) { b.remove(); });
+                document.body.classList.remove('modal-open');
+                document.body.style.removeProperty('overflow');
+                document.body.style.removeProperty('padding-right');
+            }
+        }
+        var formModalWasOpen = false;
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest && e.target.closest('[data-form-modal-open]');
+            if (!btn) { return; }
+            var el = document.querySelector(btn.getAttribute('data-form-modal-open'));
+            if (el) { formModalShow(el, false); }
+        });
+        document.body.addEventListener('htmx:beforeSwap', function (evt) {
+            var target = evt.detail.target; if (!target || !evt.detail.shouldSwap) { return; }
+            formModalWasOpen = false;
+            document.querySelectorAll('body > .modal[data-form-modal]').forEach(function (el) {
+                if (target.id === 'page-content' || el.getAttribute('data-form-modal') === '#' + target.id) {
+                    if (el.classList.contains('show')) { formModalWasOpen = true; }
+                    formModalClear(el);
+                }
+            });
+        });
+        document.body.addEventListener('htmx:afterSettle', function (evt) {
+            var target = evt.detail.target; if (!target || !target.querySelectorAll) { return; }
+            target.querySelectorAll('.modal[data-form-modal][data-open="1"]').forEach(function (el) { formModalShow(el, formModalWasOpen); });
+            formModalWasOpen = false;
+        });
+        document.addEventListener('hidden.bs.modal', function (e) {
+            var el = e.target;
+            if (!el.matches || !el.matches('.modal[data-form-modal]') || el.dataset.cleared || !el.dataset.resetUrl) { return; }
+            htmx.ajax('GET', el.dataset.resetUrl, { target: el.getAttribute('data-form-modal'), swap: 'innerHTML' });
+        });
         // Session expiry: a 401/403 on a swap means re-authenticate with a full navigation.
         document.body.addEventListener('htmx:responseError', function (evt) {
             if (evt.detail.xhr.status === 401) { window.location.href = '/login'; }

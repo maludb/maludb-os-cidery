@@ -10,9 +10,19 @@ $paneTarget = '#supplier-view-pane-items';
 $editingId = (int) ($itemInput['id'] ?? 0);
 $base = '/suppliers/' . $id . '/items/';
 $onOrders = $canEdit ? supplier_item_order_counts(db(), $id) : [];
+// The form is a modal (the owner's decision, 2026-12-16 — the third exemption to the no-modal rule, beside hx-confirm and
+// the record picker): the Add an Item button opens it, Edit on a row opens it filled. It arrives already open
+// (data-open) when a row is being changed or a save was refused and what was typed must be shown. The layout's
+// form-modal script moves it to <body>, shows it, and clears it away before this pane is swapped again.
+$formOpen = $editingId > 0 || $itemInput !== [];
 ?>
-<div class="mb-4"><h5 class="fw-bold mb-0 me-4"><span class="d-block mb-2">Items</span><span class="fs-12 fw-normal text-muted text-truncate-1-line">Items this supplier sells, with purchase unit and dated quote. A purchase order for this supplier offers these items.</span></h5></div>
-<?= view('shared/validation-errors.php', ['errors' => $itemErrors, 'id' => 'supplier-items-form-errors']) ?>
+<div class="mb-4 d-flex align-items-start justify-content-between gap-3">
+    <h5 class="fw-bold mb-0"><span class="d-block mb-2">Items</span><span class="fs-12 fw-normal text-muted">Items this supplier sells, with purchase unit and dated quote. A purchase order for this supplier offers these items.</span></h5>
+    <?php if ($canEdit): ?>
+    <button type="button" id="supplier-view-items-add-btn" class="btn btn-primary flex-shrink-0" data-form-modal-open="#supplier-items-modal"><i class="feather-plus me-2"></i><span>Add an Item</span></button>
+    <?php endif; ?>
+</div>
+<?php if (!$formOpen): ?><?= view('shared/validation-errors.php', ['errors' => $itemErrors, 'id' => 'supplier-items-form-errors']) ?><?php endif; ?>
 <div class="table-responsive mb-4">
     <table class="table table-hover mb-0" id="supplier-view-items-table">
         <thead class="thead-light">
@@ -63,10 +73,18 @@ $onOrders = $canEdit ? supplier_item_order_counts(db(), $id) : [];
     </table>
 </div>
 <?php if ($canEdit): ?>
-<form id="supplier-items-form" method="post" action="<?= e($base) ?>save" hx-post="<?= e($base) ?>save" hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML">
+<div class="modal fade" id="supplier-items-modal" tabindex="-1" aria-labelledby="supplier-items-form-title" aria-hidden="true"
+     data-form-modal="<?= e($paneTarget) ?>" data-open="<?= $formOpen ? '1' : '0' ?>" data-reset-url="<?= e($base) ?>edit">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-md-down">
+        <form class="modal-content" id="supplier-items-form" method="post" action="<?= e($base) ?>save" hx-post="<?= e($base) ?>save" hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML">
+            <div class="modal-header">
+                <h5 class="modal-title" id="supplier-items-form-title"><?= $editingId > 0 ? 'Change an item\'s terms and quote' : 'Add an item' ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="supplier-items-form-close-btn"></button>
+            </div>
+            <div class="modal-body">
     <?= csrf_field() ?>
     <?php if ($editingId > 0): ?><input type="hidden" name="supplier_item_id" id="supplier-items-form-field-supplier-item-id" value="<?= e($editingId) ?>" /><?php endif; ?>
-    <h6 class="fw-bold mb-4" id="supplier-items-form-title"><?= $editingId > 0 ? 'Change an item\'s terms and quote' : 'Add an item' ?></h6>
+    <?php if ($formOpen): ?><?= view('shared/validation-errors.php', ['errors' => $itemErrors, 'id' => 'supplier-items-form-errors']) ?><?php endif; ?>
     <?php if ($editingId > 0): ?>
         <?= form_static($p, 'item_id', 'Item', e($itemOptions[(int) ($itemInput['item_id'] ?? 0)] ?? '')) ?>
     <?php else: ?>
@@ -81,11 +99,12 @@ $onOrders = $canEdit ? supplier_item_order_counts(db(), $id) : [];
     <?php if ($editingId > 0): ?>
         <?= form_checkbox($p, 'active', 'Active', (bool) ($itemInput['active'] ?? true), ['help' => 'An inactive item is not offered on this supplier\'s purchase orders.']) ?>
     <?php endif; ?>
-    <div class="hstack gap-2 justify-content-end">
-        <?php if ($editingId > 0): ?>
-        <button type="button" id="supplier-items-form-cancel-btn" class="btn btn-light-brand" hx-get="<?= e($base) ?>edit" hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML" hx-push-url="false">Cancel</button>
-        <?php endif; ?>
-        <button type="submit" id="supplier-items-form-save-btn" class="btn btn-primary"><i class="<?= $editingId > 0 ? 'feather-save' : 'feather-plus' ?> me-2"></i><span><?= $editingId > 0 ? 'Save item' : 'Add item' ?></span></button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="supplier-items-form-cancel-btn" class="btn btn-light-brand" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" id="supplier-items-form-save-btn" class="btn btn-primary"><i class="<?= $editingId > 0 ? 'feather-save' : 'feather-plus' ?> me-2"></i><span><?= $editingId > 0 ? 'Save item' : 'Add item' ?></span></button>
+            </div>
+        </form>
     </div>
-</form>
+</div>
 <?php endif; ?>

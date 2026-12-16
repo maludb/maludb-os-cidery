@@ -7,9 +7,18 @@ $p = 'supplier-contacts-form';
 $paneTarget = '#supplier-view-pane-contacts';
 $editingId = (int) ($contactInput['id'] ?? 0);
 $base = '/suppliers/' . $id . '/contacts/';
+// The form is a modal, as on the Items tab (the owner's decision, 2026-12-16): Add a Contact opens it, Edit on a row
+// opens it filled; it arrives already open (data-open) when a row is being changed or a save was refused. The
+// layout's form-modal script shows it and clears it away before this pane is swapped again.
+$formOpen = $editingId > 0 || array_filter($contactInput, static fn($v) => $v !== null && $v !== '') !== [];
 ?>
-<div class="mb-4"><h5 class="fw-bold mb-0 me-4"><span class="d-block mb-2">Contacts</span><span class="fs-12 fw-normal text-muted text-truncate-1-line">The people you deal with at this supplier.</span></h5></div>
-<?= view('shared/validation-errors.php', ['errors' => $contactErrors, 'id' => 'supplier-contacts-form-errors']) ?>
+<div class="mb-4 d-flex align-items-start justify-content-between gap-3">
+    <h5 class="fw-bold mb-0"><span class="d-block mb-2">Contacts</span><span class="fs-12 fw-normal text-muted">The people you deal with at this supplier.</span></h5>
+    <?php if ($canEdit): ?>
+    <button type="button" id="supplier-view-contacts-add-btn" class="btn btn-primary flex-shrink-0" data-form-modal-open="#supplier-contacts-modal"><i class="feather-plus me-2"></i><span>Add a Contact</span></button>
+    <?php endif; ?>
+</div>
+<?php if (!$formOpen): ?><?= view('shared/validation-errors.php', ['errors' => $contactErrors, 'id' => 'supplier-contacts-form-errors']) ?><?php endif; ?>
 <div class="table-responsive mb-4">
     <table class="table table-hover mb-0" id="supplier-view-contacts-table">
         <thead class="thead-light">
@@ -52,21 +61,30 @@ $base = '/suppliers/' . $id . '/contacts/';
     </table>
 </div>
 <?php if ($canEdit): ?>
-<form id="supplier-contacts-form" method="post" action="<?= e($base) ?>save" hx-post="<?= e($base) ?>save" hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML">
+<div class="modal fade" id="supplier-contacts-modal" tabindex="-1" aria-labelledby="supplier-contacts-form-title" aria-hidden="true"
+     data-form-modal="<?= e($paneTarget) ?>" data-open="<?= $formOpen ? '1' : '0' ?>" data-reset-url="<?= e($base) ?>edit">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-md-down">
+        <form class="modal-content" id="supplier-contacts-form" method="post" action="<?= e($base) ?>save" hx-post="<?= e($base) ?>save" hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML">
+            <div class="modal-header">
+                <h5 class="modal-title" id="supplier-contacts-form-title"><?= $editingId > 0 ? 'Change a contact' : 'Add a contact' ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="supplier-contacts-form-close-btn"></button>
+            </div>
+            <div class="modal-body">
     <?= csrf_field() ?>
     <?php if ($editingId > 0): ?><input type="hidden" name="contact_id" id="supplier-contacts-form-field-contact-id" value="<?= e($editingId) ?>" /><?php endif; ?>
-    <h6 class="fw-bold mb-4" id="supplier-contacts-form-title"><?= $editingId > 0 ? 'Change a contact' : 'Add a contact' ?></h6>
+    <?php if ($formOpen): ?><?= view('shared/validation-errors.php', ['errors' => $contactErrors, 'id' => 'supplier-contacts-form-errors']) ?><?php endif; ?>
     <?= form_input($p, 'name', 'Name', $contactInput['name'] ?? '', $contactErrors, ['required' => true, 'maxlength' => 120, 'icon' => 'feather-user']) ?>
     <?= form_input($p, 'office_phone', 'Office phone', $contactInput['office_phone'] ?? '', $contactErrors, ['type' => 'tel', 'maxlength' => 40, 'icon' => 'feather-phone']) ?>
     <?= form_input($p, 'mobile_phone', 'Mobile phone', $contactInput['mobile_phone'] ?? '', $contactErrors, ['type' => 'tel', 'maxlength' => 40, 'icon' => 'feather-smartphone']) ?>
     <?= form_input($p, 'email', 'Email', $contactInput['email'] ?? '', $contactErrors, ['type' => 'email', 'maxlength' => 200, 'icon' => 'feather-mail']) ?>
     <?= form_textarea($p, 'address', 'Address', $contactInput['address'] ?? '', $contactErrors, ['rows' => 3]) ?>
     <?= form_textarea($p, 'notes', 'Notes', $contactInput['notes'] ?? '', $contactErrors, ['rows' => 3, 'last' => true]) ?>
-    <div class="text-end mt-4 hstack gap-2 justify-content-end">
-        <?php if ($editingId > 0): ?>
-        <button type="button" id="supplier-contacts-form-cancel-btn" class="btn btn-light-brand" hx-get="<?= e($base) ?>edit" hx-target="<?= e($paneTarget) ?>" hx-swap="innerHTML" hx-push-url="false">Cancel</button>
-        <?php endif; ?>
-        <button type="submit" id="supplier-contacts-form-save-btn" class="btn btn-primary"><i class="<?= $editingId > 0 ? 'feather-check' : 'feather-plus' ?> me-2"></i><span><?= $editingId > 0 ? 'Save contact' : 'Add contact' ?></span></button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="supplier-contacts-form-cancel-btn" class="btn btn-light-brand" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" id="supplier-contacts-form-save-btn" class="btn btn-primary"><i class="<?= $editingId > 0 ? 'feather-check' : 'feather-plus' ?> me-2"></i><span><?= $editingId > 0 ? 'Save contact' : 'Add contact' ?></span></button>
+            </div>
+        </form>
     </div>
-</form>
+</div>
 <?php endif; ?>
