@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const SUPPLIER_KINDS = ['vendor' => 'Vendor', 'orchard' => 'Orchard', 'juice_supplier' => 'Juice supplier', 'packaging' => 'Packaging', 'other' => 'Other'];
-const SUPPLIER_SORTS = ['name' => 's.name', 'kind' => 's.kind'];
+const SUPPLIER_SORTS = ['name' => 's.name', 'kind' => 's.kind', 'items' => 'active_items'];
 const SUPPLIER_COLUMNS = 's.id, s.name, s.kind, s.contact_name, s.email, s.phone, s.address, s.notes, s.active, s.created_at, s.updated_at';
 
 function find_suppliers(PDO $pdo, string $search = '', string $sort = 'name', int $page = 1): array
@@ -15,7 +15,8 @@ function find_suppliers(PDO $pdo, string $search = '', string $sort = 'name', in
     }
     return paged_query(
         $pdo,
-        'SELECT ' . SUPPLIER_COLUMNS . ' FROM app.suppliers s' . $where . ' ORDER BY ' . order_by($sort, SUPPLIER_SORTS, 'name'),
+        'SELECT ' . SUPPLIER_COLUMNS . ', (SELECT count(*) FROM app.supplier_items si JOIN app.items i ON i.id = si.item_id'
+            . ' WHERE si.supplier_id = s.id AND si.active AND i.active) AS active_items FROM app.suppliers s' . $where . ' ORDER BY ' . order_by($sort, SUPPLIER_SORTS, 'name'),
         'SELECT count(*) FROM app.suppliers s' . $where,
         $params,
         $page

@@ -12,6 +12,7 @@ echo view('shared/list-card.php', [
         ['key' => 'contact-name', 'label' => 'Contact'],
         ['key' => 'email', 'label' => 'Email'],
         ['key' => 'phone', 'label' => 'Phone'],
+        ['key' => 'active-items', 'label' => 'Active items', 'sort' => 'items', 'class' => 'text-end'],
         ['key' => 'actions', 'label' => 'Actions', 'class' => 'text-end'],
     ],
 ]);
