@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="/assets/css/bootstrap.min.css">
     <link rel="stylesheet" type="text/css" href="/assets/vendors/css/vendors.min.css">
     <link rel="stylesheet" type="text/css" href="/assets/css/theme.min.css">
-    <link rel="stylesheet" type="text/css" href="/assets/css/app-overrides.css">
+    <link rel="stylesheet" type="text/css" href="/assets/css/app-overrides.css?v=20261216">
 </head>
 <body>
     <main class="auth-minimal-wrapper">
@@ -18,7 +18,7 @@
             <div class="minimal-card-wrapper">
                 <div class="card mb-4 mt-5 mx-4 mx-sm-0 position-relative" id="auth-card">
                     <div class="wd-50 bg-white p-2 rounded-circle shadow-lg position-absolute translate-middle top-0 start-50">
-                        <img src="/assets/images/logo-abbr.png" alt="<?= e($appName) ?>" class="img-fluid">
+                        <img src="/assets/images/logo-abbr.png?v=20261216" alt="<?= e($appName) ?>" class="img-fluid">
                     </div>
                     <div class="card-body p-sm-5">
                         <?php foreach (take_flashes() as $flash): ?>

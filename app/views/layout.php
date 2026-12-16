@@ -17,15 +17,15 @@ $appName = (string) config('app.name', 'Cidery');
     <link rel="stylesheet" type="text/css" href="/assets/css/bootstrap.min.css" />
     <link rel="stylesheet" type="text/css" href="/assets/vendors/css/vendors.min.css" />
     <link rel="stylesheet" type="text/css" href="/assets/css/theme.min.css" />
-    <link rel="stylesheet" type="text/css" href="/assets/css/app-overrides.css?v=20261005a" />
+    <link rel="stylesheet" type="text/css" href="/assets/css/app-overrides.css?v=20261216" />
 </head>
 <body hx-boost="false">
     <nav class="nxl-navigation" id="left-sidenav">
         <div class="navbar-wrapper">
             <div class="m-header">
                 <a href="/" class="b-brand" id="sidenav-brand">
-                    <img src="/assets/images/logo-full.png" alt="<?= e($appName) ?>" class="logo logo-lg" />
-                    <img src="/assets/images/logo-abbr.png" alt="<?= e($appName) ?>" class="logo logo-sm" />
+                    <img src="/assets/images/logo-full.png?v=20261216" alt="<?= e($appName) ?>" class="logo logo-lg" />
+                    <img src="/assets/images/logo-abbr.png?v=20261216" alt="<?= e($appName) ?>" class="logo logo-sm" />
                 </a>
             </div>
             <div class="navbar-content">
