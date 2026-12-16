@@ -51,6 +51,69 @@ function find_inventory_balances(PDO $pdo, string $search = '', array $filters =
         'SELECT count(*) FROM app.v_lot_balances' . $whereSql, $params, $page, INVENTORY_PAGE_SIZE);
 }
 
+const INVENTORY_ITEM_SORTS = ['item_name' => 'item_name', 'lots' => 'lot_count', 'qty_on_hand' => 'qty_on_hand', 'expires_on' => 'expires_on'];
+
+/** The row filters of the On hand screens over app.v_lot_balances $alias: item_class, item_classes (allowed set), location_id. */
+function inventory_on_hand_where(array $filters, array &$params, string $alias = ''): array
+{
+    $c = $alias === '' ? '' : $alias . '.';
+    $where = [];
+    if (!empty($filters['item_class'])) { $where[] = $c . 'item_class = :ic'; $params['ic'] = $filters['item_class']; }
+    if (!empty($filters['item_classes'])) { $where[] = $c . 'item_class = ANY(:ics::text[])'; $params['ics'] = '{' . implode(',', $filters['item_classes']) . '}'; }
+    if (!empty($filters['location_id'])) { $where[] = $c . 'location_id = :loc'; $params['loc'] = (int) $filters['location_id']; }
+    return $where;
+}
+
+/**
+ * On hand by item — one row an item, its lots and locations summed (the On hand screens): lot_count, qty_on_hand,
+ * qty_allocated, qty_available, value_at_lot_cost, the earliest expires_on. Search matches the item's name or code, or the
+ * number of one of its lots (the totals stay the item's whole stock under the filters).
+ */
+function find_inventory_items_on_hand(PDO $pdo, string $search = '', array $filters = [], string $sort = 'item_name', int $page = 1): array
+{
+    $params = [];
+    $where = inventory_on_hand_where($filters, $params);
+    if ($search !== '') {
+        $where[] = '(item_name ILIKE :s OR item_code ILIKE :s OR item_id IN (SELECT item_id FROM app.v_lot_balances WHERE lot_number ILIKE :s))';
+        $params['s'] = '%' . $search . '%';
+    }
+    $whereSql = $where === [] ? '' : ' WHERE ' . implode(' AND ', $where);
+    return paged_query($pdo,
+        'SELECT item_id, item_code, item_name, item_class, base_unit_code, count(DISTINCT lot_id) AS lot_count, sum(qty_on_hand) AS qty_on_hand,
+                sum(qty_allocated) AS qty_allocated, sum(qty_available) AS qty_available, sum(value_at_lot_cost) AS value_at_lot_cost, min(expires_on) AS expires_on
+           FROM app.v_lot_balances' . $whereSql . ' GROUP BY item_id, item_code, item_name, item_class, base_unit_code
+          ORDER BY ' . order_by($sort, INVENTORY_ITEM_SORTS, 'item_name') . ', item_name, item_code',
+        'SELECT count(DISTINCT item_id) FROM app.v_lot_balances' . $whereSql, $params, $page, INVENTORY_PAGE_SIZE);
+}
+
+/**
+ * What makes up the on-hand quantity of some items: item_id => the v_lot_balances rows (a lot at a location), oldest first,
+ * each with where the lot came from — supplier_name, the receipt (receipt_id, receipt_number) and its purchase order
+ * (purchase_order_id, purchase_order_number), all null for a lot that was not received (pressed, produced, packaged).
+ */
+function find_inventory_lots_by_item(PDO $pdo, array $itemIds, array $filters = []): array
+{
+    if ($itemIds === []) {
+        return [];
+    }
+    $params = ['ids' => '{' . implode(',', array_map('intval', $itemIds)) . '}'];
+    $where = array_merge(['b.item_id = ANY(:ids::bigint[])'], inventory_on_hand_where($filters, $params, 'b'));
+    $statement = $pdo->prepare('SELECT b.*, s.name AS supplier_name, r.id AS receipt_id, r.number AS receipt_number, po.id AS purchase_order_id, po.number AS purchase_order_number
+          FROM app.v_lot_balances b
+          JOIN app.lots l ON l.id = b.lot_id
+          LEFT JOIN app.suppliers s ON s.id = l.supplier_id
+          LEFT JOIN LATERAL (SELECT grl.goods_receipt_id FROM app.goods_receipt_lines grl WHERE grl.lot_id = b.lot_id ORDER BY grl.id LIMIT 1) g ON true
+          LEFT JOIN app.goods_receipts r ON r.id = g.goods_receipt_id
+          LEFT JOIN app.purchase_orders po ON po.id = r.purchase_order_id
+         WHERE ' . implode(' AND ', $where) . ' ORDER BY COALESCE(b.received_on, b.produced_on), b.lot_number, b.location_name');
+    $statement->execute($params);
+    $byItem = [];
+    foreach ($statement->fetchAll() as $row) {
+        $byItem[(int) $row['item_id']][] = $row;
+    }
+    return $byItem;
+}
+
 const INVENTORY_MOVEMENT_FROM = <<<'SQL'
      FROM app.inventory_transactions t
      JOIN app.items i ON i.id = t.item_id

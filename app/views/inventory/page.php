@@ -16,6 +16,6 @@ $actions = list_search($screen, $url, $query['q'], 'Search items, lots', $includ
 <?= view('shared/page-header.php', ['title' => $meta['title'], 'screen' => $screen, 'crumbs' => ['Inventory' => null, $meta['crumb'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="<?= e($screen) ?>-content">
     <div class="row">
-        <?= view('inventory/partials/table.php', ['result' => $result, 'query' => $query, 'kind' => $kind]) ?>
+        <?= view('inventory/partials/table.php', ['result' => $result, 'lots' => $lots ?? [], 'query' => $query, 'kind' => $kind]) ?>
     </div>
 </div>

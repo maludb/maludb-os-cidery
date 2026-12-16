@@ -20,9 +20,12 @@ $locations = inventory_location_options(inventory_locations($pdo));
 $itemClass = in_options($itemClass, $classes) ? $itemClass : '';
 $locationId = request_integer('location_id');
 $locationId = $locationId !== null && isset($locations[$locationId]) ? $locationId : null;
-$result = find_inventory_balances($pdo, $query['q'], ['item_class' => $itemClass, 'item_classes' => array_keys($classes), 'location_id' => $locationId], $query['sort'], $query['page']);
+// One row an item (its lots summed); the lots behind each total — with the receipt and purchase order they came in on — open under the row.
+$filters = ['item_class' => $itemClass, 'item_classes' => array_keys($classes), 'location_id' => $locationId];
+$result = find_inventory_items_on_hand($pdo, $query['q'], $filters, $query['sort'], $query['page']);
+$lots = find_inventory_lots_by_item($pdo, array_column($result['rows'], 'item_id'), $filters);
 $data = [
-    'result' => $result, 'classes' => $classes, 'locations' => $locations, 'kind' => $kind,
+    'result' => $result, 'lots' => $lots, 'classes' => $classes, 'locations' => $locations, 'kind' => $kind,
     'query' => ['q' => $query['q'], 'sort' => $query['sort'], 'item_class' => $itemClass, 'location_id' => $locationId],
     'canEdit' => user_has_right($user, 'inventory.write'), 'canPurchase' => user_has_right($user, 'purchasing.write'),
 ];
