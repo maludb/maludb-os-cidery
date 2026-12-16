@@ -17,7 +17,7 @@ $actions = nav_button('lot-view-edit-btn', '/lots/' . $id . '/edit', 'Edit', 'fe
                             <div><h5 class="fw-bold mb-1"><?= e($lot['lot_number']) ?></h5><div class="fs-12 text-muted"><?= e($lot['item_code'] . ' — ' . $lot['item_name']) ?></div></div>
                             <?= status_badge($lot['quality_status'], 'lot-view-status') ?>
                         </div>
-                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-package"></i>On hand</span><span id="lot-view-on-hand" class="fw-semibold"><?= fmt_qty_html($lot['qty_on_hand'], $lot['base_unit_code'], 1, $kind) ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-package"></i>On hand</span><span id="lot-view-on-hand" class="fw-semibold"><?= fmt_stock_qty_html($lot['qty_on_hand'], $lot['base_unit_code'], $lot['stock_unit_code'] ?? null, 1, $kind) ?></span></div>
                         <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-truck"></i>Supplier</span><span id="lot-view-supplier"><?= e($lot['supplier_name'] ?? '—') ?><?= $lot['supplier_lot_number'] ? ' <small class="text-muted">(' . e($lot['supplier_lot_number']) . ')</small>' : '' ?></span></div>
                         <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-calendar"></i>Received</span><span id="lot-view-received-on"><?= e(format_date($lot['received_on'] ?? $lot['produced_on'])) ?></span></div>
                     </div>
@@ -49,9 +49,9 @@ $actions = nav_button('lot-view-edit-btn', '/lots/' . $id . '/edit', 'Edit', 'fe
                                     <tr id="lot-balance-row-<?= e($balance['location_id']) ?>">
                                         <td><?= e($balance['location_name']) ?></td>
                                         <td><?= badge(humanize($balance['tax_state']), $balance['tax_state'] === 'bonded' ? 'info' : 'warning') ?></td>
-                                        <td class="fw-semibold"><?= fmt_qty_html($balance['qty_on_hand'], $lot['base_unit_code'], 1, $kind) ?></td>
-                                        <td><?= fmt_qty_html($balance['qty_allocated'], $lot['base_unit_code'], 1, $kind) ?></td>
-                                        <td><?= fmt_qty_html($balance['qty_available'], $lot['base_unit_code'], 1, $kind) ?></td>
+                                        <td class="fw-semibold"><?= fmt_stock_qty_html($balance['qty_on_hand'], $lot['base_unit_code'], $lot['stock_unit_code'] ?? null, 1, $kind) ?></td>
+                                        <td><?= fmt_stock_qty_html($balance['qty_allocated'], $lot['base_unit_code'], $lot['stock_unit_code'] ?? null, 1, $kind) ?></td>
+                                        <td><?= fmt_stock_qty_html($balance['qty_available'], $lot['base_unit_code'], $lot['stock_unit_code'] ?? null, 1, $kind) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 <?php if ($balances === []): ?><tr><td colspan="5" class="text-center text-muted py-4">No stock left in this lot.</td></tr><?php endif; ?>
@@ -80,7 +80,7 @@ $actions = nav_button('lot-view-edit-btn', '/lots/' . $id . '/edit', 'Edit', 'fe
                                         <td id="lot-movement-row-<?= e($mid) ?>-occurred"><?= e(format_datetime($movement['occurred_at'])) ?></td>
                                         <td id="lot-movement-row-<?= e($mid) ?>-type"><?= badge(INVENTORY_TXN_TYPES[$movement['txn_type']] ?? humanize($movement['txn_type']), INVENTORY_TXN_COLORS[$movement['txn_type']] ?? 'secondary') ?></td>
                                         <td id="lot-movement-row-<?= e($mid) ?>-location"><?= e($movement['location_name']) ?></td>
-                                        <td id="lot-movement-row-<?= e($mid) ?>-qty" class="fw-semibold <?= $qty < 0 ? 'text-danger' : '' ?>"><?= $qty > 0 ? '+' : '' ?><?= fmt_qty_html($qty, $movement['base_unit_code'], 1, $kind) ?></td>
+                                        <td id="lot-movement-row-<?= e($mid) ?>-qty" class="fw-semibold <?= $qty < 0 ? 'text-danger' : '' ?>"><?= $qty > 0 ? '+' : '' ?><?= fmt_stock_qty_html($qty, $movement['base_unit_code'], $lot['stock_unit_code'] ?? null, 1, $kind) ?></td>
                                         <td id="lot-movement-row-<?= e($mid) ?>-reason"><?= e($movement['reason_code'] ?? '') ?></td>
                                         <td id="lot-movement-row-<?= e($mid) ?>-reference"><?php if ($refUrl): ?><a <?= nav_attrs($refUrl) ?>><?= e($refLabel) ?></a><?php else: ?><?= e($refLabel) ?><?php endif; ?></td>
                                         <td id="lot-movement-row-<?= e($mid) ?>-actor"><?= e($movement['actor_name'] ?? '') ?></td>

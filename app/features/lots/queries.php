@@ -12,7 +12,7 @@ const LOT_ATTRIBUTE_KEYS = [
 const RELEASE_BASES = ['coa' => 'Certificate of analysis', 'inspection' => 'Inspection', 'readings' => 'Readings', 'sensory' => 'Sensory', 'override' => 'Override', 'other' => 'Other'];
 
 const LOT_COLUMNS = <<<'SQL'
-    l.id, l.lot_number, l.item_id, i.code AS item_code, i.name AS item_name, i.item_class, i.base_unit_code,
+    l.id, l.lot_number, l.item_id, i.code AS item_code, i.name AS item_name, i.item_class, i.base_unit_code, i.stock_unit_code,
     l.premises_id, l.supplier_lot_number, l.supplier_id, s.name AS supplier_name, l.received_on, l.produced_on, l.expires_on,
     l.quality_status, l.unit_cost_base, l.source_kind, l.source_id, l.notes, l.created_at, l.updated_at,
     (l.expires_on IS NOT NULL AND l.expires_on < current_date + 30) AS expiring_soon,

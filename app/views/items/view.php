@@ -19,6 +19,7 @@ $tabs = ['overview' => 'Overview', 'units' => 'Alternate units', 'suppliers' => 
                         </div>
                         <div class="hstack gap-2" id="item-view-class"><span class="text-muted fw-medium hstack gap-2"><i class="feather-tag"></i>Class</span><?= badge($classes[$item['item_class']] ?? $item['item_class'], 'info') ?></div>
                         <div class="hstack gap-2" id="item-view-base-unit"><span class="text-muted fw-medium hstack gap-2"><i class="feather-layers"></i>Base unit</span><span><?= e($base) ?></span></div>
+                        <?php if (!empty($item['stock_unit_code'])): ?><div class="hstack gap-2" id="item-view-stock-unit"><span class="text-muted fw-medium hstack gap-2"><i class="feather-package"></i>Stock unit</span><span><?= e($item['stock_unit_code']) ?></span></div><?php endif; ?>
                         <div class="hstack gap-2" id="item-view-receipt-status"><span class="text-muted fw-medium hstack gap-2"><i class="feather-inbox"></i>Receipt status</span><?= status_badge($item['default_receipt_status']) ?></div>
                         <div class="hstack gap-2" id="item-view-status"><span class="text-muted fw-medium hstack gap-2"><i class="feather-activity"></i>Status</span><?= status_badge($item['active'] ? 'active' : 'inactive') ?></div>
                     </div>
@@ -61,10 +62,10 @@ $tabs = ['overview' => 'Overview', 'units' => 'Alternate units', 'suppliers' => 
                     <div class="tab-pane fade" id="item-view-pane-stock" role="tabpanel">
                         <?php if ($stock !== null): ?>
                         <div class="p-4 border-bottom hstack gap-4 flex-wrap" id="item-view-stock-summary">
-                            <span id="item-view-stock-on-hand"><span class="text-muted">On hand</span> <span class="fw-semibold"><?= fmt_qty_html($stock['qty_on_hand'], $base, 1, $kind) ?></span></span>
-                            <span id="item-view-stock-allocated"><span class="text-muted">Allocated</span> <span class="fw-semibold"><?= fmt_qty_html($stock['qty_allocated'], $base, 1, $kind) ?></span></span>
-                            <span id="item-view-stock-available"><span class="text-muted">Available</span> <span class="fw-semibold"><?= fmt_qty_html($stock['qty_available'], $base, 1, $kind) ?></span></span>
-                            <span id="item-view-stock-on-order"><span class="text-muted">On order</span> <span class="fw-semibold"><?= fmt_qty_html($stock['qty_on_order'], $base, 1, $kind) ?></span></span>
+                            <span id="item-view-stock-on-hand"><span class="text-muted">On hand</span> <span class="fw-semibold"><?= fmt_stock_qty_html($stock['qty_on_hand'], $base, $item['stock_unit_code'] ?? null, 1, $kind) ?></span></span>
+                            <span id="item-view-stock-allocated"><span class="text-muted">Allocated</span> <span class="fw-semibold"><?= fmt_stock_qty_html($stock['qty_allocated'], $base, $item['stock_unit_code'] ?? null, 1, $kind) ?></span></span>
+                            <span id="item-view-stock-available"><span class="text-muted">Available</span> <span class="fw-semibold"><?= fmt_stock_qty_html($stock['qty_available'], $base, $item['stock_unit_code'] ?? null, 1, $kind) ?></span></span>
+                            <span id="item-view-stock-on-order"><span class="text-muted">On order</span> <span class="fw-semibold"><?= fmt_stock_qty_html($stock['qty_on_order'], $base, $item['stock_unit_code'] ?? null, 1, $kind) ?></span></span>
                             <?php if ($stock['below_reorder_point']): ?><?= badge('Below reorder point', 'warning', 'item-view-stock-reorder-flag') ?><?php endif; ?>
                         </div>
                         <?php endif; ?>
@@ -76,9 +77,9 @@ $tabs = ['overview' => 'Overview', 'units' => 'Alternate units', 'suppliers' => 
                                     <tr id="item-stock-row-<?= e($bkey) ?>">
                                         <td id="item-stock-row-<?= e($bkey) ?>-lot"><a <?= nav_attrs('/lots/' . (int) $balance['lot_id']) ?>><?= status_dot(status_color($balance['quality_status'])) ?><?= e($balance['lot_number']) ?></a></td>
                                         <td id="item-stock-row-<?= e($bkey) ?>-location"><?= e($balance['location_name']) ?> <small class="text-muted"><?= e(humanize($balance['tax_state'])) ?></small></td>
-                                        <td id="item-stock-row-<?= e($bkey) ?>-on-hand" class="fw-semibold"><?= fmt_qty_html($balance['qty_on_hand'], $base, 1, $kind) ?></td>
-                                        <td id="item-stock-row-<?= e($bkey) ?>-allocated"><?= fmt_qty_html($balance['qty_allocated'], $base, 1, $kind) ?></td>
-                                        <td id="item-stock-row-<?= e($bkey) ?>-available"><?= fmt_qty_html($balance['qty_available'], $base, 1, $kind) ?></td>
+                                        <td id="item-stock-row-<?= e($bkey) ?>-on-hand" class="fw-semibold"><?= fmt_stock_qty_html($balance['qty_on_hand'], $base, $item['stock_unit_code'] ?? null, 1, $kind) ?></td>
+                                        <td id="item-stock-row-<?= e($bkey) ?>-allocated"><?= fmt_stock_qty_html($balance['qty_allocated'], $base, $item['stock_unit_code'] ?? null, 1, $kind) ?></td>
+                                        <td id="item-stock-row-<?= e($bkey) ?>-available"><?= fmt_stock_qty_html($balance['qty_available'], $base, $item['stock_unit_code'] ?? null, 1, $kind) ?></td>
                                         <td id="item-stock-row-<?= e($bkey) ?>-expires"><?= e(format_date($balance['expires_on'])) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
