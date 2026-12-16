@@ -24,7 +24,7 @@ $appName = (string) config('app.name', 'Cidery');
         <div class="navbar-wrapper">
             <div class="m-header">
                 <a href="/" class="b-brand" id="sidenav-brand">
-                    <img src="/assets/images/logo-full.png?v=20261216" alt="<?= e($appName) ?>" class="logo logo-lg" />
+                    <img src="/assets/images/logo-full.png?v=20261216b" alt="<?= e($appName) ?>" class="logo logo-lg" />
                     <img src="/assets/images/logo-abbr.png?v=20261216" alt="<?= e($appName) ?>" class="logo logo-sm" />
                 </a>
             </div>
