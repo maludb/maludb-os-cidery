@@ -4,8 +4,13 @@ $isEdit = $id !== null;
 $title = $isEdit ? 'Edit ' . ($order['number'] ?? 'Purchase Order') : 'Add Purchase Order';
 $cancelUrl = $isEdit ? '/purchase-orders/' . $id : '/purchase-orders/';
 $p = 'purchase-order-form';
+// Two ways to save: as a draft, or approved in the same step (open for receiving at once). The approving button
+// carries approve=1 as the submitter; html/purchase-orders/save.php reads it.
+$actions = '<a id="purchase-order-form-cancel-btn" class="btn btn-light-brand" ' . nav_attrs($cancelUrl) . '><i class="feather-x me-2"></i><span>Cancel</span></a>'
+    . '<button type="submit" form="purchase-order-form" id="purchase-order-form-save-btn" class="btn btn-light-brand"><i class="feather-save me-2"></i><span>Save as Draft</span></button>'
+    . '<button type="submit" form="purchase-order-form" name="approve" value="1" id="purchase-order-form-approve-btn" class="btn btn-primary"><i class="feather-check-circle me-2"></i><span>Save and Approve</span></button>';
 ?>
-<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'purchase-order-form', 'crumbs' => ['Purchasing' => null, 'Purchase Orders' => '/purchase-orders/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions('purchase-order-form', $cancelUrl, 'Save Order')]) ?>
+<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'purchase-order-form', 'crumbs' => ['Purchasing' => null, 'Purchase Orders' => '/purchase-orders/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="purchase-order-form-content">
     <form id="purchase-order-form" method="post" action="/purchase-orders/save" hx-post="/purchase-orders/save" hx-target="#page-content" hx-swap="innerHTML">
         <?= csrf_field() ?>

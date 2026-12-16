@@ -6,8 +6,13 @@ $cancelUrl = $isEdit ? '/receipts/' . $id : '/receipts/';
 $p = 'receipt-form';
 $receivedAt = $receipt['received_at'] ?? (new DateTimeImmutable('now', new DateTimeZone((string) config('app.timezone'))))->format('Y-m-d\TH:i');
 $receivedAt = substr(str_replace(' ', 'T', (string) $receivedAt), 0, 16);
+// Receiving is one step: Save and Receive posts the receipt (lots and stock) as it saves. A draft is the exception,
+// for a delivery still being counted. The receiving button carries receive=1 as the submitter (html/receipts/save.php).
+$actions = '<a id="receipt-form-cancel-btn" class="btn btn-light-brand" ' . nav_attrs($cancelUrl) . '><i class="feather-x me-2"></i><span>Cancel</span></a>'
+    . '<button type="submit" form="receipt-form" id="receipt-form-save-btn" class="btn btn-light-brand"><i class="feather-save me-2"></i><span>Save as Draft</span></button>'
+    . '<button type="submit" form="receipt-form" name="receive" value="1" id="receipt-form-receive-btn" class="btn btn-primary"><i class="feather-check-circle me-2"></i><span>Save and Receive</span></button>';
 ?>
-<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'receipt-form', 'crumbs' => ['Receiving' => null, 'Receipts' => '/receipts/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => form_actions('receipt-form', $cancelUrl, 'Save Receipt')]) ?>
+<?= view('shared/page-header.php', ['title' => $title, 'screen' => 'receipt-form', 'crumbs' => ['Receiving' => null, 'Receipts' => '/receipts/', $isEdit ? 'Edit' : 'Add' => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="receipt-form-content">
     <form id="receipt-form" method="post" action="/receipts/save" hx-post="/receipts/save" hx-target="#page-content" hx-swap="innerHTML">
         <?= csrf_field() ?>

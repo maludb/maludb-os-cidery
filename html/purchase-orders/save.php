@@ -12,6 +12,7 @@ $user = require_right('purchasing.write');
 $pdo = db();
 
 $id = request_integer('id');
+$approve = post_bool('approve');
 $catalog = purchasing_item_catalog($pdo);
 $suppliers = purchasing_supplier_options($pdo);
 $premises = premises_options($pdo);
@@ -50,8 +51,13 @@ if ($errors === []) {
         replace_purchase_order_lines($pdo, (int) $saved['id'], $lines);
         log_activity($pdo, $id === null ? 'po_created' : 'po_updated', 'purchase_order', (int) $saved['id'], $saved['number'],
             $before === null ? null : array_intersect_key($before, $saved), $saved + ['lines' => array_values($lines)], [], $id === null ? 'purchase-order-add' : 'purchase-order-edit');
+        // Save and Approve: the draft step is skipped — the same approval, by the same person, in the same transaction.
+        if ($approve) {
+            $approved = approve_purchase_order($pdo, (int) $saved['id'], (int) $user['id']);
+            log_activity($pdo, 'po_approved', 'purchase_order', (int) $saved['id'], $saved['number'], ['status' => 'draft'], $approved, ['with_save' => true], $id === null ? 'purchase-order-add' : 'purchase-order-edit');
+        }
         $pdo->commit();
-        flash('success', 'Purchase order ' . $saved['number'] . ' saved.');
+        flash('success', 'Purchase order ' . $saved['number'] . ($approve ? ' saved, approved and open for receiving.' : ' saved as a draft.'));
         hx_trigger('purchaseOrdersChanged');
         hx_location('/purchase-orders/' . $saved['id']);
     } catch (PDOException | RuntimeException $exception) {

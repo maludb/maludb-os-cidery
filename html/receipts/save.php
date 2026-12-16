@@ -12,6 +12,7 @@ $user = require_right('receiving.write');
 $pdo = db();
 
 $id = request_integer('id');
+$receive = post_bool('receive');   // Save and Receive: the draft step is skipped
 $catalog = purchasing_item_catalog($pdo);
 $suppliers = purchasing_supplier_options($pdo);
 $premises = premises_options($pdo);
@@ -82,9 +83,33 @@ if ($errors === []) {
             log_activity($pdo, 'weigh_tag_recorded', 'goods_receipt', (int) $saved['id'], $saved['number'], null, null,
                 ['tags' => count(array_filter($lines, static fn($l) => $l['weigh_tag'] !== null))], $id === null ? 'receipt-add' : 'receipt-edit');
         }
+        // Save and Receive: post in the same transaction, by the same rules as html/receipts/post.php. Anything that
+        // stops the posting (a missing weigh tag, no quantity) rolls the save back too and is shown on the form.
+        $lots = null;
+        if ($receive) {
+            $toPost = find_receipt($pdo, (int) $saved['id'], true);
+            $postLines = find_receipt_lines($pdo, (int) $saved['id']);
+            if (array_filter($postLines, static fn($l) => (float) $l['qty_base'] > 0) === []) {
+                throw new RuntimeException('The receipt has no quantities to receive.');
+            }
+            foreach ($postLines as $line) {
+                if (receipt_needs_weigh_tag($line) && $line['weigh_tag_id'] === null) {
+                    throw new RuntimeException('Line ' . $line['line_no'] . ' (' . $line['item_code'] . ') needs a weigh tag before it can be received.');
+                }
+            }
+            $lots = post_receipt($pdo, $toPost, $postLines, (int) $user['id']);
+            log_activity($pdo, 'receipt_posted', 'goods_receipt', (int) $saved['id'], $saved['number'], ['status' => 'draft'], ['status' => 'posted', 'lots' => $lots],
+                ['purchase_order' => $toPost['po_number'], 'with_save' => true], $id === null ? 'receipt-add' : 'receipt-edit');
+        }
         $pdo->commit();
-        flash('success', 'Receipt ' . $saved['number'] . ' saved as a draft. Post it to create the lots.');
-        hx_trigger('receiptsChanged');
+        if ($lots !== null) {
+            $quarantined = count(array_filter($lots, static fn($l) => $l['quality_status'] !== 'released'));
+            flash('success', 'Receipt ' . $saved['number'] . ' received: ' . count($lots) . ' lot(s) created' . ($quarantined ? ', ' . $quarantined . ' in quarantine until released.' : '.'));
+            hx_trigger('receiptsChanged, lotsChanged, inventoryChanged');
+        } else {
+            flash('success', 'Receipt ' . $saved['number'] . ' saved as a draft. Post it to create the lots.');
+            hx_trigger('receiptsChanged');
+        }
         hx_location('/receipts/' . $saved['id']);
     } catch (PDOException | RuntimeException $exception) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
