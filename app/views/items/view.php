@@ -9,23 +9,23 @@ $tabs = ['overview' => 'Overview', 'units' => 'Alternate units', 'suppliers' => 
 <?= view('shared/page-header.php', ['title' => $item['code'], 'screen' => 'item-view', 'crumbs' => ['Setup' => null, 'Items' => '/items/', $item['code'] => null], 'actionsHtml' => $actions]) ?>
 <div class="main-content" id="item-view-content">
     <div class="row">
-        <div class="col-xxl-4 col-xl-6">
+        <div class="col-12">
             <div class="card" id="item-view-summary">
-                <div class="card-body">
-                    <div class="mb-4">
-                        <span class="fs-14 fw-bold d-block" id="item-view-code"><?= status_dot($item['active'] ? 'success' : 'secondary') ?><?= e($item['code']) ?></span>
-                        <span class="fs-12 fw-normal text-muted d-block" id="item-view-name"><?= e($item['name']) ?></span>
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        <div class="me-auto">
+                            <span class="fs-14 fw-bold d-block" id="item-view-code"><?= status_dot($item['active'] ? 'success' : 'secondary') ?><?= e($item['code']) ?></span>
+                            <span class="fs-12 fw-normal text-muted d-block" id="item-view-name"><?= e($item['name']) ?></span>
+                        </div>
+                        <div class="hstack gap-2" id="item-view-class"><span class="text-muted fw-medium hstack gap-2"><i class="feather-tag"></i>Class</span><?= badge($classes[$item['item_class']] ?? $item['item_class'], 'info') ?></div>
+                        <div class="hstack gap-2" id="item-view-base-unit"><span class="text-muted fw-medium hstack gap-2"><i class="feather-layers"></i>Base unit</span><span><?= e($base) ?></span></div>
+                        <div class="hstack gap-2" id="item-view-receipt-status"><span class="text-muted fw-medium hstack gap-2"><i class="feather-inbox"></i>Receipt status</span><?= status_badge($item['default_receipt_status']) ?></div>
+                        <div class="hstack gap-2" id="item-view-status"><span class="text-muted fw-medium hstack gap-2"><i class="feather-activity"></i>Status</span><?= status_badge($item['active'] ? 'active' : 'inactive') ?></div>
                     </div>
-                    <ul class="list-unstyled mb-0">
-                        <li class="hstack justify-content-between mb-4" id="item-view-class"><span class="text-muted fw-medium hstack gap-3"><i class="feather-tag"></i>Class</span><?= badge($classes[$item['item_class']] ?? $item['item_class'], 'info') ?></li>
-                        <li class="hstack justify-content-between mb-4" id="item-view-base-unit"><span class="text-muted fw-medium hstack gap-3"><i class="feather-layers"></i>Base unit</span><span><?= e($base) ?></span></li>
-                        <li class="hstack justify-content-between mb-4" id="item-view-receipt-status"><span class="text-muted fw-medium hstack gap-3"><i class="feather-inbox"></i>Receipt status</span><?= status_badge($item['default_receipt_status']) ?></li>
-                        <li class="hstack justify-content-between mb-0" id="item-view-status"><span class="text-muted fw-medium hstack gap-3"><i class="feather-activity"></i>Status</span><?= status_badge($item['active'] ? 'active' : 'inactive') ?></li>
-                    </ul>
                 </div>
             </div>
         </div>
-        <div class="col-xxl-8 col-xl-6">
+        <div class="col-xxl-12">
             <div class="card border-top-0" id="item-view-card">
                 <div class="card-header p-0">
                     <ul class="nav nav-tabs flex-wrap w-100 text-center customers-nav-tabs" id="item-view-tabs" role="tablist">
