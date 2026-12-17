@@ -235,7 +235,60 @@ function scale_recipe_lines(PDO $pdo, int $id, float $volumeL): array
     foreach ($version['lines'] as $line) {
         $lines[] = $line + recipe_scale_line($line, (float) $version['target_batch_volume_l'], $volumeL);
     }
+    return recipe_lines_cost_estimate($pdo, $lines);
+}
+
+/**
+ * Adds the cost estimate to scaled recipe lines, from each item's recipe target price (app.items.recipe_target_price, a
+ * price per one recipe unit — recipe_unit_code, else the client display unit): est_price and est_price_unit as entered
+ * on the item, est_cost_at_target and est_cost_scaled = the line's quantity at the version's batch volume and at the
+ * scaled volume times that price. All four are null for an item with no target price. An estimate for setting a recipe
+ * up only: the standard cost snapshotted at activation does not read it.
+ */
+function recipe_lines_cost_estimate(PDO $pdo, array $lines): array
+{
+    if ($lines === []) {
+        return [];
+    }
+    $statement = $pdo->prepare('SELECT id, base_unit_code, item_class, recipe_unit_code, recipe_target_price FROM app.items WHERE id = ANY(:ids::bigint[])');
+    $statement->execute(['ids' => '{' . implode(',', array_unique(array_map(static fn(array $l) => (int) $l['item_id'], $lines))) . '}']);
+    $items = array_column($statement->fetchAll(), null, 'id');
+    $units = unit_table();
+    foreach ($lines as &$line) {
+        $item = $items[(int) $line['item_id']] ?? null;
+        $line += ['est_price' => null, 'est_price_unit' => null, 'est_cost_at_target' => null, 'est_cost_scaled' => null];
+        if ($item === null || $item['recipe_target_price'] === null) {
+            continue;
+        }
+        $base = (string) $item['base_unit_code'];
+        $unit = (string) ($item['recipe_unit_code'] ?? '');
+        if ($unit === '' || !isset($units[$unit], $units[$base]) || $units[$unit]['dimension'] !== $units[$base]['dimension']) {
+            $unit = display_unit($base, $item['item_class'] === 'fruit' ? 'fruit' : 'default');
+        }
+        $perBase = (float) $item['recipe_target_price'] / unit_factor($unit);
+        $line['est_price'] = (float) $item['recipe_target_price'];
+        $line['est_price_unit'] = $unit;
+        $line['est_cost_at_target'] = $line['qty_at_target'] === null ? null : round((float) $line['qty_at_target'] * $perBase, 4);
+        $line['est_cost_scaled'] = $line['qty_scaled'] === null ? null : round((float) $line['qty_scaled'] * $perBase, 4);
+    }
+    unset($line);
     return $lines;
+}
+
+/** Totals of recipe_lines_cost_estimate lines: at_target, scaled, priced (lines with a target price), missing (lines without). */
+function recipe_cost_estimate_totals(array $lines): array
+{
+    $totals = ['at_target' => 0.0, 'scaled' => 0.0, 'priced' => 0, 'missing' => 0];
+    foreach ($lines as $line) {
+        if (($line['est_price'] ?? null) === null) {
+            $totals['missing']++;
+            continue;
+        }
+        $totals['priced']++;
+        $totals['at_target'] += (float) $line['est_cost_at_target'];
+        $totals['scaled'] += (float) $line['est_cost_scaled'];
+    }
+    return $totals;
 }
 
 /** Matches lines and stages of two versions. Compares $other against $current: added = in current only, removed = in other only. */
