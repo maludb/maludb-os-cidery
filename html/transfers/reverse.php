@@ -17,6 +17,7 @@ try {
         throw new RuntimeException($document['number'] . ' is ' . $document['status'] . ' and cannot be reversed.');
     }
     $rows = reverse_document_ledger($pdo, 'transfers', 'transfer', $id, (int) $user['id']);
+    transfer_empty_vessel($pdo, $document, date(DATE_ATOM));   // a transfer into a tank: the volume comes back out of it
     $pdo->prepare("UPDATE app.inventory_transfers SET status = 'cancelled' WHERE id = :id")->execute(['id' => $id]);
     log_activity($pdo, 'transfer_reversed', 'transfer', $id, $document['number'], ['status' => 'posted'], ['status' => 'cancelled', 'reversal_rows' => array_column($rows, 'id'), 'group_id' => $rows[0]['group_id'] ?? null], [], 'transfer-view');
     $pdo->commit();

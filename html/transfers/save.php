@@ -17,6 +17,7 @@ $transfer = [
     'id' => $id,
     'from_location_id' => request_integer('from_location_id'),
     'to_location_id' => request_integer('to_location_id'),
+    'to_vessel_id' => request_integer('to_vessel_id'),
     'transferred_at' => $transferredRaw,
     'notes' => request_string('notes', 2000),
 ];
@@ -38,6 +39,11 @@ $rawLines = is_array($_POST['lines'] ?? null) ? $_POST['lines'] : [];
 [$lines, $lineErrors] = $from !== null ? validate_transfer_lines($pdo, $rawLines, (int) $transfer['from_location_id']) : [[], []];
 if ($from !== null && $lines === []) { $errors['lines'] = 'Add at least one line.'; }
 if ($lineErrors !== []) { $errors['line_rows'] = 'Fix the highlighted lines.'; }
+// Into tank: a vessel at the destination, one line, a liquid, a tank that is free (checked again, locked, when posting).
+if ($transfer['to_vessel_id'] !== null && $to !== null && $errors === []
+    && ($problem = transfer_into_tank_problem($pdo, $transfer['to_vessel_id'], (int) $transfer['to_location_id'], $lines, false)) !== null) {
+    $errors['to_vessel'] = $problem;
+}
 
 $before = null;
 if ($id !== null) {
@@ -51,8 +57,8 @@ if ($errors === []) {
         $pdo->beginTransaction();
         $at = $transferredAt->format(DATE_ATOM);
         $saved = $id === null
-            ? insert_transfer($pdo, $transfer['from_location_id'], $transfer['to_location_id'], $at, $transfer['notes'] ?: null, (int) $user['id'], $lines)
-            : update_transfer($pdo, $id, $transfer['from_location_id'], $transfer['to_location_id'], $at, $transfer['notes'] ?: null, $lines);
+            ? insert_transfer($pdo, $transfer['from_location_id'], $transfer['to_location_id'], $at, $transfer['notes'] ?: null, (int) $user['id'], $lines, $transfer['to_vessel_id'])
+            : update_transfer($pdo, $id, $transfer['from_location_id'], $transfer['to_location_id'], $at, $transfer['notes'] ?: null, $lines, $transfer['to_vessel_id']);
         $summary = array_map(static fn($l) => ['item_id' => $l['item_id'], 'lot_id' => $l['lot_id'], 'qty_base' => $l['qty_base']], array_values($lines));
         log_activity($pdo, $id === null ? 'transfer_created' : 'transfer_updated', 'transfer', (int) $saved['id'], $saved['number'],
             $before === null ? null : ['from_location_id' => $before['from_location_id'], 'to_location_id' => $before['to_location_id'], 'lines' => count($before['lines'])],
@@ -62,12 +68,13 @@ if ($errors === []) {
         $posted = null;
         if (post_bool('post')) {
             $posted = post_transfer($pdo, (int) $saved['id'], (int) $user['id']);
-            log_activity($pdo, 'transfer_posted', 'transfer', (int) $saved['id'], $posted['number'], ['status' => 'draft'], ['status' => 'posted', 'lines' => $posted['lines'], 'group_ids' => $posted['groups']],
+            log_activity($pdo, 'transfer_posted', 'transfer', (int) $saved['id'], $posted['number'], ['status' => 'draft'], ['status' => 'posted', 'lines' => $posted['lines'], 'group_ids' => $posted['groups']] + (isset($posted['vessel']) ? ['into_vessel' => $posted['vessel']] : []),
                 ['with_save' => true], $id === null ? 'transfer-add' : 'transfer-edit');
         }
         $pdo->commit();
         if ($posted !== null) {
-            flash('success', 'Transfer ' . $posted['number'] . ' posted: ' . count($posted['lines']) . ' line(s) moved.');
+            flash('success', 'Transfer ' . $posted['number'] . ' posted: ' . count($posted['lines']) . ' line(s) moved' . (isset($posted['vessel']) ? ' into ' . $posted['vessel'] : '') . '.');
+            foreach ($posted['warnings'] ?? [] as $warning) { flash('warning', $warning); }
             hx_trigger('transfersChanged, inventoryChanged');
         } else {
             flash('success', 'Transfer ' . $saved['number'] . ' saved as a draft. Post it to move the stock.');
@@ -86,4 +93,5 @@ http_response_code(422);
 render_screen($id ? 'Edit ' . $transfer['number'] : 'Add Transfer', $id ? 'transfer-edit' : 'transfer-add', view('transfers/partials/form.php', [
     'transfer' => $transfer, 'lines' => $lines, 'errors' => $errors, 'lineErrors' => $lineErrors, 'locations' => $locations,
     'itemOptions' => $fromId ? inventory_items_at_location($pdo, $fromId) : [],
+    'vesselOptions' => transfer_vessel_options($pdo, $to !== null ? (int) $transfer['to_location_id'] : null),
 ]), 'transfer', $id);

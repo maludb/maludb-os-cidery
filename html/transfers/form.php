@@ -46,4 +46,5 @@ $itemOptions = $fromId ? inventory_items_at_location($pdo, $fromId) : [];
 log_screen_entered($screen, 'transfer', $id, $transfer['number'] ?? null);
 render_screen($id ? 'Edit ' . $transfer['number'] : 'Add Transfer', $screen, view('transfers/partials/form.php', [
     'transfer' => $transfer, 'lines' => $lines, 'errors' => [], 'lineErrors' => [], 'locations' => $locations, 'itemOptions' => $itemOptions,
+    'vesselOptions' => transfer_vessel_options($pdo, isset($transfer['to_location_id']) ? (int) $transfer['to_location_id'] : null),
 ]), 'transfer', $id);

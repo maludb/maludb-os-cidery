@@ -1,4 +1,4 @@
-<?php /** @var array $transfer  @var array $lines  @var array $errors  @var array $lineErrors  @var array $locations  @var array $itemOptions */
+<?php /** @var array $transfer  @var array $lines  @var array $errors  @var array $lineErrors  @var array $locations  @var array $itemOptions  @var array $vesselOptions */
 $id = $transfer['id'] ?? null;
 $isEdit = $id !== null;
 $title = $isEdit ? 'Edit ' . ($transfer['number'] ?? 'Transfer') : 'Add Transfer';
@@ -26,6 +26,7 @@ $transferredAt = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', (string) $trans
                         'extra' => ' hx-get="/transfers/destinations" hx-trigger="change" hx-target="#transfer-form-field-to-location-row" hx-swap="outerHTML" hx-include="#transfer-form-field-to-location"',
                     ]) ?>
                     <?= view('transfers/partials/to-select.php', ['toOptions' => $toOptions, 'selected' => $transfer['to_location_id'] ?? '', 'errors' => $errors, 'hasFrom' => $from !== null]) ?>
+                    <?= view('transfers/partials/vessel-select.php', ['vesselOptions' => $vesselOptions ?? [], 'selected' => $transfer['to_vessel_id'] ?? '', 'errors' => $errors]) ?>
                     <?= form_input($p, 'transferred_at', 'Transferred at', $transferredAt, $errors, ['type' => 'datetime-local', 'icon' => 'feather-clock', 'required' => true]) ?>
                     <?= form_textarea($p, 'notes', 'Notes', $transfer['notes'] ?? '', $errors, ['last' => true]) ?>
                 </div>
