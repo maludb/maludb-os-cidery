@@ -57,6 +57,7 @@ $removalTable = static function (array $rows, string $key, string $empty): strin
                         <li class="hstack justify-content-between mb-4"><span class="text-muted fw-medium hstack gap-3"><i class="feather-phone"></i>Phone</span><span id="customer-view-phone"><?= e($customer['phone'] ?: '—') ?></span></li>
                         <li class="hstack justify-content-between mb-0"><span class="text-muted fw-medium hstack gap-3"><i class="feather-disc"></i>Kegs out</span><span id="customer-view-kegs-out" class="fw-semibold"><?= e($customer['kegs_out']) ?></span></li>
                     </ul>
+                    <?php if (gl_enabled()): ?><div class="mt-4 d-flex justify-content-between"><?= gl_party_fact('customer', $customer, $canEdit) ?></div><?php endif; ?>
                     <?php if ($customer['address']): ?><p class="mt-4 mb-0 fs-12" id="customer-view-address"><?= nl2br(e($customer['address'])) ?></p><?php endif; ?>
                     <?php if ($customer['notes']): ?><p class="mt-4 mb-0 text-muted fs-12" id="customer-view-notes"><?= e($customer['notes']) ?></p><?php endif; ?>
                 </div>

@@ -36,6 +36,7 @@ if ($errors === []) {
         log_activity($pdo, $id === null ? 'supplier_created' : 'supplier_updated', 'supplier', (int) $supplier['id'], $supplier['name'],
             $before, $supplier, [], $id === null ? 'supplier-add' : 'supplier-edit');
         $pdo->commit();
+        gl_sync_party($pdo, 'supplier', (int) $supplier['id']);          // the ledger's vendor follows; a ledger that is down never stops the save
         flash('success', 'Supplier "' . $supplier['name'] . '" saved.');
         hx_trigger('supplierChanged');
         hx_location('/suppliers/' . $supplier['id']);

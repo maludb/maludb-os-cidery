@@ -43,6 +43,7 @@ if ($errors === []) {
             $input['email'] ?: null, $input['phone'] ?: null, null, null, true);
         log_activity($pdo, 'customer_created', 'customer', (int) $customer['id'], $customer['name'], null, $customer, ['from' => $prefix], $prefix === 'order-form' ? 'order-add' : 'standing-order-add');
         $pdo->commit();
+        gl_sync_party($pdo, 'customer', (int) $customer['id']);
         $selected = (int) $customer['id'];
         $newCustomer = null;
         if ($withDestination) {

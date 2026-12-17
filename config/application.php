@@ -91,6 +91,7 @@ $envMap = [
     'OS_ENABLED' => 'os.enabled', 'APP_KEY' => 'os.app_key', 'OS_INTERNAL_URL' => 'os.internal_url', 'OS_LAUNCHER_URL' => 'os.launcher_url',
     'OS_APPLICATION_TOKEN' => 'os.application_token', 'ACTIONS_RELAY_KEY' => 'os.actions_relay_key',
     'MALUDB_API_URL' => 'os.maludb_api_url', 'MALUDB_API_TOKEN' => 'os.maludb_api_token',
+    'GL_API_URL' => 'gl.api_url', 'GL_API_TOKEN' => 'gl.api_token',          // the General Ledger's application API (app/gl.php); both empty = no ledger
 ];
 $fromEnv = [];
 foreach ($envMap as $envKey => $path) {

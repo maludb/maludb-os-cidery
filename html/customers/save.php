@@ -42,6 +42,7 @@ if ($errors === []) {
         log_activity($pdo, $id === null ? 'customer_created' : 'customer_updated', 'customer', (int) $customer['id'], $customer['name'],
             $before === null ? null : array_intersect_key($before, $customer), $customer, [], $id === null ? 'customer-add' : 'customer-edit');
         $pdo->commit();
+        gl_sync_party($pdo, 'customer', (int) $customer['id']);          // the ledger's customer follows; a ledger that is down never stops the save
         flash('success', 'Customer "' . $customer['name'] . '" saved.');
         hx_trigger('customersChanged');
         hx_location('/customers/' . (int) $customer['id']);

@@ -17,6 +17,7 @@ try {
     log_activity($pdo, $deleted ? 'customer_deleted' : 'customer_updated', 'customer', $id, $customer['name'], $customer, $deleted ? null : ['active' => false],
         ['reason' => $deleted ? 'deleted, no history' : 'has history (' . history_summary($history) . '), deactivated'], 'customer-view');
     $pdo->commit();
+    $deleted ? gl_archive_deleted_party('customer', $id) : gl_sync_party($pdo, 'customer', $id);
     flash('success', $deleted ? 'Customer "' . $customer['name'] . '" deleted.' : '"' . $customer['name'] . '" has history (' . history_summary($history) . '), so it was deactivated instead of deleted.');
     hx_trigger('customersChanged');
     hx_location($deleted ? '/customers/' : '/customers/' . $id);

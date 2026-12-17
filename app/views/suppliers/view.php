@@ -25,6 +25,7 @@ $tabs = ['overview' => 'Overview', 'contacts' => 'Contacts', 'items' => 'Items',
                         <div class="hstack gap-2" id="supplier-view-email"><span class="text-muted fw-medium hstack gap-2"><i class="feather-mail"></i>Email</span><span><?= e($supplier['email']) ?></span></div>
                         <div class="hstack gap-2" id="supplier-view-phone"><span class="text-muted fw-medium hstack gap-2"><i class="feather-phone"></i>Phone</span><span><?= e($supplier['phone']) ?></span></div>
                         <div class="hstack gap-2" id="supplier-view-status"><span class="text-muted fw-medium hstack gap-2"><i class="feather-activity"></i>Status</span><?= status_badge($supplier['active'] ? 'active' : 'inactive') ?></div>
+                        <?= gl_party_fact('supplier', $supplier, $canEdit) ?>
                     </div>
                 </div>
             </div>

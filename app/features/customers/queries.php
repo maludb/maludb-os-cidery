@@ -11,7 +11,7 @@ const CUSTOMER_DESTINATIONS = [
     'tax_paid_sale' => 'Tax-paid sale', 'taproom_transfer' => 'Taproom transfer', 'in_bond_transfer' => 'In-bond transfer', 'export' => 'Export',
 ];
 const CUSTOMER_SORTS = ['name' => 'c.name', 'kind' => 'c.kind', 'created_at' => 'c.created_at'];
-const CUSTOMER_COLUMNS = 'c.id, c.name, c.kind, c.default_destination, c.permit_number, c.contact_name, c.email, c.phone, c.address, c.notes, c.active, c.created_at, c.updated_at';
+const CUSTOMER_COLUMNS = 'c.id, c.name, c.kind, c.default_destination, c.permit_number, c.contact_name, c.email, c.phone, c.address, c.notes, c.active, c.created_at, c.updated_at, c.gl_customer_id, c.gl_synced_at, c.gl_sync_error';
 
 function find_customers(PDO $pdo, string $search = '', string $sort = 'name', int $page = 1): array
 {

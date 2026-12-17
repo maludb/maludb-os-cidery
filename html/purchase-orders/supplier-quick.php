@@ -34,6 +34,7 @@ if ($errors === []) {
         $supplier = insert_supplier($pdo, $input['name'], $input['kind'], $input['contact_name'] ?: null, $input['email'] ?: null, $input['phone'] ?: null, null, null, true);
         log_activity($pdo, 'supplier_created', 'supplier', (int) $supplier['id'], $supplier['name'], null, $supplier, ['from' => 'purchase order form'], 'purchase-order-add');
         $pdo->commit();
+        gl_sync_party($pdo, 'supplier', (int) $supplier['id']);
         $selected = (int) $supplier['id'];
         $newSupplier = null;
         hx_trigger('suppliersChanged');

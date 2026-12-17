@@ -17,6 +17,7 @@ try {
     log_activity($pdo, $deleted ? 'supplier_deleted' : 'supplier_updated', 'supplier', $id, $supplier['name'], $supplier, $deleted ? null : ['active' => false],
         ['reason' => $deleted ? 'deleted, no history' : 'has history (' . history_summary($history) . '), deactivated'], 'supplier-view');
     $pdo->commit();
+    $deleted ? gl_archive_deleted_party('supplier', $id) : gl_sync_party($pdo, 'supplier', $id);
     flash('success', $deleted ? 'Supplier "' . $supplier['name'] . '" deleted.' : '"' . $supplier['name'] . '" has history (' . history_summary($history) . '), so it was deactivated instead of deleted.');
     hx_trigger('suppliersChanged');
     hx_location($deleted ? '/suppliers/' : '/suppliers/' . $id);
