@@ -20,7 +20,9 @@ $yeast = $yeastLots[(int) ($batch['yeast_lot_id'] ?? 0)] ?? null;
                     </div>
                     <?= form_select($p, 'vessel', 'Vessel', $vessels, $batch['vessel_id'] ?? '', $errors, ['name' => 'vessel_id', 'required' => true, 'blank' => 'Choose the vessel the batch lives in', 'help' => 'An occupied vessel can be used only when it holds one of the juice lots below, pitched in full.']) ?>
                     <?= form_select($p, 'yeast_lot', 'Yeast lot', array_map(static fn($l) => $l['label'], $yeastLots), $batch['yeast_lot_id'] ?? '', $errors, ['name' => 'yeast_lot_id', 'required' => true, 'blank' => $yeastLots === [] ? 'No released yeast lots with stock' : 'Choose a yeast lot']) ?>
-                    <?= form_input($p, 'yeast_qty', 'Yeast quantity', $batch['yeast_qty'] ?? '', $errors, ['type' => 'number', 'step' => 'any', 'min' => '0', 'required' => true, 'icon' => 'feather-hash', 'suffix' => $yeast['base_unit_code'] ?? 'base unit', 'help' => 'In the yeast item\'s base unit.']) ?>
+                    <div id="batch-form-yeast-qty-slot" hx-get="/batches/yeast-qty" hx-trigger="change from:#batch-form-field-yeast-lot, change from:#batch-form-product-slot" hx-include="[name='yeast_lot_id'], [name='production_order_id'], [name='recipe_version_id'], [name='yeast_qty']" hx-target="this" hx-swap="innerHTML">
+                        <?= view('batches/partials/yeast-qty.php', ['qty' => $batch['yeast_qty'] ?? '', 'unit' => $yeast['base_unit_code'] ?? null, 'errors' => $errors]) ?>
+                    </div>
                     <?= form_input($p, 'started_at', 'Pitched at', $batch['started_at'] ?? batches_datetime_local(), $errors, ['type' => 'datetime-local', 'icon' => 'feather-clock', 'required' => true]) ?>
                     <?= form_textarea($p, 'notes', 'Notes', $batch['notes'] ?? '', $errors, ['last' => true]) ?>
                 </div>
@@ -30,6 +32,9 @@ $yeast = $yeastLots[(int) ($batch['yeast_lot_id'] ?? 0)] ?? null;
                     <h5 class="card-title">Juice lots</h5>
                     <button type="button" class="btn btn-sm btn-light-brand" id="batch-form-add-juice-btn"
                             hx-get="/batches/juice-lot-options" hx-target="#batch-form-juice" hx-swap="beforeend" hx-vals='js:{n: "n" + Date.now()}'><i class="feather-plus me-1"></i>Add juice lot</button>
+                </div>
+                <div class="card-body pb-0" id="batch-form-juice-required" hx-get="/batches/juice-required" hx-trigger="change from:#batch-form-product-slot" hx-include="[name='production_order_id'], [name='recipe_version_id']" hx-target="this" hx-swap="innerHTML">
+                    <?= view('batches/partials/juice-required.php', ['plan' => batches_planned_juice(db(), isset($batch['production_order_id']) ? (int) $batch['production_order_id'] : null, isset($batch['recipe_version_id']) ? (int) $batch['recipe_version_id'] : null), 'juiceLots' => $juiceLots]) ?>
                 </div>
                 <div class="card-body" id="batch-form-juice">
                     <?php foreach ($juice as $n => $row): ?>

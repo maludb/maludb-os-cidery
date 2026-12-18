@@ -276,6 +276,75 @@ function find_juice_lot_options(PDO $pdo): array
     return $rows;
 }
 
+/**
+ * The juice the plan calls for: one row per juice or intermediate item on the production order's recipe at
+ * the order's planned volume, else on the chosen recipe version at its target batch volume.
+ * ['source' => 'production order WO-…'|'recipe', 'volume_l' => batch volume, 'rows' => [item_id => [item_code, item_name, required_l]]]; null when neither is chosen.
+ */
+function batches_planned_juice(PDO $pdo, ?int $orderId, ?int $recipeVersionId): ?array
+{
+    $plan = null;
+    if ($orderId !== null) {
+        $statement = $pdo->prepare('SELECT po.number, po.recipe_version_id, po.planned_volume_l FROM app.production_orders po WHERE po.id = :id');
+        $statement->execute(['id' => $orderId]);
+        $order = $statement->fetch();
+        if ($order !== false) {
+            $plan = ['source' => 'production order ' . $order['number'], 'volume_l' => (float) $order['planned_volume_l'], 'recipe' => (int) $order['recipe_version_id']];
+        }
+    }
+    if ($plan === null && $recipeVersionId !== null) {
+        $statement = $pdo->prepare('SELECT target_batch_volume_l FROM app.recipe_versions WHERE id = :id');
+        $statement->execute(['id' => $recipeVersionId]);
+        $volume = $statement->fetchColumn();
+        if ($volume !== false) {
+            $plan = ['source' => 'recipe', 'volume_l' => (float) $volume, 'recipe' => $recipeVersionId];
+        }
+    }
+    if ($plan === null) {
+        return null;
+    }
+    $statement = $pdo->prepare("SELECT rl.item_id, i.code AS item_code, i.name AS item_name, sum(COALESCE(rl.qty_per_batch_base, rl.qty_per_l * :volume)) AS required_l
+        FROM app.recipe_lines rl JOIN app.items i ON i.id = rl.item_id
+        WHERE rl.recipe_version_id = :rv AND i.item_class IN ('juice', 'intermediate') AND i.base_unit_code = 'L'
+        GROUP BY rl.item_id, i.code, i.name ORDER BY min(rl.seq)");
+    $statement->execute(['rv' => $plan['recipe'], 'volume' => $plan['volume_l']]);
+    $plan['rows'] = [];
+    foreach ($statement->fetchAll() as $row) {
+        $plan['rows'][(int) $row['item_id']] = $row;
+    }
+    return $plan;
+}
+
+/**
+ * The yeast quantity the plan calls for, in the item's base unit: the production order's recipe lines for
+ * the item at the order's planned volume, else the chosen recipe version's lines at its target batch volume.
+ * Null when neither names the item.
+ */
+function batches_planned_yeast_qty(PDO $pdo, int $itemId, ?int $orderId, ?int $recipeVersionId): ?float
+{
+    if ($orderId !== null) {
+        $statement = $pdo->prepare('SELECT sum(COALESCE(rl.qty_per_batch_base, rl.qty_per_l * po.planned_volume_l))
+            FROM app.production_orders po JOIN app.recipe_lines rl ON rl.recipe_version_id = po.recipe_version_id
+            WHERE po.id = :order AND rl.item_id = :item');
+        $statement->execute(['order' => $orderId, 'item' => $itemId]);
+        $qty = $statement->fetchColumn();
+        if ($qty !== null && $qty !== false) {
+            return (float) $qty;
+        }
+    }
+    if ($recipeVersionId !== null) {
+        $statement = $pdo->prepare('SELECT sum(COALESCE(rl.qty_per_batch_base, rl.qty_per_l * rv.target_batch_volume_l))
+            FROM app.recipe_versions rv JOIN app.recipe_lines rl ON rl.recipe_version_id = rv.id
+            WHERE rv.id = :rv AND rl.item_id = :item');
+        $statement->execute(['rv' => $recipeVersionId, 'item' => $itemId]);
+        $qty = $statement->fetchColumn();
+        if ($qty !== null && $qty !== false) {
+            return (float) $qty;
+        }
+    }
+    return null;
+}
+
 /** Released yeast lots with stock: lot_id => row with label "lot · strain · gen N". */
 function find_yeast_lot_options(PDO $pdo): array
 {

@@ -9,7 +9,8 @@ $inv = static fn(string $name) => isset($rowErrors[$name]) ? ' is-invalid' : '';
     <div class="row g-3 align-items-end">
         <div class="col-12 col-md-8">
             <label class="fw-semibold fs-12" for="<?= e($p) ?>-lot-id">Juice lot</label>
-            <select class="form-select<?= $inv('lot_id') ?>" id="<?= e($p) ?>-lot-id" name="<?= e($base) ?>[lot_id]">
+            <select class="form-select<?= $inv('lot_id') ?>" id="<?= e($p) ?>-lot-id" name="<?= e($base) ?>[lot_id]"
+                    hx-get="/batches/juice-lot-options" hx-trigger="change" hx-target="#<?= e($p) ?>" hx-swap="outerHTML" hx-include="#<?= e($p) ?>, [name='production_order_id'], [name='recipe_version_id']" hx-vals='{"n": "<?= e($n) ?>"}'>
                 <option value=""><?= $juiceLots === [] ? 'No released juice lots' : 'Choose a juice lot' ?></option>
                 <?php foreach ($juiceLots as $lotId => $lot): ?>
                     <option value="<?= e($lotId) ?>"<?= (int) ($row['lot_id'] ?? 0) === (int) $lotId ? ' selected' : '' ?>><?= e($lot['label']) ?></option>
