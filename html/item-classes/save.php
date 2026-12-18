@@ -22,6 +22,8 @@ $input = [
     'recipe_ingredient' => post_bool('recipe_ingredient'),
     'packaging_component' => post_bool('packaging_component'),
     'co_product' => post_bool('co_product'),
+    // A caller that does not send it (the command bar's action) leaves it as it was.
+    'inventory_role' => isset($_POST['inventory_role']) ? request_string('inventory_role', 50) : (string) ($before['inventory_role'] ?? 'inventory_raw_materials'),
     'display_order' => request_string('display_order', 6),
     'active' => post_bool('active'),
     'notes' => request_string('notes', 1000),
@@ -31,13 +33,14 @@ if ($input['code'] === '') { $errors['code'] = 'Code is required.'; }
 elseif (!preg_match(ITEM_CLASS_CODE_PATTERN, $input['code'])) { $errors['code'] = 'Start with a letter; use lowercase letters, digits and underscores, 2 to 30 characters.'; }
 if ($input['name'] === '') { $errors['name'] = 'Name is required.'; }
 if (!in_options($input['kind'], ITEM_CLASS_KINDS)) { $errors['kind'] = 'Choose ingredient, packaging, in-process, product or other.'; }
+if (!isset(inventory_role_options($pdo)[$input['inventory_role']])) { $errors['inventory_role'] = 'Choose the inventory this class is carried in.'; }
 if ($input['display_order'] === '' || !ctype_digit($input['display_order'])) { $errors['display_order'] = 'Display order must be a whole number, 0 or more.'; }
 if ($builtin && !$input['active'] && $before['code'] === 'finished_good') { $errors['active'] = 'Finished good is the Finished product screen and stays active.'; }
 
 if ($errors === []) {
     try {
         $pdo->beginTransaction();
-        $args = [$input['code'], $input['name'], $input['kind'], $input['purchasable'], $input['recipe_ingredient'], $input['packaging_component'], $input['co_product'], (int) $input['display_order'], $input['active'], $input['notes'] ?: null];
+        $args = [$input['code'], $input['name'], $input['kind'], $input['purchasable'], $input['recipe_ingredient'], $input['packaging_component'], $input['co_product'], (int) $input['display_order'], $input['active'], $input['notes'] ?: null, $input['inventory_role']];
         $class = $id === null ? insert_item_class($pdo, ...$args) : update_item_class($pdo, $id, ...$args);
         log_activity($pdo, $id === null ? 'item_class_created' : 'item_class_updated', 'item_class', (int) $class['id'], $class['code'],
             $before, $class, [], $id === null ? 'item-class-add' : 'item-class-edit');

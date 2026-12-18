@@ -35,6 +35,7 @@ require_once __DIR__ . '/activity.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/os.php';
 require_once __DIR__ . '/gl.php';
+require_once __DIR__ . '/accounting.php';
 require_once __DIR__ . '/switcher.php';
 require_once __DIR__ . '/json_mode.php';
 require_once __DIR__ . '/mail.php';

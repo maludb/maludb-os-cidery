@@ -221,7 +221,7 @@ function update_receipt_line_putaway(PDO $pdo, int $lineId, int $locationId): vo
 
 /**
  * Post a draft receipt: lots, weigh-tag attributes, ledger receipts, PO quantities,
- * status. Caller owns the transaction and the activity log row. Returns the lots created.
+ * status, the accounting event. Caller owns the transaction and the activity log row. Returns the lots created.
  */
 function post_receipt(PDO $pdo, array $receipt, array $lines, int $actorId): array
 {
@@ -259,6 +259,7 @@ function post_receipt(PDO $pdo, array $receipt, array $lines, int $actorId): arr
         recompute_purchase_order_status($pdo, (int) $receipt['purchase_order_id']);
     }
     mark_receipt_posted($pdo, (int) $receipt['id'], $actorId);
+    accounting_receipt_event($pdo, (int) $receipt['id'], $actorId);      // the books' side of the receipt, in this transaction (app/accounting.php)
     return $lots;
 }
 

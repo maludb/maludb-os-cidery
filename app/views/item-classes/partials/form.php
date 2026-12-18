@@ -25,6 +25,7 @@ $p = 'item-class-form';
                     <?= form_checkbox($p, 'recipe_ingredient', 'Recipe ingredient', (bool) ($class['recipe_ingredient'] ?? false), ['help' => 'Offered on recipe lines and batch additions.']) ?>
                     <?= form_checkbox($p, 'packaging_component', 'Packaging component', (bool) ($class['packaging_component'] ?? false), ['help' => 'Offered on a packaging configuration\'s bill of materials.']) ?>
                     <?= form_checkbox($p, 'co_product', 'Co-product', (bool) ($class['co_product'] ?? false), ['help' => 'A press run can output these items (pomace and the like), and their lots are offered on dispositions.']) ?>
+                    <?= form_select($p, 'inventory_role', 'Carried in', inventory_role_options(db()), $class['inventory_role'] ?? 'inventory_raw_materials', $errors, ['required' => true, 'help' => 'The inventory the books carry these items in. A receipt of one adds its cost there.']) ?>
                     <?= form_input($p, 'display_order', 'Display order', $class['display_order'] ?? 100, $errors, ['type' => 'number', 'min' => 0, 'step' => 1, 'required' => true, 'icon' => 'feather-list']) ?>
                     <?= form_textarea($p, 'notes', 'Notes', $class['notes'] ?? '', $errors) ?>
                     <?= form_checkbox($p, 'active', 'Active', (bool) ($class['active'] ?? true), ['last' => true, 'help' => 'Inactive classes are hidden when adding items but existing items keep them.']) ?>

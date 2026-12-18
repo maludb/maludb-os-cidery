@@ -11,7 +11,7 @@ GRANT EXECUTE ON FUNCTION app.trace_forward(bigint), app.trace_backward(bigint),
     TO cidery_records_ro;
 -- The records server must never see auth material.
 REVOKE SELECT ON app.users, app.auth_identities, app.totp_recovery_codes, app.login_attempts,
-                 app.one_time_tokens, app.mcp_access_tokens FROM cidery_records_ro;
+                 app.one_time_tokens, app.mcp_access_tokens, app.accounting_tokens FROM cidery_records_ro;
 GRANT SELECT (id, display_name, role, status) ON app.users TO cidery_records_ro;
 
 -- Activity MCP server: the memory schema plus the raw log and user names.

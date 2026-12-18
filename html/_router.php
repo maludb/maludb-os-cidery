@@ -41,6 +41,17 @@ if (isset($fixed[$path])) {
     require $root . '/' . $fixed[$path];
     return;
 }
+// The accounting outbox's API (docs/23-accounting-outbox.md): /api/v1/accounting/{whoami|roles|events[/{id}[/{verb}]]}
+if (preg_match('#^/api/v1/accounting/(whoami|roles|events)(?:/(\d+)(?:/([a-z]+))?)?$#', $path, $m)) {
+    if (isset($m[2]) && $m[1] !== 'events') {
+        http_response_code(404);
+        return;
+    }
+    if (isset($m[2])) { $_GET['id'] = (int) $m[2]; }
+    if (isset($m[3])) { $_GET['verb'] = $m[3]; } else { unset($_GET['verb']); }
+    require $root . '/api/v1/accounting/' . $m[1] . '.php';
+    return;
+}
 if (preg_match('#^/password/reset/([a-f0-9]{64})$#', $path, $m)) {
     $_GET['token'] = $m[1];
     require $root . '/auth/reset-confirm.php';

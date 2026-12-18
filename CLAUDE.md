@@ -34,6 +34,11 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
 - Schema changes are new numbered files in `db/` (never edit an applied one); `db/020_grants.sql` is re-run after
   every file; `deploy/os-provision.sh` applies what is new on the kernel's install, `deploy/provision-client.sh` on a
   standalone client.
+- The books (2026-12-18, `docs/23-accounting-outbox.md`, `db/038`): Cidery names no ledger and no account number. What the company's
+  ledger must hold is an immutable event in `app.accounting_events`, written in the posting's own transaction against account ROLES
+  (`app/accounting.php`; suppliers and customers by trigger); a connector outside this repository reads `/api/v1/accounting/` with an
+  accounting token and posts to whatever ledger the company keeps. A new posting step of `docs/22` gets its `accounting_…_event()`.
+  Proof: `scripts/prove-accounting-outbox.sh`.
 - Secrets: `config/local.php`, `config/services.env`, `config/.env` — all gitignored; nothing in the repository holds a
   credential. The kernel's keys (`ACTION_TOKEN_KEY`, `ACTIONS_RELAY_KEY`, `OS_APPLICATION_TOKEN`) are the installer's to write.
 - The MCP library is `mcp` 2.x (`MCPServer`); the kernel's middleware contract is in `services/common/auth.py`.

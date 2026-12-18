@@ -257,7 +257,7 @@ Role column: the function whose write right the endpoint asks for — the role i
 | `vessel_create` / `vessel_update` | `POST /vessels/save` | name, kind, capacity_gal, location | delete_row / restore_prior | no | processing |
 | `vessel_set_status` | `POST /vessels/{id}/status` | status (empty, cleaning, out_of_service) | restore_prior | no | processing |
 | `item_create` / `item_update` | `POST /items/save` | name, item_class, base_unit, lot_controlled, quarantine_default, reorder_point | delete_row / restore_prior | no | purchasing |
-| `item_class_create` / `item_class_update` | `POST /item-classes/save` | code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, display_order | delete_row / restore_prior | no | purchasing |
+| `item_class_create` / `item_class_update` | `POST /item-classes/save` | code, name, kind, purchasable, recipe_ingredient, packaging_component, co_product, inventory_role?, display_order | delete_row / restore_prior | no | purchasing |
 | `item_class_delete` | `POST /item-classes/{id}/delete` | — (custom classes with no items only; built-in classes cannot be deleted) | none | yes | purchasing |
 | `stage_create` / `stage_update` | `POST /stages/save` | code (new stages only), name, display_order, active | delete_row / restore_prior | no | processing |
 | `stage_delete` | `POST /stages/{id}/delete` | — (a client's own stage that nothing uses; built-in stages cannot be deleted) | none | yes | processing |

@@ -1,7 +1,9 @@
 # 22 — Journal entries Cidery sends to the General Ledger
 
 The standard journal entry each step of the process generates, for the interface to the General Ledger
-(`maludb/maludb-os-gl`, installed at `/srv/apps/gl`). This is the agreed list; nothing here is built yet.
+(`maludb/maludb-os-gl`, installed at `/srv/apps/gl`) or whatever ledger the company keeps. This is the agreed list. How the
+entries leave Cidery — as events against account roles, not these account numbers — is `docs/23-accounting-outbox.md`;
+the receipt's entry is built, the rest are not.
 
 ## Decisions (the owner, 2026-12-17)
 
