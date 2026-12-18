@@ -6,15 +6,15 @@ $scaleLabel = rtrim(rtrim(number_format((float) to_display($scaleL, 'L'), 3), '0
         <table class="table table-hover mb-0" id="recipe-view-lines">
             <thead class="thead-light"><tr><th>#</th><th>Item</th><th>Stage</th><th>Purpose</th><th>Recipe quantity</th><th>At <?= e(fmt_qty($version['target_batch_volume_l'], 'L', 1)) ?></th><th id="recipe-view-scaled-heading">At <?= e($scaleLabel) ?></th><th>Mode</th><th class="text-end">Target price</th><th class="text-end" id="recipe-view-est-cost-heading">Est. cost at <?= e($scaleLabel) ?></th></tr></thead>
             <tbody>
-            <?php foreach ($lines as $line): $lid = (int) $line['id']; $kind = recipe_unit_kind($line['item_class']); ?>
+            <?php foreach ($lines as $line): $lid = (int) $line['id']; $unit = recipe_line_unit($line); ?>
                 <tr id="recipe-line-view-row-<?= e($lid) ?>">
                     <td><?= e($line['seq']) ?></td>
                     <td id="recipe-line-view-row-<?= e($lid) ?>-item"><?= e($line['item_code']) ?> <small class="text-muted"><?= e($line['item_name']) ?></small></td>
                     <td id="recipe-line-view-row-<?= e($lid) ?>-stage"><?= e($line['stage_name']) ?></td>
                     <td id="recipe-line-view-row-<?= e($lid) ?>-purpose"><?= e(RECIPE_PURPOSES[$line['purpose']] ?? $line['purpose']) ?></td>
                     <td id="recipe-line-view-row-<?= e($lid) ?>-qty"><?= e(recipe_line_qty_text($line)) ?> <?= $line['scales'] ? '' : '<small class="text-muted">fixed</small>' ?></td>
-                    <td id="recipe-line-view-row-<?= e($lid) ?>-at-target"><?= fmt_qty_html($line['qty_at_target'], $line['base_unit_code'], 3, $kind) ?></td>
-                    <td id="recipe-line-view-row-<?= e($lid) ?>-scaled" class="fw-semibold"><?= fmt_qty_html($line['qty_scaled'], $line['base_unit_code'], 3, $kind) ?></td>
+                    <td id="recipe-line-view-row-<?= e($lid) ?>-at-target"><?= fmt_qty_in_html($line['qty_at_target'], $unit, $line['base_unit_code']) ?></td>
+                    <td id="recipe-line-view-row-<?= e($lid) ?>-scaled" class="fw-semibold"><?= fmt_qty_in_html($line['qty_scaled'], $unit, $line['base_unit_code']) ?></td>
                     <td id="recipe-line-view-row-<?= e($lid) ?>-mode"><?= e(RECIPE_MODES[$line['consumption_mode']] ?? $line['consumption_mode']) ?></td>
                     <td id="recipe-line-view-row-<?= e($lid) ?>-target-price" class="text-end"><?= ($line['est_price'] ?? null) === null ? '<span class="text-muted">None</span>' : e('$' . rtrim(rtrim(number_format((float) $line['est_price'], 6), '0'), '.') . ' / ' . $line['est_price_unit']) ?></td>
                     <td id="recipe-line-view-row-<?= e($lid) ?>-est-cost" class="text-end fw-semibold"><?= ($line['est_cost_scaled'] ?? null) === null ? '' : e('$' . number_format((float) $line['est_cost_scaled'], 2)) ?></td>

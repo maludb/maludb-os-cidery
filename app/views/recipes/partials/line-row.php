@@ -4,6 +4,8 @@ $p = 'recipe-line-row-' . $n;
 $lineErrors = $lineErrors ?? [];
 $item = $catalog[(int) ($line['item_id'] ?? 0)] ?? null;
 $basis = $line['basis'] ?? 'per_volume';
+$unitOptions = $item === null ? [] : unit_options_for($item['base_unit_code']);
+$unit = $item === null ? '' : (isset($unitOptions[$line['unit_code'] ?? '']) ? (string) $line['unit_code'] : recipe_line_unit($item));
 $field = static fn(string $name) => 'lines[' . $n . '][' . $name . ']';
 $err = static fn(string $name) => isset($lineErrors[$name]) ? '<div class="invalid-feedback d-block">' . e($lineErrors[$name]) . '</div>' : '';
 $inv = static fn(string $name) => isset($lineErrors[$name]) ? ' is-invalid' : '';
@@ -54,11 +56,14 @@ $refresh = 'hx-get="/recipes/line-row" hx-trigger="change" hx-target="#' . e($p)
             </div>
             <?= $err('basis') ?>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-12 col-md-4">
             <label class="fw-semibold fs-12" for="<?= e($p) ?>-qty">Quantity</label>
             <div class="input-group">
                 <input type="number" min="0" step="any" class="form-control<?= $inv('qty') ?>" id="<?= e($p) ?>-qty" name="<?= e($field('qty')) ?>" value="<?= e($line['qty'] ?? '') ?>" />
-                <div class="input-group-text" id="<?= e($p) ?>-unit"><?= e(recipe_qty_unit_label($item, $basis)) ?></div>
+                <select class="form-select flex-grow-0 w-auto" id="<?= e($p) ?>-unit" name="<?= e($field('unit')) ?>" aria-label="Unit"<?= $item === null ? ' disabled' : '' ?>>
+                    <?php foreach ($unitOptions as $code => $label): ?><option value="<?= e($code) ?>" title="<?= e($label) ?>"<?= $unit === (string) $code ? ' selected' : '' ?>><?= e($code) ?></option><?php endforeach; ?>
+                </select>
+                <?php if ($basis === 'per_volume'): ?><div class="input-group-text" id="<?= e($p) ?>-per">/ <?= e(display_unit('L')) ?></div><?php endif; ?>
             </div><?= $err('qty') ?>
         </div>
         <div class="col-6 col-md-2">
@@ -67,7 +72,7 @@ $refresh = 'hx-get="/recipes/line-row" hx-trigger="change" hx-target="#' . e($p)
                 <?php foreach (RECIPE_MODES as $code => $label): ?><option value="<?= e($code) ?>"<?= ($line['consumption_mode'] ?? 'explicit') === $code ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
             </select><?= $err('mode') ?>
         </div>
-        <div class="col-8 col-md-3">
+        <div class="col-8 col-md-2">
             <label class="fw-semibold fs-12" for="<?= e($p) ?>-notes">Notes</label>
             <input type="text" maxlength="500" class="form-control" id="<?= e($p) ?>-notes" name="<?= e($field('notes')) ?>" value="<?= e($line['notes'] ?? '') ?>" />
         </div>

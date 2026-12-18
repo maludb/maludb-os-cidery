@@ -39,8 +39,8 @@ function find_recipe_version(PDO $pdo, int $id): ?array
     $stages->execute(['id' => $id]);
     $version['stages'] = $stages->fetchAll();
     $lines = $pdo->prepare(<<<'SQL'
-        SELECT rl.id, rl.seq, rl.item_id, rl.stage_code, st.name AS stage_name, rl.purpose, rl.qty_per_batch_base, rl.qty_per_l, rl.consumption_mode, rl.notes,
-               i.code AS item_code, i.name AS item_name, i.item_class, i.base_unit_code, i.consumption_mode AS item_consumption_mode
+        SELECT rl.id, rl.seq, rl.item_id, rl.stage_code, st.name AS stage_name, rl.purpose, rl.qty_per_batch_base, rl.qty_per_l, rl.unit_code, rl.consumption_mode, rl.notes,
+               i.code AS item_code, i.name AS item_name, i.item_class, i.base_unit_code, i.recipe_unit_code, i.consumption_mode AS item_consumption_mode
         FROM app.recipe_lines rl JOIN app.items i ON i.id = rl.item_id JOIN app.stages st ON st.code = rl.stage_code
         WHERE rl.recipe_version_id = :id ORDER BY rl.seq
     SQL);
@@ -53,7 +53,7 @@ function find_recipe_version(PDO $pdo, int $id): ?array
 function recipe_item_catalog(PDO $pdo, array $includeIds = []): array
 {
     $ids = '{' . implode(',', array_map('intval', $includeIds)) . '}';
-    $statement = $pdo->prepare('SELECT id, code, name, base_unit_code, item_class, consumption_mode FROM app.items
+    $statement = $pdo->prepare('SELECT id, code, name, base_unit_code, recipe_unit_code, item_class, consumption_mode FROM app.items
         WHERE item_class = ANY(:classes::text[]) AND (active OR id = ANY(:ids::bigint[])) ORDER BY code');
     require_once __DIR__ . '/../items/queries.php';
     $statement->execute(['classes' => '{' . implode(',', item_classes_where($pdo, 'recipe_ingredient')) . '}', 'ids' => $ids]);
@@ -92,8 +92,8 @@ function insert_recipe_version(PDO $pdo, int $productId, float $targetBatchVolum
         $pdo->prepare('INSERT INTO app.recipe_stages (recipe_version_id, seq, stage_code, expected_loss_pct, expected_duration_days, instructions)
             SELECT :new, seq, stage_code, expected_loss_pct, expected_duration_days, instructions FROM app.recipe_stages WHERE recipe_version_id = :old ORDER BY seq')
             ->execute(['new' => $version['id'], 'old' => $copyFromId]);
-        $pdo->prepare('INSERT INTO app.recipe_lines (recipe_version_id, seq, item_id, stage_code, purpose, qty_per_batch_base, qty_per_l, consumption_mode, notes)
-            SELECT :new, seq, item_id, stage_code, purpose, qty_per_batch_base, qty_per_l, consumption_mode, notes FROM app.recipe_lines WHERE recipe_version_id = :old ORDER BY seq')
+        $pdo->prepare('INSERT INTO app.recipe_lines (recipe_version_id, seq, item_id, stage_code, purpose, qty_per_batch_base, qty_per_l, unit_code, consumption_mode, notes)
+            SELECT :new, seq, item_id, stage_code, purpose, qty_per_batch_base, qty_per_l, unit_code, consumption_mode, notes FROM app.recipe_lines WHERE recipe_version_id = :old ORDER BY seq')
             ->execute(['new' => $version['id'], 'old' => $copyFromId]);
         $version['copied_from'] = $copyFromId;
     }
@@ -129,11 +129,11 @@ function replace_recipe_stages(PDO $pdo, int $versionId, array $stages): void
 function replace_recipe_lines(PDO $pdo, int $versionId, array $lines): void
 {
     $pdo->prepare('DELETE FROM app.recipe_lines WHERE recipe_version_id = :id')->execute(['id' => $versionId]);
-    $insert = $pdo->prepare('INSERT INTO app.recipe_lines (recipe_version_id, seq, item_id, stage_code, purpose, qty_per_batch_base, qty_per_l, consumption_mode, notes)
-        VALUES (:v, :seq, :item, :stage, :purpose, :batch, :perl, :mode, :notes)');
+    $insert = $pdo->prepare('INSERT INTO app.recipe_lines (recipe_version_id, seq, item_id, stage_code, purpose, qty_per_batch_base, qty_per_l, unit_code, consumption_mode, notes)
+        VALUES (:v, :seq, :item, :stage, :purpose, :batch, :perl, :unit, :mode, :notes)');
     foreach ($lines as $line) {
         $insert->execute(['v' => $versionId, 'seq' => $line['seq'], 'item' => $line['item_id'], 'stage' => $line['stage_code'], 'purpose' => $line['purpose'],
-            'batch' => $line['qty_per_batch_base'], 'perl' => $line['qty_per_l'], 'mode' => $line['consumption_mode'], 'notes' => $line['notes']]);
+            'batch' => $line['qty_per_batch_base'], 'perl' => $line['qty_per_l'], 'unit' => $line['unit_code'] ?? null, 'mode' => $line['consumption_mode'], 'notes' => $line['notes']]);
     }
 }
 

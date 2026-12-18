@@ -18,36 +18,26 @@ function recipe_unit_kind(string $itemClass): string
     return $itemClass === 'fruit' ? 'fruit' : 'default';
 }
 
-/** A line quantity entered in display units to storage: ['qty_per_batch_base' => ..., 'qty_per_l' => ...], one of them null. */
-function recipe_qty_to_base(float $entered, string $basis, string $baseUnit, string $itemClass): array
+/** A line quantity entered in $unit (per display volume unit of batch when it scales) to storage: ['qty_per_batch_base' => ..., 'qty_per_l' => ...], one of them null. */
+function recipe_qty_to_base(float $entered, string $basis, string $unit): array
 {
-    $base = (float) from_display($entered, $baseUnit, recipe_unit_kind($itemClass));
+    $base = $entered * unit_factor($unit);
     if ($basis === 'per_volume') {
-        // Entered per display volume unit (e.g. per gallon of batch); stored per liter of batch.
+        // Entered per display volume unit (e.g. per hL of batch); stored per liter of batch.
         return ['qty_per_batch_base' => null, 'qty_per_l' => $base / (float) from_display(1, 'L')];
     }
     return ['qty_per_batch_base' => $base, 'qty_per_l' => null];
 }
 
-/** Storage back to the display number shown in the editor and the unit label. */
+/** Storage back to the number shown in the editor, in the line's unit (see recipe_line_unit). */
 function recipe_qty_to_display(array $line): array
 {
-    $kind = recipe_unit_kind((string) $line['item_class']);
-    $unit = display_unit($line['base_unit_code'], $kind);
+    $unit = recipe_line_unit($line);
+    $factor = unit_factor($unit);
     if ($line['qty_per_l'] !== null) {
-        return ['basis' => 'per_volume', 'qty' => round((float) to_display($line['qty_per_l'], $line['base_unit_code'], $kind) * unit_factor(display_unit('L')), 6), 'unit' => $unit];
+        return ['basis' => 'per_volume', 'qty' => round((float) $line['qty_per_l'] / $factor * unit_factor(display_unit('L')), 6), 'unit' => $unit, 'unit_code' => $unit];
     }
-    return ['basis' => 'per_batch', 'qty' => round((float) to_display($line['qty_per_batch_base'], $line['base_unit_code'], $kind), 6), 'unit' => $unit];
-}
-
-/** Unit label for a line quantity input: "lb" per batch, "lb / gal" per volume. */
-function recipe_qty_unit_label(?array $item, string $basis): string
-{
-    if ($item === null) {
-        return '';
-    }
-    $unit = display_unit($item['base_unit_code'], recipe_unit_kind((string) $item['item_class']));
-    return $basis === 'per_volume' ? $unit . ' / ' . display_unit('L') : $unit;
+    return ['basis' => 'per_batch', 'qty' => round((float) $line['qty_per_batch_base'] / $factor, 6), 'unit' => $unit, 'unit_code' => $unit];
 }
 
 /** Expected total loss across stages: 100 x (1 - product of (1 - loss/100)). */
@@ -113,7 +103,7 @@ function validate_recipe_stages(array $rawStages, array $stageOptions): array
 /**
  * Validate the repeating recipe line rows. Pure. Returns [cleanRows, errorsByRow].
  * $catalog: item id => item row; $stageCodes: codes of the stages being saved with the version.
- * Quantities are entered in display units and returned as storage values.
+ * Quantities are entered in the line's unit and returned as storage values.
  */
 function validate_recipe_lines(array $rawLines, array $catalog, array $stageCodes): array
 {
@@ -151,25 +141,32 @@ function validate_recipe_lines(array $rawLines, array $catalog, array $stageCode
         $mode = (string) ($raw['mode'] ?? '');
         if ($mode === '' && $item !== null) { $mode = (string) $item['consumption_mode']; }
         if (!isset(RECIPE_MODES[$mode])) { $rowErrors['mode'] = 'Choose a consumption mode.'; }
+        // The unit the quantity is typed in; one the item cannot be measured in falls back to the item's own.
+        $unit = trim((string) ($raw['unit'] ?? ''));
+        if ($item !== null && !isset(unit_options_for($item['base_unit_code'])[$unit])) { $unit = recipe_line_unit($item); }
         if ($rowErrors !== []) {
             $errors[$n] = $rowErrors;
         }
         $base = ['qty_per_batch_base' => null, 'qty_per_l' => null];
         if ($item !== null && $qty !== null && $qty > 0 && isset(RECIPE_BASES[$basis])) {
-            $base = recipe_qty_to_base($qty, $basis, $item['base_unit_code'], $item['item_class']);
+            $base = recipe_qty_to_base($qty, $basis, $unit);
+            // Both columns keep 8 decimals of the base unit; anything that rounds to nothing there cannot be saved as written.
+            if (round((float) ($base['qty_per_batch_base'] ?? $base['qty_per_l']), 8) <= 0) {
+                $errors[$n]['qty'] = 'Too small to store. Enter it as a fixed amount for the batch.';
+            }
         }
         $rows[$n] = [
             'seq' => ctype_digit($seqRaw) ? (int) $seqRaw : $seqRaw, 'item_id' => $itemId ?: null, 'stage_code' => $stage, 'purpose' => $purpose, 'basis' => $basis,
-            'qty' => $qty ?? $qtyRaw, 'consumption_mode' => $mode, 'notes' => mb_substr(trim((string) ($raw['notes'] ?? '')), 0, 500) ?: null,
+            'qty' => $qty ?? $qtyRaw, 'unit_code' => $item !== null ? $unit : null, 'consumption_mode' => $mode, 'notes' => mb_substr(trim((string) ($raw['notes'] ?? '')), 0, 500) ?: null,
         ] + $base;
     }
     return [$rows, $errors];
 }
 
-/** The recipe quantity of a line as text in display units: "1.1023 lb" or "0.0044 lb / gal". */
+/** The recipe quantity of a line as text in its unit: "600 mL" or "8.57 mL / hL". */
 function recipe_line_qty_text(array $line): string
 {
     $d = recipe_qty_to_display($line);
-    $text = rtrim(rtrim(number_format($d['qty'], 4), '0'), '.');
+    $text = rtrim(rtrim(number_format($d['qty'], 6), '0'), '.');
     return ($text === '' ? '0' : $text) . ' ' . ($d['basis'] === 'per_volume' ? $d['unit'] . ' / ' . display_unit('L') : $d['unit']);
 }

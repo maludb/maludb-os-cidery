@@ -13,7 +13,7 @@ const ITEM_COSTING_METHODS = ['actual_lot' => 'Actual (lot cost)', 'standard' =>
 const ITEM_TTB_CATEGORIES = ['none' => 'None', 'fruit' => 'Fruit', 'juice' => 'Juice', 'concentrate' => 'Concentrate', 'sugar' => 'Sugar', 'other' => 'Other'];
 const ITEM_SORTS = ['code' => 'i.code', 'name' => 'i.name', 'item_class' => 'i.item_class'];
 
-const ITEM_COLUMNS = 'i.id, i.code, i.name, i.item_class, i.base_unit_code, i.lot_controlled, i.catch_weight, i.shelf_life_days, i.default_receipt_status,
+const ITEM_COLUMNS = 'i.id, i.code, i.name, i.item_class, i.base_unit_code, i.recipe_unit_code, i.lot_controlled, i.catch_weight, i.shelf_life_days, i.default_receipt_status,
     i.consumption_mode, i.costing_method, i.standard_cost_per_base, i.reorder_point_base, i.min_qty_base, i.max_qty_base,
     i.ttb_material_category, i.units_per_case, i.stock_unit_code, i.recipe_target_price, i.active, i.notes, i.created_at, i.updated_at';
 
@@ -181,6 +181,13 @@ function item_options(PDO $pdo, ?array $classes = null): array
     $statement = $pdo->prepare($sql . ' ORDER BY code');
     $statement->execute($params);
     return array_column($statement->fetchAll(), 'label', 'id');
+}
+
+/** Sets the unit new recipe lines for the item start in; null clears it (the display unit applies). Kept apart from insert_item/update_item, which other callers share. */
+function set_item_recipe_unit(PDO $pdo, int $id, ?string $unitCode): array
+{
+    $pdo->prepare('UPDATE app.items SET recipe_unit_code = :unit WHERE id = :id')->execute(['unit' => $unitCode, 'id' => $id]);
+    return find_item($pdo, $id);
 }
 
 /** Sets the unit the item's stock is shown in on the On hand screens; null clears it (the display unit applies). */

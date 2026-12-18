@@ -157,3 +157,59 @@ function display_qty(float|string|null $baseQty, string $baseUnit, int $decimals
 {
     return fmt_qty($baseQty, $baseUnit, $decimals);
 }
+
+/** Units a quantity of an item may be entered in: every unit of its base unit's dimension; a counted item stays in its base unit. code => "code (name)". */
+function unit_options_for(string $baseUnit): array
+{
+    $table = unit_table();
+    $dimension = $table[$baseUnit]['dimension'] ?? null;
+    if ($dimension === null || $dimension === 'count') {
+        return [$baseUnit => $baseUnit];
+    }
+    $options = [];
+    foreach ($table as $code => $unit) {
+        if ($unit['dimension'] === $dimension) {
+            $options[$code] = $code . ' (' . $unit['name'] . ')';
+        }
+    }
+    return $options;
+}
+
+/**
+ * The unit a recipe quantity of an item is entered and shown in: the line's own unit, else the
+ * item's recipe unit, else the client display unit. $row carries base_unit_code and item_class,
+ * and optionally unit_code (recipe line) and recipe_unit_code (item).
+ */
+function recipe_line_unit(array $row): string
+{
+    $base = (string) $row['base_unit_code'];
+    $options = unit_options_for($base);
+    foreach ([$row['unit_code'] ?? null, $row['recipe_unit_code'] ?? null] as $unit) {
+        if ($unit !== null && $unit !== '' && isset($options[$unit])) {
+            return (string) $unit;
+        }
+    }
+    return display_unit($base, ($row['item_class'] ?? '') === 'fruit' ? 'fruit' : 'default');
+}
+
+/** A base quantity in a named unit, trailing zeros dropped: 0.6 L in mL is "600 mL". */
+function fmt_qty_in(float|string|null $qtyBase, string $unit, int $decimals = 3): string
+{
+    if ($qtyBase === null || $qtyBase === '') {
+        return '';
+    }
+    $text = number_format((float) $qtyBase / unit_factor($unit), $unit === 'ea' ? 0 : $decimals);
+    if (str_contains($text, '.')) {
+        $text = rtrim(rtrim($text, '0'), '.');
+    }
+    return $text . ' ' . $unit;
+}
+
+/** fmt_qty_in with the exact base value in a tooltip. */
+function fmt_qty_in_html(float|string|null $qtyBase, string $unit, string $baseUnit, int $decimals = 3): string
+{
+    if ($qtyBase === null || $qtyBase === '') {
+        return '';
+    }
+    return '<span data-bs-toggle="tooltip" title="' . e(format_qty($qtyBase, 4) . ' ' . $baseUnit) . '">' . e(fmt_qty_in($qtyBase, $unit, $decimals)) . '</span>';
+}

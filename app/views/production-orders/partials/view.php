@@ -86,26 +86,26 @@ $dayOrDash = static fn(?string $d) => $d === null ? '<span class="text-muted">�
                     <table class="table table-hover mb-0" id="production-order-view-materials-table">
                         <thead class="thead-light"><tr><th>Item</th><th>Purpose</th><th>Required</th><th>Pick from (oldest first)</th><th>Available</th><th>Allocated to other orders</th><th>On order</th><th>Shortfall</th><th>Consumed so far</th></tr></thead>
                         <tbody>
-                        <?php foreach ($materials as $m): $mid = (int) $m['id']; $short = (float) $m['shortfall_base'] > 0; $used = $consumed[(int) $m['item_id']] ?? null; ?>
+                        <?php foreach ($materials as $m): $mid = (int) $m['id']; $short = (float) $m['shortfall_base'] > 0; $used = $consumed[(int) $m['item_id']] ?? null; $mu = recipe_line_unit($m); ?>
                             <tr id="production-order-material-row-<?= e($mid) ?>">
                                 <td id="production-order-material-row-<?= e($mid) ?>-item"><?= status_dot($short ? 'danger' : 'success') ?><a <?= nav_attrs('/items/' . (int) $m['item_id']) ?>><?= e($m['item_code']) ?></a> <small class="text-muted"><?= e($m['item_name']) ?></small></td>
                                 <td id="production-order-material-row-<?= e($mid) ?>-purpose"><?= e(humanize($m['purpose'])) ?></td>
-                                <td id="production-order-material-row-<?= e($mid) ?>-required"><?= fmt_qty_html($m['required_base'], $m['base_unit_code'], 2) ?> <small class="text-muted">(<?= e(format_qty($m['required_base'], 3) . ' ' . $m['base_unit_code']) ?>)</small></td>
+                                <td id="production-order-material-row-<?= e($mid) ?>-required"><?= fmt_qty_in_html($m['required_base'], $mu, $m['base_unit_code']) ?> <small class="text-muted">(<?= e(format_qty($m['required_base'], 3) . ' ' . $m['base_unit_code']) ?>)</small></td>
                                 <td id="production-order-material-row-<?= e($mid) ?>-pick">
                                     <?php foreach ($m['picks'] as $k => $pick): $pid = 'production-order-material-row-' . $mid . '-pick-' . $k; ?>
                                         <div class="text-nowrap<?= $k > 0 ? ' mt-1' : '' ?>" id="<?= e($pid) ?>">
                                             <span class="fw-semibold" id="<?= e($pid) ?>-where"><?= e($pick['where']) ?></span>
-                                            <small class="text-muted">· <a id="<?= e($pid) ?>-lot" <?= nav_attrs('/lots/' . $pick['lot_id']) ?>><?= e($pick['lot_number']) ?></a> · <?= e(fmt_qty($pick['qty_base'], $m['base_unit_code'], 2)) ?></small>
+                                            <small class="text-muted">· <a id="<?= e($pid) ?>-lot" <?= nav_attrs('/lots/' . $pick['lot_id']) ?>><?= e($pick['lot_number']) ?></a> · <?= e(fmt_qty_in($pick['qty_base'], $mu)) ?></small>
                                         </div>
                                     <?php endforeach; ?>
                                     <?php if ($m['picks'] !== [] && (float) $m['required_base'] - $m['pick_short_base'] > (float) $m['available_base'] + 1e-9): ?><div class="text-warning fs-12 mt-1" id="production-order-material-row-<?= e($mid) ?>-pick-reserved">Other orders have reserved some of this stock</div><?php endif; ?>
-                                    <?php if ($m['pick_short_base'] > 0): ?><div class="text-danger fs-12<?= $m['picks'] !== [] ? ' mt-1' : '' ?>" id="production-order-material-row-<?= e($mid) ?>-pick-short"><?= $m['picks'] === [] ? 'No released stock' : 'Still need ' . e(fmt_qty($m['pick_short_base'], $m['base_unit_code'], 2)) ?></div><?php endif; ?>
+                                    <?php if ($m['pick_short_base'] > 0): ?><div class="text-danger fs-12<?= $m['picks'] !== [] ? ' mt-1' : '' ?>" id="production-order-material-row-<?= e($mid) ?>-pick-short"><?= $m['picks'] === [] ? 'No released stock' : 'Still need ' . e(fmt_qty_in($m['pick_short_base'], $mu)) ?></div><?php endif; ?>
                                 </td>
-                                <td id="production-order-material-row-<?= e($mid) ?>-available"><?= fmt_qty_html($m['available_base'], $m['base_unit_code'], 2) ?></td>
-                                <td id="production-order-material-row-<?= e($mid) ?>-allocated-other"><?= (float) $m['allocated_other_base'] > 0 ? fmt_qty_html($m['allocated_other_base'], $m['base_unit_code'], 2) : '<span class="text-muted">None</span>' ?></td>
-                                <td id="production-order-material-row-<?= e($mid) ?>-on-order"><?= fmt_qty_html($m['on_order_base'], $m['base_unit_code'], 2) ?></td>
-                                <td id="production-order-material-row-<?= e($mid) ?>-shortfall" class="<?= $short ? 'text-danger fw-semibold' : '' ?>"><?= $short ? fmt_qty_html($m['shortfall_base'], $m['base_unit_code'], 2) : '<span class="text-muted">None</span>' ?></td>
-                                <td id="production-order-material-row-<?= e($mid) ?>-consumed"><?= $used === null ? '<span class="text-muted">—</span>' : fmt_qty_html($used, $m['base_unit_code'], 2) ?></td>
+                                <td id="production-order-material-row-<?= e($mid) ?>-available"><?= fmt_qty_in_html($m['available_base'], $mu, $m['base_unit_code']) ?></td>
+                                <td id="production-order-material-row-<?= e($mid) ?>-allocated-other"><?= (float) $m['allocated_other_base'] > 0 ? fmt_qty_in_html($m['allocated_other_base'], $mu, $m['base_unit_code']) : '<span class="text-muted">None</span>' ?></td>
+                                <td id="production-order-material-row-<?= e($mid) ?>-on-order"><?= fmt_qty_in_html($m['on_order_base'], $mu, $m['base_unit_code']) ?></td>
+                                <td id="production-order-material-row-<?= e($mid) ?>-shortfall" class="<?= $short ? 'text-danger fw-semibold' : '' ?>"><?= $short ? fmt_qty_in_html($m['shortfall_base'], $mu, $m['base_unit_code']) : '<span class="text-muted">None</span>' ?></td>
+                                <td id="production-order-material-row-<?= e($mid) ?>-consumed"><?= $used === null ? '<span class="text-muted">—</span>' : fmt_qty_in_html($used, $mu, $m['base_unit_code']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                         <?php if ($materials === []): ?><tr><td colspan="9" class="text-center text-muted py-4">The recipe has no material lines.</td></tr><?php endif; ?>

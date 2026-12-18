@@ -111,7 +111,7 @@ function find_production_order(PDO $pdo, int $id, bool $lock = false): ?array
 function find_material_check(PDO $pdo, int $id): array
 {
     $statement = $pdo->prepare(<<<'SQL'
-        SELECT rl.id, rl.seq, rl.item_id, rl.purpose, i.code AS item_code, i.name AS item_name, i.base_unit_code, i.item_class,
+        SELECT rl.id, rl.seq, rl.item_id, rl.purpose, rl.unit_code, i.code AS item_code, i.name AS item_name, i.base_unit_code, i.recipe_unit_code, i.item_class,
                COALESCE(rl.qty_per_batch_base, rl.qty_per_l * po.planned_volume_l) AS required_base,
                COALESCE(s.qty_on_order, 0) AS on_order_base
         FROM app.production_orders po
