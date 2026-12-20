@@ -1,4 +1,4 @@
-<?php /** @var array $order  @var array $lines  @var array $supplier  @var string $client
+<?php /** @var array $order  @var array $lines  @var array $supplier  @var string $client  @var array $company
  * The purchase order as the supplier reads it; rendered to PDF by purchase_order_pdf() (dompdf: tables, no flexbox). */
 $money = static fn(float $v): string => '$' . number_format($v, 2);
 $qty = static fn(mixed $v): string => rtrim(rtrim(number_format((float) $v, 4), '0'), '.');
@@ -44,8 +44,10 @@ $stamp = ['draft' => 'DRAFT — NOT YET APPROVED', 'cancelled' => 'CANCELLED'][$
 <table class="head">
     <tr>
         <td style="width: 55%">
+            <?php if (!empty($company['logo'])): ?><div style="margin-bottom: 6px"><img src="<?= e($company['logo']) ?>" alt="" style="max-height: 60px; max-width: 220px" /></div><?php endif; ?>
             <div class="client" id="po-doc-client"><?= e($client) ?></div>
-            <div class="muted"><?= e($order['premises_name'] ?? '') ?></div>
+            <?php if (($company['address'] ?? '') !== ''): ?><div id="po-doc-company-address"><?= nl2br(e($company['address'])) ?></div><?php endif; ?>
+            <?php if (($company['phone'] ?? '') !== '' || ($company['email'] ?? '') !== ''): ?><div class="muted"><?= e(implode(' · ', array_filter([$company['phone'] ?? '', $company['email'] ?? '']))) ?></div><?php endif; ?>
         </td>
         <td style="width: 45%; text-align: right">
             <h1>PURCHASE ORDER</h1>
@@ -72,7 +74,7 @@ $stamp = ['draft' => 'DRAFT — NOT YET APPROVED', 'cancelled' => 'CANCELLED'][$
             <table class="meta">
                 <tr><td class="k">Order date</td><td id="po-doc-ordered-on"><?= e(format_date($order['ordered_on']) ?: '—') ?></td></tr>
                 <tr><td class="k">Expected</td><td id="po-doc-expected-on"><?= e(format_date($order['expected_on']) ?: '—') ?></td></tr>
-                <tr><td class="k">Deliver to</td><td><?= e($order['premises_name'] ?? '') ?></td></tr>
+                <tr><td class="k">Deliver to</td><td><?= e($order['premises_name'] ?? '') ?><?php if (($company['address'] ?? '') !== ''): ?><br /><?= nl2br(e($company['address'])) ?><?php endif; ?></td></tr>
                 <tr><td class="k">Ordered by</td><td><?= e($order['created_by_name'] ?? '') ?></td></tr>
                 <?php if (!empty($order['approved_by_name'])): ?><tr><td class="k">Approved by</td><td><?= e($order['approved_by_name']) ?>, <?= e(format_date($order['approved_at'])) ?></td></tr><?php endif; ?>
             </table>

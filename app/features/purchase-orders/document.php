@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/amend.php';
 require_once __DIR__ . '/../suppliers/queries.php';
+require_once __DIR__ . '/../settings/queries.php';
 
 /**
  * The purchase order as a document for the supplier (2026-12-21): one HTML page rendered to PDF by dompdf, downloaded
@@ -23,7 +24,18 @@ function purchase_order_document_data(PDO $pdo, array $order): array
     }
     unset($line);
     return ['order' => $order, 'lines' => $lines, 'supplier' => find_supplier($pdo, (int) $order['supplier_id']) ?? [],
-            'client' => (string) (client_settings()['client_name'] ?? config('app.name'))];
+            'client' => (string) (client_settings()['client_name'] ?? config('app.name')), 'company' => purchase_order_company($pdo)];
+}
+
+/** The company as the document's letterhead (Setup, Organization; db/044): address, phone, email, logo (a data: URI or null). */
+function purchase_order_company(PDO $pdo): array
+{
+    $settings = client_settings();
+    $logo = find_client_logo($pdo);
+    return [
+        'address' => trim((string) ($settings['address'] ?? '')), 'phone' => trim((string) ($settings['phone'] ?? '')), 'email' => trim((string) ($settings['email'] ?? '')),
+        'logo' => $logo === null ? null : 'data:' . $logo[0] . ';base64,' . base64_encode($logo[1]),
+    ];
 }
 
 /** "PO-00012.pdf", or "PO-00012-rev2.pdf" once the order has been changed after approval. */

@@ -65,4 +65,4 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
 - `scripts/prove-po-pdf.sh` — the purchase order document (2026-12-21, `db/043`, `app/features/purchase-orders/document.php`, dompdf via composer):
   `/purchase-orders/{id}/pdf` renders `app/views/purchase-orders/document.php` to PDF (a draft or cancelled order is stamped); `POST …/email` sends it
   through MaluMail as an attachment (replies to the sender; a copy is a second message) for an approved order only and records the send in
-  `app.purchase_order_sends`. The proof refuses to run with a MaluMail key in its scratch `config/.env` — it must never send real mail.
+  `app.purchase_order_sends`. Its letterhead — company name, address, phone, email, logo — is Setup, Organization (`db/044`: `client_settings.address/phone/email`, `app.client_logo`). The proof refuses to run with a MaluMail key in its scratch `config/.env` — it must never send real mail.

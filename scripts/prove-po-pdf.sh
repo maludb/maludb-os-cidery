@@ -75,6 +75,27 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -b $R -H 'HX-Request: true' -X POS
 check "a role without purchasing.write cannot email an order ($code)" "[ $code = 403 ] && [ \$(sql \"select count(*) from app.purchase_order_sends where purchase_order_id=$PO\") = 2 ]"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$U/purchase-orders/$PO/pdf")
 check "signed out, there is no PDF ($code)" "[ $code != 200 ]"
+# The letterhead: the company's address and logo from Setup, Organization (db/044).
+sql "INSERT INTO app.users (email, display_name, password_hash, role, roles, status, email_verified_at) VALUES ('d-admin@cidery.test', 'Doc admin', '$HASH', 'admin', ARRAY['admin'], 'active', now())
+     ON CONFLICT ((lower(email))) DO UPDATE SET password_hash = EXCLUDED.password_hash, roles = EXCLUDED.roles, status='active'" >/dev/null
+login admin; A=$T/jar-admin; AC=$(curl -s -b $A "$U/settings/profile" | grep -o 'name="csrf_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+php -r '$i = imagecreatetruecolor(240, 80); imagefill($i, 0, 0, imagecolorallocate($i, 20, 90, 60)); imagepng($i, $argv[1]);' $T/logo.png; echo "not an image" > $T/logo.txt
+S0=(-F "csrf_token=$AC" -F "client_name=Orchard Lane Cidery" -F "timezone=America/New_York" -F "volume_display_unit=$(sql "select volume_display_unit from app.client_settings")" -F "mass_display_unit=$(sql "select mass_display_unit from app.client_settings")" -F "fruit_display_unit=$(sql "select fruit_display_unit from app.client_settings")")
+curl -s -b $A "$U/settings/client" > $T/set.html
+check "Setup, Organization asks for the company's address, phone, email and logo" "grep -q 'name=\"address\"' $T/set.html && grep -q 'name=\"phone\"' $T/set.html && grep -q 'type=\"file\"[^>]*name=\"logo\"' $T/set.html && grep -q 'multipart/form-data' $T/set.html"
+code=$(curl -s -o $T/out.html -w '%{http_code}' -b $A -H 'HX-Request: true' "${S0[@]}" --form-string "address=41 Orchard Lane
+Hudson, NY 12534" -F "phone=518-555-0100" -F "email=orders@orchardlane.test" -F "logo=@$T/logo.txt;type=image/png" "$U/settings/client/save")
+check "a file that is not an image is refused as a logo ($code)" "[ $code = 422 ] && grep -q 'PNG or JPG' $T/out.html && [ \$(sql 'select count(*) from app.client_logo') = 0 ]"
+code=$(curl -s -o $T/out.html -w '%{http_code}' -b $A -H 'HX-Request: true' "${S0[@]}" --form-string "address=41 Orchard Lane
+Hudson, NY 12534" -F "phone=518-555-0100" -F "email=orders@orchardlane.test" -F "logo=@$T/logo.png;type=image/png" "$U/settings/client/save")
+check "the address and a PNG logo are saved ($code)" "[ $code = 200 ] && [ \"\$(sql \"select phone || '|' || email || '|' || (address like '41 Orchard Lane%Hudson, NY 12534') from app.client_settings\")\" = '518-555-0100|orders@orchardlane.test|true' ] && [ \"\$(sql \"select mime_type || '|' || length(data) from app.client_logo\")\" = \"image/png|\$(stat -c %s $T/logo.png)\" ]"
+code=$(curl -s -o $T/logo.out -D $T/logo.hdr -w '%{http_code}' -b $A "$U/settings/client/logo")
+check "the logo is served back for the preview, and only to an administrator ($code)" "[ $code = 200 ] && cmp -s $T/logo.out $T/logo.png && grep -qi 'content-type: image/png' $T/logo.hdr && [ \$(curl -s -o /dev/null -w '%{http_code}' -b $P $U/settings/client/logo) = 403 ]"
+code=$(pdf head)
+check "the PDF carries the company name, address, phone and email ($code)" "[ $code = 200 ] && grep -q 'Orchard Lane Cidery' $T/head.txt && grep -q '41 Orchard Lane' $T/head.txt && grep -q 'Hudson, NY 12534' $T/head.txt && grep -q '518-555-0100 · orders@orchardlane.test' $T/head.txt"
+check "the PDF has the logo in it" "[ \$(pdfimages -list $T/head.pdf | grep -c ' image ') -ge 1 ] && [ \$(pdfimages -list $T/open.pdf | grep -c ' image ') = 0 ]"
+code=$(curl -s -o $T/out.html -w '%{http_code}' -b $A -H 'HX-Request: true' "${S0[@]}" --form-string "address=41 Orchard Lane" -F "remove_logo=1" "$U/settings/client/save"); pdf nologo >/dev/null
+check "the logo can be removed; the PDF then has none ($code)" "[ $code = 200 ] && [ \$(sql 'select count(*) from app.client_logo') = 0 ] && [ \$(pdfimages -list $T/nologo.pdf | grep -c ' image ') = 0 ] && grep -q '41 Orchard Lane' $T/nologo.txt"
 check "no PHP errors were logged" "! grep -iE 'warning|fatal|notice|deprecated' $T/php.log | grep -vq 'mail:dev'"
 [ $fail = 0 ] || grep -iE 'warning|fatal|notice' $T/php.log | head -5
 echo "passed $pass, failed $fail"
