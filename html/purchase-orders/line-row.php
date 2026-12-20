@@ -19,6 +19,7 @@ $line = [
     'expected_on' => (string) ($raw['expected_on'] ?? ''),
     'purchase_unit_code' => (string) ($raw['purchase_unit_code'] ?? ''),
     'supplier_notes' => null,
+    'id' => ((int) ($raw['id'] ?? 0)) ?: null,   // an approved order's stored line stays the same line when its item is changed
 ];
 if ($itemId && isset($catalog[$itemId])) {
     $supplierId = request_integer('supplier_id');

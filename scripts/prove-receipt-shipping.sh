@@ -60,6 +60,17 @@ check "its journal and draft bill are both for \$962.50" "[ \"\$(sql \"select st
 code=$(post --data-urlencode "supplier_id=$SUP" --data-urlencode "premises_id=1" --data-urlencode "receiving_location_id=$LOC" --data-urlencode "received_at=2026-12-16T16:00" --data-urlencode "receive=1" \
   --data-urlencode "lines[n1][item_id]=36" --data-urlencode "lines[n1][qty_received]=100" --data-urlencode "lines[n1][purchase_unit_code]=mL" --data-urlencode "lines[n1][unit_price]=0.5" "$U/receipts/save"); R3=$(sql "select max(id) from app.goods_receipts")
 check "a receipt with no order takes no shipping ($code)" "[ $code = 200 ] && [ $R3 != $R2 ] && [ \"\$(sql \"select status || '|' || shipping_cost from app.goods_receipts where id=$R3\")\" = 'posted|0.00' ] && [ \"\$(lotvalue $R3)\" = 50.00 ]"
+# Looking at inventory: the unit cost without the shipping and with it, on the lot and on the On hand screen.
+LOT1=$(sql "select lot_id from app.goods_receipt_lines where goods_receipt_id=$R1"); LOT3=$(sql "select lot_id from app.goods_receipt_lines where goods_receipt_id=$R3")
+curl -s -b $P "$U/lots/$LOT1" > $T/lot.html; curl -s -b $P "$U/lots/$LOT3" > $T/lot3.html
+cost() { grep -o "id=\"$2\"[^>]*>[^<]*" $1 | head -1 | sed 's/.*>//'; }
+check "the lot shows its unit cost without shipping (\$0.5000 / mL) and with it (\$0.5500 / mL), in the item's stock unit" "[ \"\$(cost $T/lot.html lot-view-cost)\" = '\$0.5000 / mL' ] && [ \"\$(cost $T/lot.html lot-view-cost-with-shipping)\" = '\$0.5500 / mL' ]"
+check "a lot with no shipping shows the same cost twice" "[ \"\$(cost $T/lot3.html lot-view-cost)\" = '\$0.5000 / mL' ] && [ \"\$(cost $T/lot3.html lot-view-cost-with-shipping)\" = '\$0.5000 / mL' ]"
+curl -s -b $P "$U/inventory/materials?q=$(sql "select lot_number from app.lots where id=$LOT1")" > $T/inv.html
+LOCID=$LOC
+check "the On hand screen has both columns, and the lot's row both costs" "grep -q 'With shipping' $T/inv.html && [ \"\$(cost $T/inv.html inventory-lot-row-36-$LOT1-$LOCID-unit-cost)\" = '\$0.5000 / mL' ] && [ \"\$(cost $T/inv.html inventory-lot-row-36-$LOT1-$LOCID-unit-cost-shipped)\" = '\$0.5500 / mL' ]"
+WANT=$(sql "select '\$' || to_char(sum(qty_on_hand * unit_cost_base) / sum(qty_on_hand) / 1000, 'FM999990.0000') || ' / mL' from app.v_lot_balances where item_id=36")
+check "the item's row averages what is on hand: with shipping $WANT, less without" "[ \"\$(cost $T/inv.html inventory-item-row-36-unit-cost-shipped)\" = \"\$WANT\" ] && [ \"\$(cost $T/inv.html inventory-item-row-36-unit-cost)\" != \"\$WANT\" ] && [ -n \"\$(cost $T/inv.html inventory-item-row-36-unit-cost)\" ]"
 check "no PHP errors were logged" "! grep -qiE 'warning|fatal|notice|deprecated' $T/php.log"
 [ $fail = 0 ] || grep -iE 'warning|fatal|notice' $T/php.log | head -5
 echo "passed $pass, failed $fail"

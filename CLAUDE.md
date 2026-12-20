@@ -58,3 +58,11 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
   by value received (the receipt that completes the order takes the rest; `receipt_shipping_shares()` in `app/features/receipts/queries.php`), spreads
   it over the lines by value, and adds it to each lot's unit cost. The receipt line keeps the purchase price; the receipt's journal and draft bill
   (a `Shipping` line) carry the same total. An order closed short leaves its untaken shipping out of lot costs.
+- `scripts/prove-po-changes.sh` — changing an approved order (2026-12-21, `db/042`, `app/features/purchase-orders/amend.php`): an open or partly
+  received order is changed in place (lines keep their ids; supplier and premises fixed; a line a receipt names keeps its item, stays, and cannot go
+  below what was received), stays approved, and each save that changes something is one revision in `app.purchase_order_changes` (immutable), shown
+  on the order's Changes tab. Drafts are not logged; closed and cancelled orders cannot be changed.
+- `scripts/prove-po-pdf.sh` — the purchase order document (2026-12-21, `db/043`, `app/features/purchase-orders/document.php`, dompdf via composer):
+  `/purchase-orders/{id}/pdf` renders `app/views/purchase-orders/document.php` to PDF (a draft or cancelled order is stamped); `POST …/email` sends it
+  through MaluMail as an attachment (replies to the sender; a copy is a second message) for an approved order only and records the send in
+  `app.purchase_order_sends`. The proof refuses to run with a MaluMail key in its scratch `config/.env` — it must never send real mail.

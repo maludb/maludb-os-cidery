@@ -1,6 +1,8 @@
 <?php /** @var array $result  @var array $lots  @var array $query  @var string $kind
  * On hand, one row an item (find_inventory_items_on_hand); under each row, closed until the row is clicked, the lots
- * that make up its quantity with the receipt and purchase order each came in on (find_inventory_lots_by_item). */
+ * that make up its quantity with the receipt and purchase order each came in on (find_inventory_lots_by_item).
+ * Unit cost is shown twice: without the shipping its receipt took from the purchase order, and with it (the cost the
+ * lot is valued at; db/041). An item's are the averages of what is on hand. */
 $meta = INVENTORY_KINDS[$kind];
 $rowsHtml = '';
 foreach ($result['rows'] as $row) {
@@ -16,6 +18,8 @@ echo view('shared/list-card.php', [
         ['key' => 'allocated', 'label' => 'Allocated'],
         ['key' => 'available', 'label' => 'Available'],
         ['key' => 'expires', 'label' => 'Earliest expiry', 'sort' => 'expires_on'],
+        ['key' => 'unit-cost', 'label' => 'Unit cost', 'class' => 'text-end'],
+        ['key' => 'unit-cost-shipped', 'label' => 'With shipping', 'class' => 'text-end'],
         ['key' => 'value', 'label' => 'Value', 'class' => 'text-end'],
     ],
 ]);

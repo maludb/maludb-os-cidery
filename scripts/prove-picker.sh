@@ -29,7 +29,7 @@ for f in app/picker.php app/pickers.php html/pick/index.php app/views/shared/pic
   php -l "$f" >/dev/null 2>&1 && ok "lint $f" || bad "lint $f"; done
 scripts/conformance.sh pick purchase-orders >/dev/null 2>&1 && ok "conformance pick purchase-orders" || bad "conformance pick purchase-orders"
 check "the supplier field and the line's item are pickers" "grep -q \"form_picker(\\\$prefix, 'supplier_id'\" app/views/purchase-orders/partials/supplier-block.php && grep -q \"'source' => 'item'\" app/views/purchase-orders/partials/form-line.php"
-check "no <select> of a supplier or item remains in the order form" "! grep -qE 'name=\"supplier_id\"|<select[^>]*item_id' app/views/purchase-orders/partials/*.php"
+check "no <select> of a supplier or item remains in the order form" "! grep -qE '<select[^>]*name=\"supplier_id\"|<select[^>]*item_id' app/views/purchase-orders/partials/*.php"
 check "the shell carries the one modal, its search box and the script" "grep -q 'id=\"record-picker\"' app/views/layout.php && grep -q 'hx-vals=\"js:{...recordPickerValues()}\"' app/views/layout.php && grep -q 'record-picker.js' app/views/layout.php"
 check "the shell's unsaved-changes guard hears a picker's change" "grep -q \"hasAttribute('data-picker-value')\" app/views/layout.php"
 check "app-overrides.css has the picker's section" "grep -q 'RECORD PICKER' html/assets/css/app-overrides.css"

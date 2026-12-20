@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/validation.php';
+require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/amend.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/suppliers/queries.php';
 
@@ -26,8 +27,24 @@ $order = [
     'shipping_cost' => request_string('shipping_cost', 20),
 ];
 $errors = [];
-if ($order['supplier_id'] === null || !isset($suppliers[$order['supplier_id']])) { $errors['supplier_id'] = 'Choose a supplier.'; }
-if ($order['premises_id'] === null || !isset($premises[$order['premises_id']])) { $errors['premises_id'] = 'Choose a premises.'; }
+// An approved order (open or partly received) is changed in place and the change logged (amend.php, db/042):
+// its supplier and premises stay as approved, and there is no second approval.
+$before = $id !== null ? (find_purchase_order($pdo, $id) ?? not_found('That purchase order does not exist.')) : null;
+$amending = $before !== null && in_array($before['status'], PO_AMENDABLE, true);
+$existing = [];
+if ($amending) {
+    $order['supplier_id'] = (int) $before['supplier_id'];
+    $order['premises_id'] = (int) $before['premises_id'];
+    $order['status'] = $before['status'];
+    $order['supplier_name'] = $before['supplier_name'];
+    $order['premises_name'] = $before['premises_name'];
+    $order['reason'] = request_string('reason', 500);
+    $existing = po_amendable_lines($pdo, $id);
+    $approve = false;
+} else {
+    if ($order['supplier_id'] === null || !isset($suppliers[$order['supplier_id']])) { $errors['supplier_id'] = 'Choose a supplier.'; }
+    if ($order['premises_id'] === null || !isset($premises[$order['premises_id']])) { $errors['premises_id'] = 'Choose a premises.'; }
+}
 if ($order['ordered_on'] === false) { $errors['ordered_on'] = 'Use a valid date.'; }
 if ($order['expected_on'] === false) { $errors['expected_on'] = 'Use a valid date.'; }
 $shipping = post_decimal('shipping_cost');
@@ -42,16 +59,48 @@ foreach ($lines as $n => $line) {
     $lines[$n]['supplier_notes'] = $supplierNotes[(int) $line['item_id']] ?? null;
 }
 if ($lines === []) { $errors['lines'] = 'Add at least one line.'; }
+if ($amending) {
+    [$lines, $amendErrors, $amendLineErrors] = validate_po_amendment($existing, $lines);
+    foreach ($amendErrors as $i => $message) { $errors['amend_' . $i] = $message; }
+    foreach ($amendLineErrors as $n => $rowErrors) { $lineErrors[$n] = ($lineErrors[$n] ?? []) + $rowErrors; }
+    foreach ($lines as $n => $line) {   // what the form needs to show a kept line again
+        if ($line['id'] !== null) {
+            $lines[$n] += array_intersect_key($existing[$line['id']], array_flip(['on_receipt', 'qty_received_base', 'base_unit_code', 'line_no']));
+        }
+    }
+}
 if ($lineErrors !== []) { $errors['line_rows'] = 'Fix the highlighted lines.'; }
 
-$before = null;
-if ($id !== null) {
-    $before = find_purchase_order($pdo, $id) ?? not_found('That purchase order does not exist.');
-    if ($before['status'] !== 'draft') { $errors['form'] = 'Only draft purchase orders can be edited.'; }
+if ($before !== null) {
+    if ($before['status'] !== 'draft' && !$amending) { $errors['form'] = 'A ' . mb_strtolower(PO_STATUSES[$before['status']] ?? $before['status']) . ' purchase order can no longer be changed.'; }
     $order['number'] = $before['number'];
 }
 
-if ($errors === []) {
+if ($errors === [] && $amending) {
+    $header = ['ordered_on' => $order['ordered_on'] ?? $before['ordered_on'], 'expected_on' => $order['expected_on'], 'notes' => $order['notes'] ?: null, 'shipping_cost' => $shipping];
+    $changes = po_amendment_changes($before, $header, $existing, $lines, $catalog);
+    if ($changes === []) {
+        flash('success', 'Nothing was changed on ' . $before['number'] . '.');
+        hx_location('/purchase-orders/' . $id);
+    }
+    try {
+        $pdo->beginTransaction();
+        $saved = amend_purchase_order($pdo, $before, $existing, $header, $lines, $changes, (int) $user['id'], $order['reason'] ?: null);
+        log_activity($pdo, 'po_changed', 'purchase_order', $id, $before['number'], ['status' => $before['status'], 'revision' => (int) $before['revision']],
+            $saved, ['changes' => $changes, 'reason' => $order['reason'] ?: null], 'purchase-order-edit');
+        $pdo->commit();
+        flash('success', 'Purchase order ' . $before['number'] . ' changed: revision ' . $saved['revision'] . ', ' . count($changes) . (count($changes) === 1 ? ' change' : ' changes') . ' logged.'
+            . ($saved['status'] === 'closed' ? ' Everything on it is now received, so it is closed.' : ''));
+        hx_trigger('purchaseOrdersChanged');
+        hx_location('/purchase-orders/' . $id);
+    } catch (PDOException | RuntimeException $exception) {
+        if ($pdo->inTransaction()) { $pdo->rollBack(); }
+        error_log($exception->getMessage());
+        $errors['form'] = $exception instanceof PDOException ? (db_error_message($exception) ?? 'The purchase order could not be changed.') : $exception->getMessage();
+    }
+}
+
+if ($errors === [] && !$amending) {
     try {
         $pdo->beginTransaction();
         $saved = $id === null

@@ -16,6 +16,7 @@ const LOT_COLUMNS = <<<'SQL'
     l.premises_id, l.supplier_lot_number, l.supplier_id, s.name AS supplier_name, l.received_on, l.produced_on, l.expires_on,
     l.quality_status, l.unit_cost_base, l.source_kind, l.source_id, l.notes, l.created_at, l.updated_at,
     (l.expires_on IS NOT NULL AND l.expires_on < current_date + 30) AS expiring_soon,
+    COALESCE((SELECT CASE WHEN grl.qty_base > 0 THEN grl.shipping_cost / grl.qty_base ELSE 0 END FROM app.goods_receipt_lines grl WHERE grl.lot_id = l.id ORDER BY grl.id LIMIT 1), 0) AS shipping_per_base,
     COALESCE((SELECT sum(b.qty_on_hand) FROM app.inventory_balances b WHERE b.lot_id = l.id), 0) AS qty_on_hand
 SQL;
 const LOT_FROM = ' FROM app.lots l JOIN app.items i ON i.id = l.item_id LEFT JOIN app.suppliers s ON s.id = l.supplier_id';

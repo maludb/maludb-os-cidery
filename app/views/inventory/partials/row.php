@@ -15,14 +15,16 @@ $count = (int) $item['lot_count'];
     <td id="<?= e($r) ?>-allocated"><?= fmt_stock_qty_html($item['qty_allocated'], $unit, $stockUnit, 1, $kind) ?></td>
     <td id="<?= e($r) ?>-available"><?= fmt_stock_qty_html($item['qty_available'], $unit, $stockUnit, 1, $kind) ?></td>
     <td id="<?= e($r) ?>-expires" class="<?= $expiring ? 'text-danger' : '' ?>"><?= e(format_date($item['expires_on'])) ?></td>
+    <td id="<?= e($r) ?>-unit-cost" class="text-end"><?= $item['avg_cost_base'] === null ? '' : e(fmt_stock_unit_cost((float) $item['avg_cost_base'] - (float) $item['avg_shipping_base'], $unit, $stockUnit, $kind)) ?></td>
+    <td id="<?= e($r) ?>-unit-cost-shipped" class="text-end"><?= $item['avg_cost_base'] === null ? '' : e(fmt_stock_unit_cost($item['avg_cost_base'], $unit, $stockUnit, $kind)) ?></td>
     <td id="<?= e($r) ?>-value" class="text-end"><?= e('$' . number_format((float) $item['value_at_lot_cost'], 2)) ?></td>
 </tr>
 <tr id="<?= e($r) ?>-lots-row" class="inventory-item-lots-row">
-    <td colspan="7" class="p-0 border-0">
+    <td colspan="9" class="p-0 border-0">
         <div class="collapse<?= $open ? ' show' : '' ?>" id="<?= e($r) ?>-lots">
             <div class="table-responsive bg-light px-4 py-3 border-bottom">
                 <table class="table table-sm mb-0" id="<?= e($r) ?>-lots-table">
-                    <thead><tr><th>Lot</th><th>Location</th><th>On hand</th><th>Allocated</th><th>Available</th><th>Received</th><th>Supplier</th><th>Purchase order</th><th>Receipt</th><th>Expires</th><th class="text-end">Value</th></tr></thead>
+                    <thead><tr><th>Lot</th><th>Location</th><th>On hand</th><th>Allocated</th><th>Available</th><th>Received</th><th>Supplier</th><th>Purchase order</th><th>Receipt</th><th>Expires</th><th class="text-end">Unit cost</th><th class="text-end">With shipping</th><th class="text-end">Value</th></tr></thead>
                     <tbody>
                     <?php foreach ($lots as $lot): $key = $id . '-' . (int) $lot['lot_id'] . '-' . (int) $lot['location_id']; $l = 'inventory-lot-row-' . $key; ?>
                         <tr id="<?= e($l) ?>">
@@ -36,6 +38,8 @@ $count = (int) $item['lot_count'];
                             <td id="<?= e($l) ?>-purchase-order"><?php if ($lot['purchase_order_id'] !== null): ?><a <?= nav_attrs('/purchase-orders/' . (int) $lot['purchase_order_id']) ?>><?= e($lot['purchase_order_number']) ?></a><?php elseif ($lot['receipt_id'] !== null): ?><span class="text-muted">No order</span><?php endif; ?></td>
                             <td id="<?= e($l) ?>-receipt"><?php if ($lot['receipt_id'] !== null): ?><a <?= nav_attrs('/receipts/' . (int) $lot['receipt_id']) ?>><?= e($lot['receipt_number']) ?></a><?php endif; ?></td>
                             <td id="<?= e($l) ?>-expires" class="<?= $lot['expires_on'] !== null && $lot['expires_on'] < $soon ? 'text-danger' : '' ?>"><?= e(format_date($lot['expires_on'])) ?></td>
+                            <td id="<?= e($l) ?>-unit-cost" class="text-end"><?= e(fmt_stock_unit_cost((float) $lot['unit_cost_base'] - (float) $lot['shipping_per_base'], $unit, $stockUnit, $kind)) ?></td>
+                            <td id="<?= e($l) ?>-unit-cost-shipped" class="text-end"><?= e(fmt_stock_unit_cost($lot['unit_cost_base'], $unit, $stockUnit, $kind)) ?></td>
                             <td id="<?= e($l) ?>-value" class="text-end"><?= e('$' . number_format((float) $lot['value_at_lot_cost'], 2)) ?></td>
                         </tr>
                     <?php endforeach; ?>

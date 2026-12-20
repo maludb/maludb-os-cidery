@@ -51,6 +51,16 @@ function find_inventory_balances(PDO $pdo, string $search = '', array $filters =
         'SELECT count(*) FROM app.v_lot_balances' . $whereSql, $params, $page, INVENTORY_PAGE_SIZE);
 }
 
+/**
+ * The shipping inside a lot's unit cost, per base unit (db/041): the share of its purchase order's shipping that its
+ * receipt line took, over the quantity received. SQL over the lot id expression given; NULL for a lot not received.
+ * A lot's unit cost without shipping is its unit_cost_base less this.
+ */
+function inventory_lot_shipping_sql(string $lotId): string
+{
+    return '(SELECT CASE WHEN grl.qty_base > 0 THEN grl.shipping_cost / grl.qty_base ELSE 0 END FROM app.goods_receipt_lines grl WHERE grl.lot_id = ' . $lotId . ' ORDER BY grl.id LIMIT 1)';
+}
+
 const INVENTORY_ITEM_SORTS = ['item_name' => 'item_name', 'lots' => 'lot_count', 'qty_on_hand' => 'qty_on_hand', 'expires_on' => 'expires_on'];
 
 /** The row filters of the On hand screens over app.v_lot_balances $alias: item_class, item_classes (allowed set), location_id. */
@@ -66,7 +76,8 @@ function inventory_on_hand_where(array $filters, array &$params, string $alias =
 
 /**
  * On hand by item — one row an item, its lots and locations summed (the On hand screens): lot_count, qty_on_hand,
- * qty_allocated, qty_available, value_at_lot_cost, the earliest expires_on. Search matches the item's name or code, or the
+ * qty_allocated, qty_available, value_at_lot_cost, the earliest expires_on, and the average cost of what is on hand per
+ * base unit with shipping (avg_cost_base) and the shipping in it (avg_shipping_base); both null with nothing on hand. Search matches the item's name or code, or the
  * number of one of its lots (the totals stay the item's whole stock under the filters).
  */
 function find_inventory_items_on_hand(PDO $pdo, string $search = '', array $filters = [], string $sort = 'item_name', int $page = 1): array
@@ -81,6 +92,8 @@ function find_inventory_items_on_hand(PDO $pdo, string $search = '', array $filt
     return paged_query($pdo,
         'SELECT item_id, item_code, item_name, item_class, base_unit_code, count(DISTINCT lot_id) AS lot_count, sum(qty_on_hand) AS qty_on_hand,
                 sum(qty_allocated) AS qty_allocated, sum(qty_available) AS qty_available, sum(value_at_lot_cost) AS value_at_lot_cost, min(expires_on) AS expires_on,
+                sum(value_at_lot_cost) / NULLIF(sum(qty_on_hand), 0) AS avg_cost_base,
+                sum(qty_on_hand * COALESCE(' . inventory_lot_shipping_sql('v_lot_balances.lot_id') . ', 0)) / NULLIF(sum(qty_on_hand), 0) AS avg_shipping_base,
                 (SELECT it.stock_unit_code FROM app.items it WHERE it.id = v_lot_balances.item_id) AS stock_unit_code
            FROM app.v_lot_balances' . $whereSql . ' GROUP BY item_id, item_code, item_name, item_class, base_unit_code
           ORDER BY ' . order_by($sort, INVENTORY_ITEM_SORTS, 'item_name') . ', item_name, item_code',
@@ -90,7 +103,8 @@ function find_inventory_items_on_hand(PDO $pdo, string $search = '', array $filt
 /**
  * What makes up the on-hand quantity of some items: item_id => the v_lot_balances rows (a lot at a location), oldest first,
  * each with where the lot came from — supplier_name, the receipt (receipt_id, receipt_number) and its purchase order
- * (purchase_order_id, purchase_order_number), all null for a lot that was not received (pressed, produced, packaged).
+ * (purchase_order_id, purchase_order_number), all null for a lot that was not received (pressed, produced, packaged) —
+ * and shipping_per_base, the shipping inside its unit_cost_base (0 when none).
  */
 function find_inventory_lots_by_item(PDO $pdo, array $itemIds, array $filters = []): array
 {
@@ -99,7 +113,7 @@ function find_inventory_lots_by_item(PDO $pdo, array $itemIds, array $filters = 
     }
     $params = ['ids' => '{' . implode(',', array_map('intval', $itemIds)) . '}'];
     $where = array_merge(['b.item_id = ANY(:ids::bigint[])'], inventory_on_hand_where($filters, $params, 'b'));
-    $statement = $pdo->prepare('SELECT b.*, s.name AS supplier_name, r.id AS receipt_id, r.number AS receipt_number, po.id AS purchase_order_id, po.number AS purchase_order_number
+    $statement = $pdo->prepare('SELECT b.*, COALESCE(' . inventory_lot_shipping_sql('b.lot_id') . ', 0) AS shipping_per_base, s.name AS supplier_name, r.id AS receipt_id, r.number AS receipt_number, po.id AS purchase_order_id, po.number AS purchase_order_number
           FROM app.v_lot_balances b
           JOIN app.lots l ON l.id = b.lot_id
           LEFT JOIN app.suppliers s ON s.id = l.supplier_id

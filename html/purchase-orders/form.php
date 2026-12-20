@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/app/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/queries.php';
+require_once dirname(__DIR__, 2) . '/app/features/purchase-orders/amend.php';
 require_once dirname(__DIR__, 2) . '/app/features/premises/queries.php';
 require_once dirname(__DIR__, 2) . '/app/features/suppliers/queries.php';
 
@@ -14,14 +15,17 @@ $premises = premises_options($pdo);
 
 if ($id !== null) {
     $order = find_purchase_order($pdo, $id) ?? not_found('That purchase order does not exist.');
-    if ($order['status'] !== 'draft') {
+    // A draft is edited freely; an approved order (open or partly received) is changed in place with a change log (amend.php).
+    $amending = in_array($order['status'], PO_AMENDABLE, true);
+    if ($order['status'] !== 'draft' && !$amending) {
         hx_location('/purchase-orders/' . $id);
     }
     $lines = [];
-    // The form shows the supplier's notes as they stand now; saving copies them onto the lines again.
+    // A draft's form shows the supplier's notes as they stand now (saving copies them onto the lines again);
+    // an approved order's kept lines show the notes they were ordered with.
     $supplierNotes = supplier_item_po_notes($pdo, (int) $order['supplier_id']);
-    foreach (find_purchase_order_lines($pdo, $id) as $line) {
-        $line['supplier_notes'] = $supplierNotes[(int) $line['item_id']] ?? null;
+    foreach ($amending ? po_amendable_lines($pdo, $id) : find_purchase_order_lines($pdo, $id) as $line) {
+        if (!$amending) { $line['supplier_notes'] = $supplierNotes[(int) $line['item_id']] ?? null; }
         $lines['n' . $line['line_no']] = $line;
     }
     $screen = 'purchase-order-edit';

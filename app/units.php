@@ -132,6 +132,15 @@ function fmt_unit_cost(float|string|null $costPerBase, string $baseUnit, string 
     return '$' . number_format((float) $costPerBase * unit_factor($unit), 4) . ' / ' . $unit;
 }
 
+/** A unit cost per the item's own stock unit when it has one (app.items.stock_unit_code, "$0.5000 / mL"), else as fmt_unit_cost(). */
+function fmt_stock_unit_cost(float|string|null $costPerBase, string $baseUnit, ?string $stockUnit, string $kind = 'default'): string
+{
+    if ($costPerBase === null || $costPerBase === '' || $stockUnit === null || $stockUnit === '') {
+        return fmt_unit_cost($costPerBase, $baseUnit, $kind);
+    }
+    return '$' . number_format((float) $costPerBase * unit_factor($stockUnit), 4) . ' / ' . $stockUnit;
+}
+
 function liters_to_gal(float|string|null $liters): ?float
 {
     return $liters === null || $liters === '' ? null : (float) $liters / LITERS_PER_GALLON;

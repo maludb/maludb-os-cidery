@@ -48,6 +48,7 @@ function validate_po_lines(array $rawLines, array $catalog): array
             'unit_price' => $price ?? $priceRaw, 'expected_on' => $expected !== '' ? $expected : null,
             'to_base_factor' => $item !== null && isset($item['units'][$unit]) ? $item['units'][$unit]['factor'] : null,
             'item_details' => $item['details'] ?? null,
+            'id' => ((int) ($raw['id'] ?? 0)) ?: null,   // the stored line this row edits, on an approved order (amend.php)
         ];
     }
     return [$lines, $errors];
