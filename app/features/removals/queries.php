@@ -606,6 +606,7 @@ function removals_post(PDO $pdo, array $removal, array $lines, int $actorId, ?ar
     if ($posted === false) {
         throw new RuntimeException('Only a draft removal can be posted.');
     }
+    accounting_removal_invoice_event($pdo, $id, $actorId, $reversalOf);   // a shipment against an order: the draft invoice, or its taking back (app/accounting.php)
     return ['removal' => $posted, 'units' => array_sum($unitsByLot), 'tax' => $tax, 'kegs' => $kegs];
 }
 

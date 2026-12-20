@@ -24,6 +24,7 @@ $actions = '<a id="purchase-order-form-cancel-btn" class="btn btn-light-brand" '
                     <?= form_select($p, 'premises_id', 'Premises', $premises, $order['premises_id'] ?? '', $errors, ['required' => true, 'blank' => count($premises) === 1 ? null : 'Choose a premises']) ?>
                     <?= form_input($p, 'ordered_on', 'Ordered on', $order['ordered_on'] ?? today(), $errors, ['type' => 'date', 'icon' => 'feather-calendar']) ?>
                     <?= form_input($p, 'expected_on', 'Expected on', $order['expected_on'] ?? '', $errors, ['type' => 'date', 'icon' => 'feather-calendar']) ?>
+                    <?= form_input($p, 'shipping_cost', 'Shipping cost', is_numeric($order['shipping_cost'] ?? null) ? ((float) $order['shipping_cost'] > 0 ? number_format((float) $order['shipping_cost'], 2, '.', '') : '') : ($order['shipping_cost'] ?? ''), $errors, ['type' => 'number', 'min' => 0, 'step' => '0.01', 'icon' => 'feather-truck', 'help' => 'What the supplier charges to ship this order. It is added to the cost of the lots as they are received, in proportion to their value. Leave blank when shipping is included in the prices.']) ?>
                     <?= form_textarea($p, 'notes', 'Notes', $order['notes'] ?? '', $errors, ['last' => true]) ?>
                 </div>
             </div>

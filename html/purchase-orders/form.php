@@ -18,7 +18,10 @@ if ($id !== null) {
         hx_location('/purchase-orders/' . $id);
     }
     $lines = [];
+    // The form shows the supplier's notes as they stand now; saving copies them onto the lines again.
+    $supplierNotes = supplier_item_po_notes($pdo, (int) $order['supplier_id']);
     foreach (find_purchase_order_lines($pdo, $id) as $line) {
+        $line['supplier_notes'] = $supplierNotes[(int) $line['item_id']] ?? null;
         $lines['n' . $line['line_no']] = $line;
     }
     $screen = 'purchase-order-edit';
@@ -37,7 +40,7 @@ if ($id !== null) {
             // ?qty= (from suggested purchases) is in the supplier's purchase unit.
             $qty = request_string('qty', 12);
             $firstLine = ['item_id' => $itemId, 'purchase_unit_code' => $terms['purchase_unit_code'] ?? $item['base_unit_code'], 'unit_price' => $terms['last_price'] ?? '',
-                          'qty_ordered' => is_numeric($qty) && (float) $qty > 0 ? $qty : '', 'expected_on' => $order['expected_on']];
+                          'qty_ordered' => is_numeric($qty) && (float) $qty > 0 ? $qty : '', 'expected_on' => $order['expected_on'], 'supplier_notes' => $terms['po_notes'] ?? null];
             break;
         }
     }

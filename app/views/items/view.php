@@ -53,7 +53,14 @@ $tabs = ['overview' => 'Overview', 'units' => 'Alternate units', 'suppliers' => 
                         <?= detail_row('item-view-detail-reorder-point', 'Reorder point', fmt_qty_html($item['reorder_point_base'], $base, 1, $kind)) ?>
                         <?= detail_row('item-view-detail-min-qty', 'Minimum quantity', fmt_qty_html($item['min_qty_base'], $base, 1, $kind)) ?>
                         <?= detail_row('item-view-detail-max-qty', 'Maximum quantity', fmt_qty_html($item['max_qty_base'], $base, 1, $kind)) ?>
-                        <?= detail_row('item-view-detail-notes', 'Notes', nl2br(e($item['notes'])), true) ?>
+                        <?= detail_row('item-view-detail-notes', 'Notes', nl2br(e($item['notes']))) ?>
+                        <div class="mb-4 pt-4 border-top"><h5 class="fw-bold mb-0">Purchase details:</h5></div>
+                        <?= detail_row('item-view-detail-purchase-description', 'Purchase description', nl2br(e($item['purchase_description'] ?? ''))) ?>
+                        <?= detail_row('item-view-detail-manufacturer', 'Manufacturer', e($item['manufacturer'] ?? '')) ?>
+                        <?= detail_row('item-view-detail-manufacturer-part-no', 'Manufacturer part number', e($item['manufacturer_part_no'] ?? ''), ($details ?? []) === []) ?>
+                        <?php foreach (array_values($details ?? []) as $i => $detail): ?>
+                        <?= detail_row('item-view-purchase-detail-' . $i, $detail['name'], e($detail['value']), $i === count($details) - 1) ?>
+                        <?php endforeach; ?>
                     </div>
                     <div class="tab-pane fade p-4" id="item-view-pane-units" role="tabpanel">
                         <?= view('items/units-tab.php', ['item' => $item, 'units' => $units, 'unitInput' => $unitInput, 'unitErrors' => $unitErrors, 'canEdit' => $canEdit]) ?>

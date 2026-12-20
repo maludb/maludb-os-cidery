@@ -11,6 +11,7 @@ $id = request_integer('id');
 $returnTo = request_string('kind', 10) === 'material' || request_string('return_to', 10) === 'materials' ? 'materials' : '';
 if ($id !== null) {
     $item = items_form_values(find_item($pdo, $id) ?? not_found('That item does not exist.'));
+    $item['details'] = find_item_details($pdo, $id);
     $classes = item_class_options($pdo, null, true, [$item['item_class']]);
     $screen = 'item-edit';
 } else {
@@ -25,4 +26,4 @@ if ($id !== null) {
 }
 $item['return_to'] = $returnTo;
 log_screen_entered($screen, 'item', $id, $item['code'] ?? null);
-render_screen($id ? 'Edit Item' : ($returnTo === 'materials' ? 'Add Material' : 'Add Item'), $screen, view('items/partials/form.php', ['item' => $item, 'classes' => $classes, 'errors' => []]), 'item', $id);
+render_screen($id ? 'Edit Item' : ($returnTo === 'materials' ? 'Add Material' : 'Add Item'), $screen, view('items/partials/form.php', ['item' => $item, 'classes' => $classes, 'errors' => [], 'detailNames' => item_detail_names($pdo)]), 'item', $id);

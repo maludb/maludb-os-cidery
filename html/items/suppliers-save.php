@@ -33,9 +33,11 @@ if ($errors === []) {
         $pdo->beginTransaction();
         if ($before === null) {
             $row = insert_supplier_item($pdo, (int) $supplier['id'], $id, $v['supplier_sku'], $v['purchase_unit_code'], $v['to_base_factor'], $v['last_price'], $v['quoted_on'], $v['lead_time_days'], $v['active']);
+            $row = set_supplier_item_po_notes($pdo, (int) $row['id'], $v['po_notes']);
             log_activity($pdo, 'supplier_item_added', 'item', $id, $item['code'], null, $row + ['supplier' => $supplier['name']], [], 'item-view');
         } else {
             $row = update_supplier_item($pdo, $rowId, $v['supplier_sku'], $v['purchase_unit_code'], $v['to_base_factor'], $v['last_price'], $v['quoted_on'], $v['lead_time_days'], $v['active']);
+            $row = set_supplier_item_po_notes($pdo, (int) $row['id'], $v['po_notes']);
             log_activity($pdo, 'supplier_item_updated', 'item', $id, $item['code'], $before, $row + ['supplier' => $supplier['name']], [], 'item-view');
         }
         $pdo->commit();

@@ -96,6 +96,7 @@ $formOpen = $editingId > 0 || $itemInput !== [];
     <?= form_input($p, 'last_price', 'Quoted price (per purchase unit)', $itemInput['last_price'] ?? '', $itemErrors, ['type' => 'number', 'min' => 0, 'step' => 'any', 'icon' => 'feather-dollar-sign', 'help' => 'Up to six decimals, for example 0.41082.']) ?>
     <?= form_input($p, 'quoted_on', 'Quote date', $itemInput['quoted_on'] ?? '', $itemErrors, ['type' => 'date', 'icon' => 'feather-calendar', 'help' => 'The date of the supplier\'s quote. Blank means today.']) ?>
     <?= form_input($p, 'lead_time_days', 'Lead time (days)', $itemInput['lead_time_days'] ?? '', $itemErrors, ['type' => 'number', 'min' => 0, 'step' => 1, 'icon' => 'feather-clock']) ?>
+    <?= form_textarea($p, 'po_notes', 'Notes for this supplier', $itemInput['po_notes'] ?? '', $itemErrors, ['rows' => 2, 'help' => 'Printed on this supplier\'s purchase order lines for this item only, for example how it must be packed or shipped.']) ?>
     <?php if ($editingId > 0): ?>
         <?= form_checkbox($p, 'active', 'Active', (bool) ($itemInput['active'] ?? true), ['help' => 'An inactive item is not offered on this supplier\'s purchase orders.']) ?>
     <?php endif; ?>

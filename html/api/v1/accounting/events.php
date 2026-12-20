@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /**
  * The outbox's events (docs/23-accounting-outbox.md).
- *   GET  /api/v1/accounting/events?status=pending&kind=journal&after=<id>&limit=100    in the order they happened
+ *   GET  /api/v1/accounting/events?status=pending&kind=journal&after=<id>&limit=100    in the order they happened (kind: party, journal, bill, invoice)
  *   GET  /api/v1/accounting/events/{id}
  *   POST /api/v1/accounting/events/{id}/delivered   {ledger, record_id, record_type?, url?}   the ledger has it
  *   POST /api/v1/accounting/events/{id}/failed      {error, final?}                           an attempt failed; final = give up until a person decides
@@ -27,8 +27,8 @@ if ($verb === '') {
         accounting_api_error(422, 'invalid', 'status is pending, delivered, failed or skipped.', ['field' => 'status']);
     }
     $kind = isset($_GET['kind']) && $_GET['kind'] !== '' ? (string) $_GET['kind'] : null;
-    if ($kind !== null && !in_array($kind, ['party', 'journal'], true)) {
-        accounting_api_error(422, 'invalid', 'kind is party or journal.', ['field' => 'kind']);
+    if ($kind !== null && !in_array($kind, ['party', 'journal', 'bill', 'invoice'], true)) {
+        accounting_api_error(422, 'invalid', 'kind is party, journal, bill or invoice.', ['field' => 'kind']);
     }
     $limit = max(1, min(500, (int) ($_GET['limit'] ?? 100)));
     $rows = find_accounting_events($pdo, $status, $kind, max(0, (int) ($_GET['after'] ?? 0)), $limit + 1);

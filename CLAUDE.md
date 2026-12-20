@@ -38,7 +38,9 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
   ledger must hold is an immutable event in `app.accounting_events`, written in the posting's own transaction against account ROLES
   (`app/accounting.php`; suppliers and customers by trigger); a connector outside this repository reads `/api/v1/accounting/` with an
   accounting token and posts to whatever ledger the company keeps. A new posting step of `docs/22` gets its `accounting_…_event()`.
-  Proof: `scripts/prove-accounting-outbox.sh`.
+  Supplier bills and customer invoices leave the same way, always as DRAFTS for the ledger's people (2026-12-19, `db/039`): a posted
+  receipt writes its bill, a posted shipment against a priced order its invoice. Proof: `scripts/prove-accounting-outbox.sh`,
+  `scripts/prove-accounting-documents.sh`.
 - Secrets: `config/local.php`, `config/services.env`, `config/.env` — all gitignored; nothing in the repository holds a
   credential. The kernel's keys (`ACTION_TOKEN_KEY`, `ACTIONS_RELAY_KEY`, `OS_APPLICATION_TOKEN`) are the installer's to write.
 - The MCP library is `mcp` 2.x (`MCPServer`); the kernel's middleware contract is in `services/common/auth.py`.
@@ -48,3 +50,11 @@ plugin (PHP 8.3 + HTMX + Bootstrap 5.3 nxl, PostgreSQL 17 + MaluDB, Python MCP s
 `scripts/conformance.sh`, `services/.venv/bin/python -m records_mcp.test_client --suite`.
 - `scripts/prove-picker.sh` — the record picker (2026-10-09, `docs/18-record-picker.md`): the endpoint, the converted forms, a purchase order saved
   through the hidden inputs; runs under `php -S` on a scratch checkout whose `config/.env` names `cidery_dev` (it refuses the live database).
+- `scripts/prove-po-details.sh` — purchasing details (2026-12-20, `db/040`): an item's purchase description, manufacturer and named details
+  (`app.item_details`) and a supplier's notes for the item (`supplier_items.po_notes`) are set once and copied onto purchase order lines when the
+  order is saved (`purchase_order_lines.item_details`, `supplier_notes`), so an approved order keeps saying what was ordered; `purchase_orders.shipping_cost`
+  is the supplier's charge for the whole order.
+- `scripts/prove-receipt-shipping.sh` — landed cost (2026-12-20, `db/041`): posting a receipt against an order takes a share of the order's shipping
+  by value received (the receipt that completes the order takes the rest; `receipt_shipping_shares()` in `app/features/receipts/queries.php`), spreads
+  it over the lines by value, and adds it to each lot's unit cost. The receipt line keeps the purchase price; the receipt's journal and draft bill
+  (a `Shipping` line) carry the same total. An order closed short leaves its untaken shipping out of lot costs.

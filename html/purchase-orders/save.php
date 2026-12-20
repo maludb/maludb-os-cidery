@@ -23,15 +23,24 @@ $order = [
     'ordered_on' => post_date('ordered_on'),
     'expected_on' => post_date('expected_on'),
     'notes' => request_string('notes', 2000),
+    'shipping_cost' => request_string('shipping_cost', 20),
 ];
 $errors = [];
 if ($order['supplier_id'] === null || !isset($suppliers[$order['supplier_id']])) { $errors['supplier_id'] = 'Choose a supplier.'; }
 if ($order['premises_id'] === null || !isset($premises[$order['premises_id']])) { $errors['premises_id'] = 'Choose a premises.'; }
 if ($order['ordered_on'] === false) { $errors['ordered_on'] = 'Use a valid date.'; }
 if ($order['expected_on'] === false) { $errors['expected_on'] = 'Use a valid date.'; }
+$shipping = post_decimal('shipping_cost');
+if ($shipping === false || ($shipping !== null && ($shipping < 0 || $shipping >= 1e12))) { $errors['shipping_cost'] = 'Shipping must be an amount of zero or more.'; }
+$shipping = is_float($shipping) ? round($shipping, 2) : 0.0;
 
 $rawLines = is_array($_POST['lines'] ?? null) ? $_POST['lines'] : [];
 [$lines, $lineErrors] = validate_po_lines($rawLines, $catalog);
+// The supplier's own notes for each item ride on its lines.
+$supplierNotes = supplier_item_po_notes($pdo, $order['supplier_id']);
+foreach ($lines as $n => $line) {
+    $lines[$n]['supplier_notes'] = $supplierNotes[(int) $line['item_id']] ?? null;
+}
 if ($lines === []) { $errors['lines'] = 'Add at least one line.'; }
 if ($lineErrors !== []) { $errors['line_rows'] = 'Fix the highlighted lines.'; }
 
@@ -46,8 +55,8 @@ if ($errors === []) {
     try {
         $pdo->beginTransaction();
         $saved = $id === null
-            ? insert_purchase_order($pdo, $order['supplier_id'], $order['premises_id'], $order['ordered_on'], $order['expected_on'], $order['notes'] ?: null, (int) $user['id'])
-            : update_purchase_order($pdo, $id, $order['supplier_id'], $order['premises_id'], $order['ordered_on'], $order['expected_on'], $order['notes'] ?: null);
+            ? insert_purchase_order($pdo, $order['supplier_id'], $order['premises_id'], $order['ordered_on'], $order['expected_on'], $order['notes'] ?: null, (int) $user['id'], $shipping)
+            : update_purchase_order($pdo, $id, $order['supplier_id'], $order['premises_id'], $order['ordered_on'], $order['expected_on'], $order['notes'] ?: null, $shipping);
         replace_purchase_order_lines($pdo, (int) $saved['id'], $lines);
         log_activity($pdo, $id === null ? 'po_created' : 'po_updated', 'purchase_order', (int) $saved['id'], $saved['number'],
             $before === null ? null : array_intersect_key($before, $saved), $saved + ['lines' => array_values($lines)], [], $id === null ? 'purchase-order-add' : 'purchase-order-edit');

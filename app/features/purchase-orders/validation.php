@@ -47,6 +47,7 @@ function validate_po_lines(array $rawLines, array $catalog): array
             'item_id' => $itemId ?: null, 'purchase_unit_code' => $unit, 'qty_ordered' => $qty ?? $qtyRaw,
             'unit_price' => $price ?? $priceRaw, 'expected_on' => $expected !== '' ? $expected : null,
             'to_base_factor' => $item !== null && isset($item['units'][$unit]) ? $item['units'][$unit]['factor'] : null,
+            'item_details' => $item['details'] ?? null,
         ];
     }
     return [$lines, $errors];

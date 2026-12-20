@@ -39,7 +39,8 @@ function find_purchase_order(PDO $pdo, int $id): ?array
     $statement = $pdo->prepare(<<<'SQL'
         SELECT po.*, s.name AS supplier_name, pr.name AS premises_name,
                ua.display_name AS approved_by_name, uc.display_name AS created_by_name,
-               (po.expected_on < current_date AND po.status IN ('open', 'partial')) AS overdue
+               (po.expected_on < current_date AND po.status IN ('open', 'partial')) AS overdue,
+               (SELECT COALESCE(sum(gr.shipping_cost), 0) FROM app.goods_receipts gr WHERE gr.purchase_order_id = po.id AND gr.status = 'posted') AS shipping_received
         FROM app.purchase_orders po
         JOIN app.suppliers s ON s.id = po.supplier_id
         JOIN app.premises pr ON pr.id = po.premises_id
@@ -86,26 +87,26 @@ function find_receipts_for_po(PDO $pdo, int $purchaseOrderId): array
     return $statement->fetchAll();
 }
 
-function insert_purchase_order(PDO $pdo, int $supplierId, int $premisesId, ?string $orderedOn, ?string $expectedOn, ?string $notes, int $createdBy): array
+function insert_purchase_order(PDO $pdo, int $supplierId, int $premisesId, ?string $orderedOn, ?string $expectedOn, ?string $notes, int $createdBy, float $shippingCost = 0.0): array
 {
     $statement = $pdo->prepare(<<<'SQL'
-        INSERT INTO app.purchase_orders (number, supplier_id, premises_id, status, ordered_on, expected_on, notes, created_by)
-        VALUES (app.next_number('po'), :supplier_id, :premises_id, 'draft', :ordered_on, :expected_on, :notes, :created_by)
-        RETURNING id, number, supplier_id, premises_id, status, ordered_on, expected_on, notes
+        INSERT INTO app.purchase_orders (number, supplier_id, premises_id, status, ordered_on, expected_on, notes, created_by, shipping_cost)
+        VALUES (app.next_number('po'), :supplier_id, :premises_id, 'draft', :ordered_on, :expected_on, :notes, :created_by, :shipping_cost)
+        RETURNING id, number, supplier_id, premises_id, status, ordered_on, expected_on, notes, shipping_cost
     SQL);
-    $statement->execute(['supplier_id' => $supplierId, 'premises_id' => $premisesId, 'ordered_on' => $orderedOn, 'expected_on' => $expectedOn, 'notes' => $notes, 'created_by' => $createdBy]);
+    $statement->execute(['supplier_id' => $supplierId, 'premises_id' => $premisesId, 'ordered_on' => $orderedOn, 'expected_on' => $expectedOn, 'notes' => $notes, 'created_by' => $createdBy, 'shipping_cost' => number_format($shippingCost, 2, '.', '')]);
     return $statement->fetch();
 }
 
-function update_purchase_order(PDO $pdo, int $id, int $supplierId, int $premisesId, ?string $orderedOn, ?string $expectedOn, ?string $notes): array
+function update_purchase_order(PDO $pdo, int $id, int $supplierId, int $premisesId, ?string $orderedOn, ?string $expectedOn, ?string $notes, float $shippingCost = 0.0): array
 {
     $statement = $pdo->prepare(<<<'SQL'
         UPDATE app.purchase_orders
-        SET supplier_id = :supplier_id, premises_id = :premises_id, ordered_on = :ordered_on, expected_on = :expected_on, notes = :notes
+        SET supplier_id = :supplier_id, premises_id = :premises_id, ordered_on = :ordered_on, expected_on = :expected_on, notes = :notes, shipping_cost = :shipping_cost
         WHERE id = :id AND status = 'draft'
-        RETURNING id, number, supplier_id, premises_id, status, ordered_on, expected_on, notes
+        RETURNING id, number, supplier_id, premises_id, status, ordered_on, expected_on, notes, shipping_cost
     SQL);
-    $statement->execute(['id' => $id, 'supplier_id' => $supplierId, 'premises_id' => $premisesId, 'ordered_on' => $orderedOn, 'expected_on' => $expectedOn, 'notes' => $notes]);
+    $statement->execute(['id' => $id, 'supplier_id' => $supplierId, 'premises_id' => $premisesId, 'ordered_on' => $orderedOn, 'expected_on' => $expectedOn, 'notes' => $notes, 'shipping_cost' => number_format($shippingCost, 2, '.', '')]);
     $row = $statement->fetch();
     if ($row === false) {
         throw new RuntimeException('Only draft purchase orders can be edited.');
@@ -113,19 +114,25 @@ function update_purchase_order(PDO $pdo, int $id, int $supplierId, int $premises
     return $row;
 }
 
-/** Draft only. Each line: item_id, purchase_unit_code, to_base_factor, qty_ordered, unit_price, expected_on. */
+/**
+ * Draft only. Each line: item_id, purchase_unit_code, to_base_factor, qty_ordered, unit_price, expected_on, and
+ * item_details — the item's manufacturer and details as text (items/queries.php item_details_texts()), copied
+ * here so the order keeps saying what was ordered — and supplier_notes, the supplier's notes for the item
+ * (suppliers/queries.php supplier_item_po_notes()), copied for the same reason.
+ */
 function replace_purchase_order_lines(PDO $pdo, int $purchaseOrderId, array $lines): void
 {
     $pdo->prepare('DELETE FROM app.purchase_order_lines WHERE purchase_order_id = :id')->execute(['id' => $purchaseOrderId]);
     $insert = $pdo->prepare(<<<'SQL'
-        INSERT INTO app.purchase_order_lines (purchase_order_id, line_no, item_id, qty_ordered, purchase_unit_code, to_base_factor, unit_price, expected_on)
-        VALUES (:po, :line_no, :item_id, :qty_ordered, :purchase_unit_code, :to_base_factor, :unit_price, :expected_on)
+        INSERT INTO app.purchase_order_lines (purchase_order_id, line_no, item_id, qty_ordered, purchase_unit_code, to_base_factor, unit_price, expected_on, item_details, supplier_notes)
+        VALUES (:po, :line_no, :item_id, :qty_ordered, :purchase_unit_code, :to_base_factor, :unit_price, :expected_on, :item_details, :supplier_notes)
     SQL);
     foreach (array_values($lines) as $index => $line) {
         $insert->execute([
             'po' => $purchaseOrderId, 'line_no' => $index + 1, 'item_id' => $line['item_id'], 'qty_ordered' => $line['qty_ordered'],
             'purchase_unit_code' => $line['purchase_unit_code'], 'to_base_factor' => $line['to_base_factor'],
-            'unit_price' => $line['unit_price'], 'expected_on' => $line['expected_on'],
+            'unit_price' => $line['unit_price'], 'expected_on' => $line['expected_on'], 'item_details' => $line['item_details'] ?? null,
+            'supplier_notes' => $line['supplier_notes'] ?? null,
         ]);
     }
 }
@@ -192,7 +199,8 @@ function purchasing_supplier_options(PDO $pdo): array
 /**
  * Items that can be bought or received, with the units each can be entered in:
  * id => [code, name, item_class, base_unit_code, catch_weight, shelf_life_days,
- *        default_receipt_status, units => [code => [label, factor]]].
+ *        default_receipt_status, details, units => [code => [label, factor]]].
+ * details is the item's manufacturer and purchasing details as one line of text, or null.
  * Units are the base unit, other units of the same dimension, and the item's own units.
  */
 function purchasing_item_catalog(PDO $pdo, ?array $classes = null): array
@@ -215,10 +223,16 @@ function purchasing_item_catalog(PDO $pdo, ?array $classes = null): array
     $items = [];
     foreach ($statement->fetchAll() as $row) {
         $row['units'] = [];
+        $row['details'] = null;
         $items[(int) $row['id']] = $row;
     }
     if ($items === []) {
         return [];
+    }
+    foreach (item_details_texts($pdo) as $itemId => $text) {
+        if (isset($items[$itemId])) {
+            $items[$itemId]['details'] = $text;
+        }
     }
     $units = unit_table();
     foreach ($items as $id => $item) {
@@ -240,7 +254,7 @@ function purchasing_item_catalog(PDO $pdo, ?array $classes = null): array
 /** The supplier's own purchase unit and last price for an item, or null. */
 function find_supplier_item_terms(PDO $pdo, int $supplierId, int $itemId): ?array
 {
-    $statement = $pdo->prepare('SELECT purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days FROM app.supplier_items WHERE supplier_id = :s AND item_id = :i AND active');
+    $statement = $pdo->prepare('SELECT purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days, po_notes FROM app.supplier_items WHERE supplier_id = :s AND item_id = :i AND active');
     $statement->execute(['s' => $supplierId, 'i' => $itemId]);
     $row = $statement->fetch();
     return $row === false ? null : $row;

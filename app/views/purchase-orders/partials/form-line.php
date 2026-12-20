@@ -39,6 +39,12 @@ $inv = static fn(string $name) => isset($lineErrors[$name]) ? ' is-invalid' : ''
             <input type="date" class="form-control<?= $inv('expected_on') ?>" id="<?= e($p) ?>-expected-on" name="<?= e($field('expected_on')) ?>" value="<?= e($line['expected_on'] ?? '') ?>" /><?= $err('expected_on') ?>
         </div>
     </div>
+    <?php if (($item['details'] ?? null) !== null): ?>
+    <div class="fs-12 text-muted mt-2" id="<?= e($p) ?>-item-details"><?= nl2br(e($item['details'])) ?></div>
+    <?php endif; ?>
+    <?php if (!empty($line['supplier_notes'])): ?>
+    <div class="fs-12 text-muted mt-1" id="<?= e($p) ?>-supplier-notes"><span class="fw-semibold">Notes for this supplier:</span> <?= nl2br(e($line['supplier_notes'])) ?></div>
+    <?php endif; ?>
     <div class="text-end mt-2">
         <button type="button" class="btn btn-sm btn-light-brand" id="<?= e($p) ?>-remove-btn" hx-on:click="this.closest('.po-line').remove()"><i class="feather-trash-2 me-1"></i>Remove line</button>
     </div>

@@ -18,10 +18,12 @@ $line = [
     'unit_price' => (string) ($raw['unit_price'] ?? ''),
     'expected_on' => (string) ($raw['expected_on'] ?? ''),
     'purchase_unit_code' => (string) ($raw['purchase_unit_code'] ?? ''),
+    'supplier_notes' => null,
 ];
 if ($itemId && isset($catalog[$itemId])) {
     $supplierId = request_integer('supplier_id');
     $terms = $supplierId ? find_supplier_item_terms($pdo, $supplierId, $itemId) : null;
+    $line['supplier_notes'] = $terms['po_notes'] ?? null;
     if (!isset($catalog[$itemId]['units'][$line['purchase_unit_code']])) {
         $line['purchase_unit_code'] = $terms['purchase_unit_code'] ?? $catalog[$itemId]['base_unit_code'];
     }

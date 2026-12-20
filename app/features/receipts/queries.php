@@ -220,17 +220,87 @@ function update_receipt_line_putaway(PDO $pdo, int $lineId, int $locationId): vo
 }
 
 /**
- * Post a draft receipt: lots, weigh-tag attributes, ledger receipts, PO quantities,
- * status, the accounting event. Caller owns the transaction and the activity log row. Returns the lots created.
+ * The shipping a receipt takes from its purchase order when it is posted (db/041), in cents per receipt line id.
+ * The receipt's share is the order's shipping in proportion to the value received (at the order's prices) over the
+ * value ordered; the receipt that completes the order — or an order worth nothing — takes whatever is left, and no
+ * receipt takes more than is left. The share is spread over the receipt's order lines by their value at receipt
+ * cost (evenly when they are worth nothing), the last line taking the odd cents. Locks the order row. [] = none.
+ */
+function receipt_shipping_shares(PDO $pdo, array $receipt, array $lines): array
+{
+    if ($receipt['purchase_order_id'] === null) {
+        return [];
+    }
+    $poId = (int) $receipt['purchase_order_id'];
+    $cents = static fn(mixed $amount): int => (int) round((float) $amount * 100);
+    $order = $pdo->prepare('SELECT shipping_cost FROM app.purchase_orders WHERE id = :id FOR UPDATE');
+    $order->execute(['id' => $poId]);
+    $shipping = $cents($order->fetchColumn() ?: 0);
+    $taken = $pdo->prepare("SELECT COALESCE(sum(shipping_cost), 0) FROM app.goods_receipts WHERE purchase_order_id = :po AND status = 'posted' AND id <> :id");
+    $taken->execute(['po' => $poId, 'id' => (int) $receipt['id']]);
+    $left = $shipping - $cents($taken->fetchColumn());
+    if ($left <= 0) {
+        return [];
+    }
+    $receivedBase = [];   // order line id => base quantity on this receipt
+    $weights = [];        // receipt line id => value at receipt cost
+    foreach ($lines as $line) {
+        if ($line['purchase_order_line_id'] !== null && (float) $line['qty_base'] > 0) {
+            $receivedBase[(int) $line['purchase_order_line_id']] = ($receivedBase[(int) $line['purchase_order_line_id']] ?? 0.0) + (float) $line['qty_base'];
+            $weights[(int) $line['id']] = (float) $line['qty_base'] * (float) $line['unit_cost_base'];
+        }
+    }
+    if ($weights === []) {
+        return [];
+    }
+    $orderLines = $pdo->prepare("SELECT id, qty_ordered, unit_price, to_base_factor, qty_ordered_base, qty_received_base, status FROM app.purchase_order_lines WHERE purchase_order_id = :po AND status <> 'cancelled'");
+    $orderLines->execute(['po' => $poId]);
+    $orderValue = 0.0;
+    $receivedValue = 0.0;
+    $completes = true;
+    foreach ($orderLines->fetchAll() as $orderLine) {
+        $now = $receivedBase[(int) $orderLine['id']] ?? 0.0;
+        $orderValue += (float) $orderLine['qty_ordered'] * (float) $orderLine['unit_price'];
+        $receivedValue += $now / (float) $orderLine['to_base_factor'] * (float) $orderLine['unit_price'];
+        if (in_array($orderLine['status'], ['open', 'partial'], true) && (float) $orderLine['qty_received_base'] + $now < (float) $orderLine['qty_ordered_base']) {
+            $completes = false;
+        }
+    }
+    $share = $completes || $orderValue <= 0 ? $left : min($left, (int) round($shipping * $receivedValue / $orderValue));
+    if ($share <= 0) {
+        return [];
+    }
+    $weightTotal = array_sum($weights);
+    $shares = [];
+    $spread = 0;
+    foreach ($weights as $lineId => $weight) {
+        $shares[$lineId] = (int) floor($share * ($weightTotal > 0 ? $weight / $weightTotal : 1 / count($weights)));
+        $spread += $shares[$lineId];
+    }
+    $shares[array_key_last($shares)] += $share - $spread;
+    return $shares;
+}
+
+/**
+ * Post a draft receipt: lots (at purchase price plus the line's share of the order's shipping), weigh-tag
+ * attributes, ledger receipts, PO quantities, status, the accounting event. Caller owns the transaction and the activity log row. Returns the lots created.
  */
 function post_receipt(PDO $pdo, array $receipt, array $lines, int $actorId): array
 {
     $groupId = new_group_id();
     $lots = [];
     $touchedPo = false;
+    $shipping = receipt_shipping_shares($pdo, $receipt, $lines);
+    $setShipping = $pdo->prepare('UPDATE app.goods_receipt_lines SET shipping_cost = :c WHERE id = :id');
     foreach ($lines as $line) {
         if ((float) $line['qty_base'] <= 0) {
             continue;
+        }
+        // Landed cost: the purchase price plus this line's shipping, per base unit. The line keeps the purchase price.
+        $shippingCents = $shipping[(int) $line['id']] ?? 0;
+        if ($shippingCents > 0) {
+            $setShipping->execute(['c' => number_format($shippingCents / 100, 2, '.', ''), 'id' => (int) $line['id']]);
+            $line['unit_cost_base'] = round((float) $line['unit_cost_base'] + $shippingCents / 100 / (float) $line['qty_base'], 6);
         }
         $lot = insert_lot($pdo, '', (int) $line['item_id'], (int) $receipt['premises_id'], (int) $receipt['supplier_id'], $line['supplier_lot_number'],
             substr((string) $receipt['received_at'], 0, 10), $line['expires_on'], (string) $line['default_receipt_status'],
@@ -258,8 +328,12 @@ function post_receipt(PDO $pdo, array $receipt, array $lines, int $actorId): arr
     if ($touchedPo && $receipt['purchase_order_id'] !== null) {
         recompute_purchase_order_status($pdo, (int) $receipt['purchase_order_id']);
     }
+    if ($shipping !== []) {
+        $pdo->prepare('UPDATE app.goods_receipts SET shipping_cost = :c WHERE id = :id')->execute(['c' => number_format(array_sum($shipping) / 100, 2, '.', ''), 'id' => (int) $receipt['id']]);
+    }
     mark_receipt_posted($pdo, (int) $receipt['id'], $actorId);
     accounting_receipt_event($pdo, (int) $receipt['id'], $actorId);      // the books' side of the receipt, in this transaction (app/accounting.php)
+    accounting_receipt_bill_event($pdo, (int) $receipt['id'], $actorId); // and the draft bill that will clear its accrual
     return $lots;
 }
 

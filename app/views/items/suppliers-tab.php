@@ -37,7 +37,7 @@ foreach ($suppliers as $row) { if ((int) $row['id'] === $editingId) { $editingNa
             <?php endif; ?>
             <?php foreach ($suppliers as $row): $sid = (int) $row['id']; ?>
             <tr id="item-supplier-row-<?= e($sid) ?>"<?= $sid === $editingId ? ' class="table-active"' : '' ?>>
-                <td id="item-supplier-row-<?= e($sid) ?>-supplier"><a <?= nav_attrs('/suppliers/' . (int) $row['supplier_id']) ?>><?= status_dot($row['active'] && $row['supplier_active'] ? 'success' : 'secondary') ?><span><?= e($row['supplier_name']) ?></span></a></td>
+                <td id="item-supplier-row-<?= e($sid) ?>-supplier"><a <?= nav_attrs('/suppliers/' . (int) $row['supplier_id']) ?>><?= status_dot($row['active'] && $row['supplier_active'] ? 'success' : 'secondary') ?><span><?= e($row['supplier_name']) ?></span></a><?php if (!empty($row['po_notes'])): ?><div class="fs-12 text-muted" id="item-supplier-row-<?= e($sid) ?>-po-notes"><?= nl2br(e($row['po_notes'])) ?></div><?php endif; ?></td>
                 <td id="item-supplier-row-<?= e($sid) ?>-supplier-sku"><?= e($row['supplier_sku']) ?></td>
                 <td id="item-supplier-row-<?= e($sid) ?>-purchase-unit">1 <?= e($row['purchase_unit_code']) ?> = <?= e(items_plain_number($row['to_base_factor'])) ?> <?= e($base) ?></td>
                 <td id="item-supplier-row-<?= e($sid) ?>-last-price"><?= $row['last_price'] === null ? '' : e(fmt_price($row['last_price']) . ' / ' . $row['purchase_unit_code']) ?></td>
@@ -72,6 +72,7 @@ foreach ($suppliers as $row) { if ((int) $row['id'] === $editingId) { $editingNa
     <?= form_input($p, 'last_price', 'Quoted price (per purchase unit)', $supplierInput['last_price'] ?? '', $supplierErrors, ['type' => 'number', 'min' => 0, 'step' => 'any', 'icon' => 'feather-dollar-sign', 'help' => 'Up to six decimals, for example 0.41082.']) ?>
     <?= form_input($p, 'quoted_on', 'Quote date', $supplierInput['quoted_on'] ?? '', $supplierErrors, ['type' => 'date', 'icon' => 'feather-calendar', 'help' => 'The date of the supplier\'s quote. Blank means today.']) ?>
     <?= form_input($p, 'lead_time_days', 'Lead time (days)', $supplierInput['lead_time_days'] ?? '', $supplierErrors, ['type' => 'number', 'min' => 0, 'step' => 1, 'icon' => 'feather-clock']) ?>
+    <?= form_textarea($p, 'po_notes', 'Notes for this supplier', $supplierInput['po_notes'] ?? '', $supplierErrors, ['rows' => 2, 'help' => 'Printed on this supplier\'s purchase order lines for this item only, for example how it must be packed or shipped.']) ?>
     <?php if ($editingId > 0): ?>
         <?= form_checkbox($p, 'active', 'Active', (bool) ($supplierInput['active'] ?? true), ['help' => 'When inactive, this item is not offered on the supplier\'s purchase orders.']) ?>
     <?php endif; ?>

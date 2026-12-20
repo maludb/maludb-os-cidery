@@ -15,7 +15,7 @@ const ITEM_SORTS = ['code' => 'i.code', 'name' => 'i.name', 'item_class' => 'i.i
 
 const ITEM_COLUMNS = 'i.id, i.code, i.name, i.item_class, i.base_unit_code, i.recipe_unit_code, i.lot_controlled, i.catch_weight, i.shelf_life_days, i.default_receipt_status,
     i.consumption_mode, i.costing_method, i.standard_cost_per_base, i.reorder_point_base, i.min_qty_base, i.max_qty_base,
-    i.ttb_material_category, i.units_per_case, i.stock_unit_code, i.recipe_target_price, i.active, i.notes, i.created_at, i.updated_at';
+    i.ttb_material_category, i.units_per_case, i.stock_unit_code, i.recipe_target_price, i.purchase_description, i.manufacturer, i.manufacturer_part_no, i.active, i.notes, i.created_at, i.updated_at';
 
 /** Every item class row by code, in display order; cached for the request. */
 function item_class_rows(PDO $pdo): array
@@ -204,6 +204,96 @@ function set_item_recipe_target_price(PDO $pdo, int $id, ?float $price): array
     return find_item($pdo, $id);
 }
 
+/** The item's description for suppliers, who makes it and their own number for it (db/040); each may be null. */
+function set_item_purchase_identity(PDO $pdo, int $id, ?string $description, ?string $manufacturer, ?string $partNo): array
+{
+    $pdo->prepare('UPDATE app.items SET purchase_description = :d, manufacturer = :m, manufacturer_part_no = :p WHERE id = :id')->execute(['d' => $description, 'm' => $manufacturer, 'p' => $partNo, 'id' => $id]);
+    return find_item($pdo, $id);
+}
+
+/** An item's named purchasing details in their order: rows of name, value (app.item_details, db/040). */
+function find_item_details(PDO $pdo, int $itemId): array
+{
+    $statement = $pdo->prepare('SELECT name, value FROM app.item_details WHERE item_id = :id ORDER BY position, id');
+    $statement->execute(['id' => $itemId]);
+    return $statement->fetchAll();
+}
+
+/** Replace an item's details with the given rows of name, value, in the order given. */
+function replace_item_details(PDO $pdo, int $itemId, array $details): void
+{
+    $pdo->prepare('DELETE FROM app.item_details WHERE item_id = :id')->execute(['id' => $itemId]);
+    $insert = $pdo->prepare('INSERT INTO app.item_details (item_id, position, name, value) VALUES (:id, :position, :name, :value)');
+    foreach (array_values($details) as $index => $detail) {
+        $insert->execute(['id' => $itemId, 'position' => $index + 1, 'name' => $detail['name'], 'value' => $detail['value']]);
+    }
+}
+
+/** Every detail name already in use, for suggestions: the same name on every can keeps the cans comparable. */
+function item_detail_names(PDO $pdo): array
+{
+    return $pdo->query('SELECT min(name) FROM app.item_details GROUP BY lower(name) ORDER BY 1')->fetchAll(PDO::FETCH_COLUMN);
+}
+
+/**
+ * Clean the repeating detail rows of the item form. Pure: returns [rows of name/value, error or null].
+ * Blank rows are dropped; a row needs both a name and a value; a name is used once.
+ */
+function validate_item_details(mixed $raw): array
+{
+    $rows = [];
+    $seen = [];
+    $error = null;
+    foreach (is_array($raw) ? $raw : [] as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $name = mb_substr(trim((string) ($row['name'] ?? '')), 0, 60);
+        $value = mb_substr(trim((string) ($row['value'] ?? '')), 0, 200);
+        if ($name === '' && $value === '') {
+            continue;
+        }
+        if ($name === '' || $value === '') {
+            $error ??= 'Each detail needs both a name and a value.';
+        } elseif (isset($seen[mb_strtolower($name)])) {
+            $error ??= 'The detail "' . $name . '" is listed twice.';
+        }
+        $seen[mb_strtolower($name)] = true;
+        $rows[] = ['name' => $name, 'value' => $value];
+    }
+    return [$rows, $error];
+}
+
+/**
+ * What a purchase order line says about each item beyond its name, whoever the supplier is: the item's purchase
+ * description on a line of its own, then manufacturer, their part number and the named details on one line —
+ * "Manufacturer: Ball · Liner: BPA-NI · End: 202". item id => text; items with nothing recorded are absent.
+ */
+function item_details_texts(PDO $pdo, ?array $itemIds = null): array
+{
+    $where = '';
+    $params = [];
+    if ($itemIds !== null) {
+        if ($itemIds === []) {
+            return [];
+        }
+        $where = ' WHERE i.id IN (' . implode(', ', array_map('intval', $itemIds)) . ')';
+    }
+    $parts = [];
+    foreach ($pdo->query('SELECT i.id, i.manufacturer, i.manufacturer_part_no FROM app.items i' . $where . ($where === '' ? ' WHERE' : ' AND') . ' (i.manufacturer IS NOT NULL OR i.manufacturer_part_no IS NOT NULL)') as $row) {
+        if ($row['manufacturer'] !== null) { $parts[(int) $row['id']][] = 'Manufacturer: ' . $row['manufacturer']; }
+        if ($row['manufacturer_part_no'] !== null) { $parts[(int) $row['id']][] = 'Part no.: ' . $row['manufacturer_part_no']; }
+    }
+    foreach ($pdo->query('SELECT d.item_id, d.name, d.value FROM app.item_details d JOIN app.items i ON i.id = d.item_id' . $where . ' ORDER BY d.item_id, d.position, d.id') as $row) {
+        $parts[(int) $row['item_id']][] = $row['name'] . ': ' . $row['value'];
+    }
+    $texts = array_map(static fn(array $p): string => implode(' · ', $p), $parts);
+    foreach ($pdo->query('SELECT i.id, i.purchase_description FROM app.items i' . $where . ($where === '' ? ' WHERE' : ' AND') . ' i.purchase_description IS NOT NULL') as $row) {
+        $texts[(int) $row['id']] = $row['purchase_description'] . (isset($texts[(int) $row['id']]) ? "\n" . $texts[(int) $row['id']] : '');
+    }
+    return $texts;
+}
+
 function items_write_params(string $code, string $name, string $itemClass, string $baseUnitCode, bool $lotControlled, bool $catchWeight, ?int $shelfLifeDays,
     string $defaultReceiptStatus, string $consumptionMode, string $costingMethod, ?float $standardCostPerBase, ?float $reorderPointBase,
     ?float $minQtyBase, ?float $maxQtyBase, string $ttbMaterialCategory, ?int $unitsPerCase, ?string $notes, bool $active): array
@@ -296,7 +386,7 @@ function find_item_suppliers(PDO $pdo, int $itemId): array
 {
     $statement = $pdo->prepare(<<<'SQL'
         SELECT si.id, si.supplier_id, s.name AS supplier_name, s.kind AS supplier_kind, s.active AS supplier_active, si.supplier_sku,
-               si.item_id, si.purchase_unit_code, si.to_base_factor, si.last_price, si.quoted_on, si.lead_time_days, si.active
+               si.item_id, si.purchase_unit_code, si.to_base_factor, si.last_price, si.quoted_on, si.lead_time_days, si.po_notes, si.active
         FROM app.supplier_items si JOIN app.suppliers s ON s.id = si.supplier_id
         WHERE si.item_id = :item_id ORDER BY s.name
     SQL);

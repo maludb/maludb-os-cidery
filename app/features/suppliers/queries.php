@@ -70,7 +70,7 @@ function find_supplier_items(PDO $pdo, int $supplierId): array
 {
     $statement = $pdo->prepare(<<<'SQL'
         SELECT si.id, si.supplier_id, si.item_id, i.code AS item_code, i.name AS item_name, i.base_unit_code, si.supplier_sku,
-               si.purchase_unit_code, si.to_base_factor, si.last_price, si.quoted_on, si.lead_time_days, si.active
+               si.purchase_unit_code, si.to_base_factor, si.last_price, si.quoted_on, si.lead_time_days, si.po_notes, si.active
         FROM app.supplier_items si JOIN app.items i ON i.id = si.item_id
         WHERE si.supplier_id = :supplier_id ORDER BY i.code
     SQL);
@@ -80,7 +80,7 @@ function find_supplier_items(PDO $pdo, int $supplierId): array
 
 function find_supplier_item(PDO $pdo, int $id): ?array
 {
-    $statement = $pdo->prepare('SELECT id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days, active FROM app.supplier_items WHERE id = :id');
+    $statement = $pdo->prepare('SELECT id, supplier_id, item_id, supplier_sku, purchase_unit_code, to_base_factor, last_price, quoted_on, lead_time_days, po_notes, active FROM app.supplier_items WHERE id = :id');
     $statement->execute(['id' => $id]);
     $row = $statement->fetch();
     return $row === false ? null : $row;
@@ -111,6 +111,24 @@ function supplier_unit_factor(PDO $pdo, int $itemId, string $unitCode): ?float
         $factor = $statement->fetchColumn();
     }
     return $factor === false ? null : (float) $factor;
+}
+
+/** Notes for one supplier about one item (db/040), carried onto that supplier's purchase order lines; null clears them. Returns the row. */
+function set_supplier_item_po_notes(PDO $pdo, int $id, ?string $notes): array
+{
+    $pdo->prepare('UPDATE app.supplier_items SET po_notes = :n WHERE id = :id')->execute(['n' => $notes, 'id' => $id]);
+    return find_supplier_item($pdo, $id);
+}
+
+/** A supplier's notes per item, for its purchase order lines: item id => notes (active supplier items with notes only). */
+function supplier_item_po_notes(PDO $pdo, ?int $supplierId): array
+{
+    if ($supplierId === null) {
+        return [];
+    }
+    $statement = $pdo->prepare('SELECT item_id, po_notes FROM app.supplier_items WHERE supplier_id = :s AND active AND po_notes IS NOT NULL');
+    $statement->execute(['s' => $supplierId]);
+    return $statement->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
 function insert_supplier_item(PDO $pdo, int $supplierId, int $itemId, ?string $supplierSku, string $purchaseUnitCode, float $toBaseFactor, ?float $lastPrice, ?string $quotedOn, ?int $leadTimeDays, bool $active = true): array

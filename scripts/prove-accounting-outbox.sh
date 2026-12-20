@@ -27,7 +27,7 @@ curl -s -o /dev/null -b $P -c $P -X POST --data-urlencode "csrf_token=$t" --data
 CSRF=$(curl -s -b $P "$U/settings/profile" | grep -o 'name="csrf_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
 post() { curl -s -o $T/out.html -D $T/hdr -w '%{http_code}' -b $P -H 'HX-Request: true' -X POST --data-urlencode "csrf_token=$CSRF" "$@"; }
 ev() { sql "select count(*) from app.accounting_events where $1"; }
-last() { sql "select $1 from app.accounting_events where source_type='$2' and source_id=$3 order by id desc limit 1"; }
+last() { sql "select $1 from app.accounting_events where source_type='$2' and source_id=$3 and kind in ('party', 'journal') order by id desc limit 1"; }   # a receipt's draft bill is scripts/prove-accounting-documents.sh's
 
 echo "== what the migration wrote"
 check "every supplier and customer already there has one event" "[ \$(sql \"select count(*) from app.suppliers s where (select count(*) from app.accounting_events e where e.source_type='supplier' and e.source_id=s.id) <> 1\") = 0 ] && [ \$(sql \"select count(*) from app.customers c where (select count(*) from app.accounting_events e where e.source_type='customer' and e.source_id=c.id) <> 1\") = 0 ]"
@@ -135,7 +135,7 @@ echo "== the receipts posted before the outbox"
 B0=$(sql "select count(*) from app.goods_receipts g where status='posted' and not exists (select 1 from app.accounting_events e where e.event_key = 'goods_receipt:' || g.id) and exists (select 1 from app.goods_receipt_lines l where l.goods_receipt_id=g.id and round(l.qty_base*l.unit_cost_base,2) > 0)")
 php scripts/accounting-outbox.php backfill > $T/backfill.out 2>&1; cat $T/backfill.out
 check "the backfill writes one journal for each ($B0)" "grep -q \"Receipts: $B0 journal\" $T/backfill.out"
-check "every journal's amount is its receipt's quantity × cost" "[ \$(sql \"select count(*) from app.accounting_events e where e.source_type='goods_receipt' and e.amount <> (select sum(round(l.qty_base*l.unit_cost_base,2)) from app.goods_receipt_lines l where l.goods_receipt_id=e.source_id)\") = 0 ]"
+check "every journal's amount is its receipt's quantity × cost, plus its shipping" "[ \$(sql \"select count(*) from app.accounting_events e where e.source_type='goods_receipt' and e.amount <> (select sum(round(l.qty_base*l.unit_cost_base,2) + l.shipping_cost) from app.goods_receipt_lines l where l.goods_receipt_id=e.source_id)\") = 0 ]"
 php scripts/accounting-outbox.php backfill > $T/backfill2.out 2>&1
 check "running it again writes nothing" "grep -q 'Receipts: 0 journal' $T/backfill2.out"
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * The accounting outbox from the command line (app/accounting.php, docs/23-accounting-outbox.md).
  *   php scripts/accounting-outbox.php status       how many events stand where, and the ones that need a person
- *   php scripts/accounting-outbox.php backfill     journals for the receipts posted before the outbox (safe to run again)
+ *   php scripts/accounting-outbox.php backfill     journals and draft bills for the receipts, draft invoices for the shipments, posted before the outbox (safe to run again)
  */
 if (PHP_SAPI !== 'cli') { fwrite(STDERR, "CLI only.\n"); exit(1); }
 require_once dirname(__DIR__) . '/app/bootstrap.php';
@@ -13,7 +13,7 @@ $pdo = db();
 $command = $argv[1] ?? 'status';
 if ($command === 'backfill') {
     $written = accounting_backfill($pdo);
-    echo "Receipts: {$written['goods_receipt']} journal event(s) written.\n";
+    echo "Receipts: {$written['goods_receipt']} journal event(s) and {$written['bill']} draft bill event(s) written. Shipments against orders: {$written['invoice']} draft invoice event(s) written.\n";
     $command = 'status';
 }
 if ($command !== 'status') { fwrite(STDERR, "Usage: php scripts/accounting-outbox.php status | backfill\n"); exit(1); }

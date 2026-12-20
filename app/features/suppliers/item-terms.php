@@ -4,7 +4,7 @@ require_once __DIR__ . '/queries.php';
 
 /**
  * The supplier-item form (db/029), shared by the supplier's Items tab and the item's Suppliers tab: what a supplier sells an
- * item as — SKU, purchase unit, the quoted price per purchase unit and the date of the quote, lead time, active.
+ * item as — SKU, purchase unit, the quoted price per purchase unit and the date of the quote, lead time, notes for its purchase orders (db/040), active.
  * Returns [input (the strings, to show again), errors, values (typed, for insert_supplier_item / update_supplier_item)].
  * A price with no date is quoted today; a date with no price is dropped.
  */
@@ -17,6 +17,7 @@ function supplier_item_read_post(PDO $pdo, ?int $itemId, array $unitOptions): ar
         'last_price' => request_string('last_price', 20),
         'quoted_on' => request_string('quoted_on', 10),
         'lead_time_days' => request_string('lead_time_days', 10),
+        'po_notes' => request_string('po_notes', 1000),
         'active' => !isset($_POST['active']) || post_bool('active'),
     ];
     $errors = [];
@@ -41,7 +42,7 @@ function supplier_item_read_post(PDO $pdo, ?int $itemId, array $unitOptions): ar
     }
     return [$input, $errors, [
         'supplier_sku' => $input['supplier_sku'] ?: null, 'purchase_unit_code' => $input['purchase_unit_code'], 'to_base_factor' => $factor === null || $factor === false ? null : (float) $factor,
-        'last_price' => $price, 'quoted_on' => $quotedOn, 'lead_time_days' => $lead, 'active' => $input['active'],
+        'last_price' => $price, 'quoted_on' => $quotedOn, 'lead_time_days' => $lead, 'active' => $input['active'], 'po_notes' => $input['po_notes'] ?: null,
     ]];
 }
 
@@ -52,7 +53,7 @@ function supplier_item_form_values(array $row): array
         'id' => (int) $row['id'], 'item_id' => (int) $row['item_id'], 'supplier_id' => (int) $row['supplier_id'], 'supplier_sku' => (string) ($row['supplier_sku'] ?? ''),
         'purchase_unit_code' => $row['purchase_unit_code'], 'to_base_factor' => items_plain_number($row['to_base_factor']),
         'last_price' => items_plain_number($row['last_price']), 'quoted_on' => (string) ($row['quoted_on'] ?? ''),
-        'lead_time_days' => (string) ($row['lead_time_days'] ?? ''), 'active' => (bool) $row['active'],
+        'lead_time_days' => (string) ($row['lead_time_days'] ?? ''), 'po_notes' => (string) ($row['po_notes'] ?? ''), 'active' => (bool) $row['active'],
     ];
 }
 

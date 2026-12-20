@@ -29,6 +29,9 @@ $input = [
     'recipe_target_price' => request_string('recipe_target_price', 20),
     'units_per_case' => request_string('units_per_case', 10),
     'notes' => request_string('notes', 2000),
+    'purchase_description' => request_string('purchase_description', 1000),
+    'manufacturer' => request_string('manufacturer', 120),
+    'manufacturer_part_no' => request_string('manufacturer_part_no', 80),
     'active' => post_bool('active'),
     'lot_controlled' => post_bool('lot_controlled'),
     'catch_weight' => post_bool('catch_weight'),
@@ -44,6 +47,9 @@ $input = [
 ];
 $baseUnits = items_base_unit_options();
 $errors = [];
+[$details, $detailsError] = validate_item_details($_POST['details'] ?? null);
+$input['details'] = $details;
+if ($detailsError !== null) { $errors['details'] = $detailsError; }
 if ($input['code'] === '') { $errors['code'] = 'Code is required.'; }
 if ($input['name'] === '') { $errors['name'] = 'Name is required.'; }
 if (!in_options($class, $classes)) { $errors['item_class'] = 'Choose an item class.'; }
@@ -89,8 +95,11 @@ if ($errors === []) {
         $item = set_item_recipe_unit($pdo, (int) $item['id'], $input['recipe_unit_code'] ?: null);
         $item = set_item_stock_unit($pdo, (int) $item['id'], $input['stock_unit_code'] ?: null);
         $item = set_item_recipe_target_price($pdo, (int) $item['id'], $recipeTargetPrice);
+        $item = set_item_purchase_identity($pdo, (int) $item['id'], $input['purchase_description'] ?: null, $input['manufacturer'] ?: null, $input['manufacturer_part_no'] ?: null);
+        $detailsBefore = $id === null ? [] : find_item_details($pdo, (int) $item['id']);
+        replace_item_details($pdo, (int) $item['id'], $details);
         log_activity($pdo, $id === null ? 'item_created' : 'item_updated', 'item', (int) $item['id'], $item['code'],
-            $before, $item, [], $id === null ? 'item-add' : 'item-edit');
+            $before === null ? null : $before + ['details' => $detailsBefore], $item + ['details' => $details], [], $id === null ? 'item-add' : 'item-edit');
         $pdo->commit();
         flash('success', 'Item "' . $item['code'] . '" saved.');
         hx_trigger('itemChanged');
@@ -106,4 +115,4 @@ if ($errors === []) {
     }
 }
 http_response_code(422);
-render_screen($id ? 'Edit Item' : ($returnTo === 'materials' ? 'Add Material' : 'Add Item'), $id ? 'item-edit' : 'item-add', view('items/partials/form.php', ['item' => $input, 'classes' => $classes, 'errors' => $errors]), 'item', $id);
+render_screen($id ? 'Edit Item' : ($returnTo === 'materials' ? 'Add Material' : 'Add Item'), $id ? 'item-edit' : 'item-add', view('items/partials/form.php', ['item' => $input, 'classes' => $classes, 'errors' => $errors, 'detailNames' => item_detail_names($pdo)]), 'item', $id);

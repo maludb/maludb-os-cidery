@@ -10,7 +10,7 @@ accounting_api_begin('GET');
 $pdo = db();
 $roles = $pdo->query(<<<'SQL'
     SELECT r.code, r.name, r.account_type, r.is_inventory, r.suggested_code, r.description,
-           EXISTS (SELECT 1 FROM app.accounting_events e, jsonb_array_elements(e.payload->'lines') l WHERE e.kind = 'journal' AND l->>'role' = r.code) AS used
+           EXISTS (SELECT 1 FROM app.accounting_events e, jsonb_array_elements(e.payload->'lines') l WHERE e.kind <> 'party' AND l->>'role' = r.code) AS used
     FROM app.accounting_roles r ORDER BY r.display_order, r.code
 SQL)->fetchAll();
 $classes = $pdo->query('SELECT code, name, inventory_role, active FROM app.item_classes ORDER BY display_order, name')->fetchAll();

@@ -109,7 +109,7 @@ function accounting_receipt_event(PDO $pdo, int $receiptId, ?int $actorId = null
         return null;
     }
     $statement = $pdo->prepare(<<<'SQL'
-        SELECT l.line_no, l.qty_base, l.unit_cost_base, round(l.qty_base * l.unit_cost_base, 2) AS amount,
+        SELECT l.line_no, l.qty_base, l.unit_cost_base, round(l.qty_base * l.unit_cost_base, 2) + l.shipping_cost AS amount, l.shipping_cost,
                i.id AS item_id, i.code AS item_code, i.name AS item_name, i.item_class, i.base_unit_code, c.inventory_role,
                lot.id AS lot_id, lot.lot_number
         FROM app.goods_receipt_lines l
@@ -131,10 +131,12 @@ function accounting_receipt_event(PDO $pdo, int $receiptId, ?int $actorId = null
         $lines[] = [
             'role' => $line['inventory_role'], 'debit' => accounting_amount($cents), 'credit' => '0.00',
             'memo' => $line['item_code'] . ' ' . $line['item_name'] . ', ' . rtrim(rtrim((string) $line['qty_base'], '0'), '.') . ' ' . $line['base_unit_code']
-                . ($line['lot_number'] !== null ? ', lot ' . $line['lot_number'] : ''),
+                . ($line['lot_number'] !== null ? ', lot ' . $line['lot_number'] : '')
+                . ((float) $line['shipping_cost'] > 0 ? ', including shipping ' . $line['shipping_cost'] : ''),
             'item' => ['id' => (int) $line['item_id'], 'code' => $line['item_code'], 'name' => $line['item_name'], 'class' => $line['item_class']],
             'lot' => $line['lot_id'] === null ? null : ['id' => (int) $line['lot_id'], 'number' => $line['lot_number']],
             'quantity' => (string) $line['qty_base'], 'unit' => $line['base_unit_code'], 'unit_cost' => (string) $line['unit_cost_base'],
+            'shipping' => (string) $line['shipping_cost'],
         ];
     }
     if ($lines === []) {
@@ -156,6 +158,205 @@ function accounting_receipt_event(PDO $pdo, int $receiptId, ?int $actorId = null
             'lines' => $lines, 'total' => accounting_amount($total),
         ],
     ], $actorId);
+}
+
+/**
+ * What the supplier is owed for a posted receipt: the ledger's DRAFT vendor bill (db/039), one line per receipt line,
+ * each clearing the accrual the receipt's journal made (role goods_received_not_invoiced) for the same amount. A person
+ * in the ledger approves it against the supplier's own invoice. Quantity and price are in the unit the supplier sold in
+ * when that multiplies out to the line's amount to the cent; otherwise in the stock unit (which always does).
+ */
+function accounting_receipt_bill_event(PDO $pdo, int $receiptId, ?int $actorId = null): ?int
+{
+    $tz = (string) (client_settings()['timezone'] ?? config('app.timezone', 'UTC'));
+    $head = $pdo->prepare(<<<'SQL'
+        SELECT gr.id, gr.number, gr.status, gr.premises_id, p.name AS premises_name, gr.supplier_id, s.name AS supplier_name,
+               po.number AS po_number, gr.shipping_cost, gr.delivery_note_ref, (gr.received_at AT TIME ZONE :tz)::date AS occurred_on
+        FROM app.goods_receipts gr
+        JOIN app.suppliers s ON s.id = gr.supplier_id
+        JOIN app.premises p ON p.id = gr.premises_id
+        LEFT JOIN app.purchase_orders po ON po.id = gr.purchase_order_id
+        WHERE gr.id = :id
+    SQL);
+    $head->execute(['id' => $receiptId, 'tz' => $tz]);
+    $receipt = $head->fetch();
+    if ($receipt === false || $receipt['status'] !== 'posted') {
+        return null;
+    }
+    $key = 'goods_receipt:' . $receiptId . ':bill';
+    if (accounting_event_id($pdo, $key) !== null) {
+        return null;
+    }
+    $statement = $pdo->prepare(<<<'SQL'
+        SELECT l.line_no, round(l.qty_base * l.unit_cost_base, 2) AS amount, l.qty_base, l.unit_cost_base, i.base_unit_code,
+               l.qty_received, l.purchase_unit_code, round(l.unit_cost_base * l.to_base_factor, 6) AS purchase_price,
+               round(l.qty_received * round(l.unit_cost_base * l.to_base_factor, 6), 2) = round(l.qty_base * l.unit_cost_base, 2) AS as_bought,
+               i.id AS item_id, i.code AS item_code, i.name AS item_name, i.item_class, lot.id AS lot_id, lot.lot_number, l.supplier_lot_number
+        FROM app.goods_receipt_lines l
+        JOIN app.items i ON i.id = l.item_id
+        LEFT JOIN app.lots lot ON lot.id = l.lot_id
+        WHERE l.goods_receipt_id = :id AND l.qty_base > 0
+        ORDER BY l.line_no
+    SQL);
+    $statement->execute(['id' => $receiptId]);
+    $lines = [];
+    $total = 0;
+    foreach ($statement->fetchAll() as $line) {
+        $cents = accounting_cents((string) $line['amount']);
+        if ($cents <= 0) {
+            continue;
+        }
+        $total += $cents;
+        $bought = (bool) $line['as_bought'];
+        $lines[] = [
+            'role' => 'goods_received_not_invoiced',
+            'description' => $line['item_code'] . ' ' . $line['item_name'] . ($line['lot_number'] !== null ? ', lot ' . $line['lot_number'] : '')
+                . (trim((string) $line['supplier_lot_number']) !== '' ? ' (supplier lot ' . trim((string) $line['supplier_lot_number']) . ')' : ''),
+            'quantity' => (string) ($bought ? $line['qty_received'] : $line['qty_base']), 'unit' => $bought ? $line['purchase_unit_code'] : $line['base_unit_code'],
+            'unit_price' => (string) ($bought ? $line['purchase_price'] : $line['unit_cost_base']), 'amount' => accounting_amount($cents),
+            'item' => ['id' => (int) $line['item_id'], 'code' => $line['item_code'], 'name' => $line['item_name'], 'class' => $line['item_class']],
+            'lot' => $line['lot_id'] === null ? null : ['id' => (int) $line['lot_id'], 'number' => $line['lot_number']],
+        ];
+    }
+    if ($lines === []) {
+        return null;
+    }
+    // The order's shipping this receipt took into its lots (db/041) was accrued with them; the bill clears it on a line of its own.
+    $shippingCents = accounting_cents((string) $receipt['shipping_cost']);
+    if ($shippingCents > 0) {
+        $total += $shippingCents;
+        $lines[] = [
+            'role' => 'goods_received_not_invoiced', 'description' => 'Shipping' . ($receipt['po_number'] !== null ? ' on ' . $receipt['po_number'] : ''),
+            'quantity' => '1', 'unit' => 'unit', 'unit_price' => accounting_amount($shippingCents), 'amount' => accounting_amount($shippingCents), 'item' => null, 'lot' => null,
+        ];
+    }
+    accounting_party_event($pdo, 'supplier', (int) $receipt['supplier_id']);
+    return accounting_event_insert($pdo, [
+        'event_key' => $key, 'kind' => 'bill', 'source_type' => 'goods_receipt', 'source_id' => $receiptId, 'source_number' => $receipt['number'],
+        'occurred_on' => $receipt['occurred_on'], 'premises_id' => (int) $receipt['premises_id'], 'amount' => accounting_amount($total),
+        'payload' => [
+            'version' => ACCOUNTING_PAYLOAD_VERSION, 'kind' => 'bill', 'key' => $key, 'draft' => true, 'clears' => 'goods_receipt:' . $receiptId,
+            'document' => accounting_document('goods_receipt', $receiptId, (string) $receipt['number'], '/receipts/' . $receiptId),
+            'date' => $receipt['occurred_on'], 'currency' => accounting_currency(),
+            'premises' => ['id' => (int) $receipt['premises_id'], 'name' => $receipt['premises_name']],
+            'party' => ['type' => 'supplier', 'ref' => 'supplier:' . $receipt['supplier_id'], 'id' => (int) $receipt['supplier_id'], 'name' => $receipt['supplier_name']],
+            'reference' => $receipt['po_number'], 'delivery_note' => $receipt['delivery_note_ref'],
+            'description' => 'Goods received on ' . $receipt['number'] . ($receipt['po_number'] !== null ? ' (' . $receipt['po_number'] . ')' : '')
+                . ($receipt['delivery_note_ref'] !== null && trim((string) $receipt['delivery_note_ref']) !== '' ? ', delivery note ' . trim((string) $receipt['delivery_note_ref']) : ''),
+            'lines' => $lines, 'total' => accounting_amount($total),
+        ],
+    ], $actorId);
+}
+
+/**
+ * What a customer owes for a posted shipment against their order: the ledger's DRAFT invoice (db/039), one line per
+ * order line shipped, units × the order's price, to the income role. A person in the ledger issues it. Only a removal
+ * out to a customer, tied to order lines that carry a price, makes one — a removal with no order has no price to charge.
+ * $reversalOf is the removal this one reverses (removals_post): when that one made an invoice, this writes the event
+ * that takes it back (the ledger's draft is voided there, or an issued invoice credited — by a person).
+ */
+function accounting_removal_invoice_event(PDO $pdo, int $removalId, ?int $actorId = null, ?array $reversalOf = null): ?int
+{
+    $tz = (string) (client_settings()['timezone'] ?? config('app.timezone', 'UTC'));
+    $head = $pdo->prepare(<<<'SQL'
+        SELECT r.id, r.number, r.status, r.direction, r.destination_kind, r.premises_id, p.name AS premises_name, r.customer_id, c.name AS customer_name,
+               r.reference, r.sales_order_id, so.number AS order_number, so.customer_reference, (r.removed_at AT TIME ZONE :tz)::date AS occurred_on
+        FROM app.removals r
+        JOIN app.premises p ON p.id = r.premises_id
+        LEFT JOIN app.customers c ON c.id = r.customer_id
+        LEFT JOIN app.sales_orders so ON so.id = r.sales_order_id
+        WHERE r.id = :id
+    SQL);
+    $head->execute(['id' => $removalId, 'tz' => $tz]);
+    $removal = $head->fetch();
+    if ($removal === false || !in_array($removal['status'], ['posted', 'reversed'], true)) {
+        return null;
+    }
+    if ($removal['direction'] !== 'out') {
+        if ($reversalOf === null) {
+            return null;                                     // a customer's return of goods: the credit note is the ledger's
+        }
+        $originalKey = 'removal:' . (int) $reversalOf['id'] . ':invoice';
+        $original = $pdo->prepare('SELECT id, payload FROM app.accounting_events WHERE event_key = :k');
+        $original->execute(['k' => $originalKey]);
+        $was = $original->fetch();
+        $key = $originalKey . ':reversal';
+        if ($was === false || accounting_event_id($pdo, $key) !== null) {
+            return null;
+        }
+        $payload = json_decode((string) $was['payload'], true);
+        return accounting_event_insert($pdo, [
+            'event_key' => $key, 'kind' => 'invoice', 'source_type' => 'removal', 'source_id' => $removalId, 'source_number' => $removal['number'],
+            'occurred_on' => $removal['occurred_on'], 'premises_id' => (int) $removal['premises_id'], 'amount' => $payload['total'], 'reverses_event_id' => (int) $was['id'],
+            'payload' => ['key' => $key, 'reverses' => $originalKey, 'date' => $removal['occurred_on'],
+                'document' => accounting_document('removal', $removalId, (string) $removal['number'], '/removals/' . $removalId),
+                'description' => $removal['number'] . ' reverses ' . $reversalOf['number'] . ': its invoice is no longer owed'] + $payload,
+        ], $actorId);
+    }
+    if ($removal['customer_id'] === null || $removal['sales_order_id'] === null) {
+        return null;
+    }
+    $key = 'removal:' . $removalId . ':invoice';
+    if (accounting_event_id($pdo, $key) !== null) {
+        return null;
+    }
+    $statement = $pdo->prepare(<<<'SQL'
+        SELECT sol.id AS order_line_id, sol.line_no, sol.unit_price, sum(rl.units) AS units, round(sum(rl.units) * sol.unit_price, 2) AS amount,
+               pc.id AS package_id, pc.name AS package_name, pr.id AS product_id, pr.code AS product_code, pr.name AS product_name,
+               string_agg(DISTINCT lot.lot_number, ', ' ORDER BY lot.lot_number) AS lots
+        FROM app.removal_lines rl
+        JOIN app.sales_order_lines sol ON sol.id = rl.sales_order_line_id
+        JOIN app.packaging_configurations pc ON pc.id = sol.packaging_configuration_id
+        JOIN app.products pr ON pr.id = pc.product_id
+        JOIN app.lots lot ON lot.id = rl.lot_id
+        WHERE rl.removal_id = :id AND sol.sales_order_id = :order AND sol.unit_price > 0
+        GROUP BY sol.id, sol.line_no, sol.unit_price, pc.id, pc.name, pr.id, pr.code, pr.name
+        ORDER BY sol.line_no, sol.id
+    SQL);
+    $statement->execute(['id' => $removalId, 'order' => (int) $removal['sales_order_id']]);
+    $lines = [];
+    $total = 0;
+    foreach ($statement->fetchAll() as $line) {
+        $cents = accounting_cents((string) $line['amount']);
+        if ($cents <= 0) {
+            continue;
+        }
+        $total += $cents;
+        $lines[] = [
+            'role' => 'sales_revenue', 'description' => $line['product_name'] . ', ' . $line['package_name'] . ($line['lots'] !== null ? ' (lot ' . $line['lots'] . ')' : ''),
+            'quantity' => (string) (int) $line['units'], 'unit' => 'unit', 'unit_price' => (string) $line['unit_price'], 'amount' => accounting_amount($cents),
+            'product' => ['id' => (int) $line['product_id'], 'code' => $line['product_code'], 'name' => $line['product_name']],
+            'package' => ['id' => (int) $line['package_id'], 'name' => $line['package_name']], 'order_line' => (int) $line['line_no'],
+        ];
+    }
+    if ($lines === []) {
+        return null;
+    }
+    accounting_party_event($pdo, 'customer', (int) $removal['customer_id']);
+    return accounting_event_insert($pdo, [
+        'event_key' => $key, 'kind' => 'invoice', 'source_type' => 'removal', 'source_id' => $removalId, 'source_number' => $removal['number'],
+        'occurred_on' => $removal['occurred_on'], 'premises_id' => (int) $removal['premises_id'], 'amount' => accounting_amount($total),
+        'payload' => [
+            'version' => ACCOUNTING_PAYLOAD_VERSION, 'kind' => 'invoice', 'key' => $key, 'draft' => true,
+            'document' => accounting_document('removal', $removalId, (string) $removal['number'], '/removals/' . $removalId),
+            'date' => $removal['occurred_on'], 'currency' => accounting_currency(),
+            'premises' => ['id' => (int) $removal['premises_id'], 'name' => $removal['premises_name']],
+            'party' => ['type' => 'customer', 'ref' => 'customer:' . $removal['customer_id'], 'id' => (int) $removal['customer_id'], 'name' => $removal['customer_name']],
+            'reference' => trim((string) $removal['customer_reference']) !== '' ? trim((string) $removal['customer_reference']) : $removal['order_number'],
+            'order' => ['id' => (int) $removal['sales_order_id'], 'number' => $removal['order_number'], 'path' => '/orders/' . $removal['sales_order_id']],
+            'description' => 'Shipped on ' . $removal['number'] . ' against order ' . $removal['order_number'],
+            'lines' => $lines, 'total' => accounting_amount($total),
+        ],
+    ], $actorId);
+}
+
+/** The id of the event with this key, or null. */
+function accounting_event_id(PDO $pdo, string $key): ?int
+{
+    $statement = $pdo->prepare('SELECT id FROM app.accounting_events WHERE event_key = :k');
+    $statement->execute(['k' => $key]);
+    $id = $statement->fetchColumn();
+    return $id === false ? null : (int) $id;
 }
 
 // ---- reading the outbox (the API and the scripts) -----------------------------------------------------------------
@@ -223,12 +424,15 @@ function accounting_outbox_summary(PDO $pdo): array
  */
 function accounting_backfill(PDO $pdo): array
 {
-    $written = ['goods_receipt' => 0];
+    $written = ['goods_receipt' => 0, 'bill' => 0, 'invoice' => 0];
     $pdo->beginTransaction();
     foreach ($pdo->query("SELECT id FROM app.goods_receipts WHERE status = 'posted' ORDER BY received_at, id")->fetchAll(PDO::FETCH_COLUMN) as $id) {
-        if (accounting_receipt_event($pdo, (int) $id) !== null) {
-            $written['goods_receipt']++;
-        }
+        $written['goods_receipt'] += accounting_receipt_event($pdo, (int) $id) !== null ? 1 : 0;
+        $written['bill'] += accounting_receipt_bill_event($pdo, (int) $id) !== null ? 1 : 0;
+    }
+    // Shipments still standing only: one that was posted and reversed before the outbox was never owed.
+    foreach ($pdo->query("SELECT id FROM app.removals WHERE status = 'posted' AND direction = 'out' ORDER BY removed_at, id")->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        $written['invoice'] += accounting_removal_invoice_event($pdo, (int) $id) !== null ? 1 : 0;
     }
     $pdo->commit();
     return $written;

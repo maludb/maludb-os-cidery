@@ -10,7 +10,16 @@ $base = (string) ($item['base_unit_code'] ?? '');
 $kind = items_unit_kind($item['item_class'] ?? null);
 $qtySuffix = $base !== '' ? display_unit($base, $kind) : null;
 $costSuffix = $base !== '' ? '$ per ' . display_unit($base, $kind) : null;
-$tabs = ['basics' => 'Basics', 'control' => 'Control', 'planning' => 'Planning'];
+$tabs = ['basics' => 'Basics', 'details' => 'Purchase details', 'control' => 'Control', 'planning' => 'Planning'];
+$detailNames = $detailNames ?? [];
+$detailRow = static function (string $n, string $name, string $value): string {
+    $rid = 'item-form-detail-' . $n;
+    return '<div class="row g-2 mb-2 item-detail-row" id="' . e($rid) . '">'
+        . '<div class="col-12 col-md-4"><input type="text" class="form-control" id="' . e($rid) . '-name" name="details[' . e($n) . '][name]" value="' . e($name) . '" maxlength="60" list="item-form-detail-names" placeholder="Detail, for example Liner" aria-label="Detail name" /></div>'
+        . '<div class="col-9 col-md-6"><input type="text" class="form-control" id="' . e($rid) . '-value" name="details[' . e($n) . '][value]" value="' . e($value) . '" maxlength="200" placeholder="Value, for example BPA-NI" aria-label="Detail value" /></div>'
+        . '<div class="col-3 col-md-2"><button type="button" class="btn btn-light-brand w-100" id="' . e($rid) . '-remove-btn" hx-on:click="this.closest(\'.item-detail-row\').remove()"><i class="feather-trash-2 me-1"></i>Remove</button></div>'
+        . '</div>';
+};
 ?>
 <?= view('shared/page-header.php', ['title' => $title, 'screen' => 'item-form', 'crumbs' => $crumbs, 'actionsHtml' => form_actions('item-form', $cancelUrl, $fromMaterials ? 'Save Material' : 'Save Item')]) ?>
 <div class="main-content" id="item-form-content">
@@ -44,6 +53,28 @@ $tabs = ['basics' => 'Basics', 'control' => 'Control', 'planning' => 'Planning']
                             <?= form_input($p, 'units_per_case', 'Units per case', $item['units_per_case'] ?? '', $errors, ['type' => 'number', 'min' => 1, 'step' => 1, 'icon' => 'feather-box', 'help' => 'Finished goods only.']) ?>
                             <?= form_textarea($p, 'notes', 'Notes', $item['notes'] ?? '', $errors) ?>
                             <?= form_checkbox($p, 'active', 'Active', (bool) ($item['active'] ?? true), ['last' => true]) ?>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="item-form-pane-details" role="tabpanel">
+                        <div class="card-body">
+                            <div class="mb-4"><h5 class="fw-bold mb-0 me-4"><span class="d-block mb-2">Purchase details</span><span class="fs-12 fw-normal text-muted">Exactly what is bought: who makes it and its particulars. Set once here, they print on every purchase order line for this item.</span></h5></div>
+                            <?= form_textarea($p, 'purchase_description', 'Purchase description', $item['purchase_description'] ?? '', $errors, ['rows' => 2, 'help' => 'The item described for a supplier. It prints on every purchase order line for this item, whoever the supplier is. Notes for one supplier only are kept on the Suppliers tab.']) ?>
+                            <?= form_input($p, 'manufacturer', 'Manufacturer', $item['manufacturer'] ?? '', $errors, ['maxlength' => 120, 'icon' => 'feather-tool', 'help' => 'Who makes the item, when that is not the supplier it is bought from.']) ?>
+                            <?= form_input($p, 'manufacturer_part_no', 'Manufacturer part number', $item['manufacturer_part_no'] ?? '', $errors, ['maxlength' => 80, 'icon' => 'feather-hash']) ?>
+                            <div class="row mb-0" id="item-form-details-row">
+                                <div class="col-lg-4"><span class="fw-semibold" id="item-form-details-label">Details:</span></div>
+                                <div class="col-lg-8">
+                                    <div id="item-form-details">
+                                        <?php foreach (array_values($item['details'] ?? []) as $i => $detail): ?><?= $detailRow('d' . $i, (string) $detail['name'], (string) $detail['value']) ?><?php endforeach; ?>
+                                        <?php if (($item['details'] ?? []) === []): ?><?= $detailRow('d0', '', '') ?><?php endif; ?>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-light-brand mt-1" id="item-form-add-detail-btn"
+                                            hx-on:click="document.getElementById('item-form-details').insertAdjacentHTML('beforeend', document.getElementById('item-form-detail-template').innerHTML.replaceAll('__N__', 'n' + Date.now()))"><i class="feather-plus me-1"></i>Add detail</button>
+                                    <div class="fs-11 text-muted mt-1">One row per particular, for example Liner: BPA-NI, End size: 202, Can size: 12 oz sleek. Use the same detail names across similar items; names already in use are suggested as you type.</div>
+                                    <datalist id="item-form-detail-names"><?php foreach ($detailNames as $detailName): ?><option value="<?= e($detailName) ?>"></option><?php endforeach; ?></datalist>
+                                    <template id="item-form-detail-template"><?= $detailRow('__N__', '', '') ?></template>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="tab-pane fade" id="item-form-pane-control" role="tabpanel">

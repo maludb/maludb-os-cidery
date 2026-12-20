@@ -3,6 +3,10 @@ $id = (int) $order['id'];
 $status = $order['status'];
 $can = static fn(string ...$rights) => user_has_right($user, ...$rights);
 $actions = '';
+$amount = static fn(array $line): float => round((float) $line['qty_ordered'] * (float) $line['unit_price'], 2);
+$subtotal = array_sum(array_map($amount, $lines));
+$shipping = (float) ($order['shipping_cost'] ?? 0);
+$money = static fn(float $value): string => '$' . number_format($value, 2);
 if ($status === 'draft' && $can('purchasing.write')) {
     $actions .= nav_button('purchase-order-view-edit-btn', '/purchase-orders/' . $id . '/edit', 'Edit', 'feather-edit', 'btn btn-light-brand');
 }
@@ -33,6 +37,8 @@ if (in_array($status, ['draft', 'open'], true) && $can('purchasing.write') && (f
                     </div>
                     <div class="d-flex flex-wrap align-items-center justify-content-end gap-4 mt-3" id="purchase-order-view-summary-line-2">
                         <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-clock"></i>Expected</span><span id="purchase-order-view-expected-on" class="<?= $order['overdue'] ? 'text-danger fw-semibold' : '' ?>"><?= e(format_date($order['expected_on'])) ?><?= $order['overdue'] ? ' (overdue)' : '' ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-truck"></i>Shipping</span><span id="purchase-order-view-shipping"><?= e($shipping > 0 ? $money($shipping) : 'None') ?><?php if ($shipping > 0): ?> <small class="text-muted" id="purchase-order-view-shipping-received">(<?= e($money((float) ($order['shipping_received'] ?? 0))) ?> in lot costs so far)</small><?php endif; ?></span></div>
+                        <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-dollar-sign"></i>Total</span><span id="purchase-order-view-total" class="fw-semibold"><?= e($money($subtotal + $shipping)) ?></span></div>
                         <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-user"></i>Created by</span><span id="purchase-order-view-created-by"><?= e($order['created_by_name']) ?></span></div>
                         <div class="hstack gap-2"><span class="text-muted fw-medium hstack gap-2"><i class="feather-check-circle"></i>Approved</span><span id="purchase-order-view-approved"><?= e($order['approved_by_name'] ? $order['approved_by_name'] . ', ' . format_date($order['approved_at']) : 'Not yet') ?></span></div>
                     </div>
@@ -63,21 +69,29 @@ if (in_array($status, ['draft', 'open'], true) && $can('purchasing.write') && (f
                     <div class="tab-pane fade show active" id="purchase-order-view-pane-lines" role="tabpanel">
                         <div class="table-responsive">
                             <table class="table table-hover mb-0" id="purchase-order-view-lines-table">
-                                <thead class="thead-light"><tr><th>#</th><th>Item</th><th>Ordered</th><th>Received</th><th>Outstanding</th><th>Price</th><th>Status</th></tr></thead>
+                                <thead class="thead-light"><tr><th>#</th><th>Item</th><th>Ordered</th><th>Received</th><th>Outstanding</th><th>Price</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
                                 <tbody>
                                 <?php foreach ($lines as $line): $lid = (int) $line['id']; ?>
                                     <tr id="purchase-order-line-row-<?= e($lid) ?>">
                                         <td><?= e($line['line_no']) ?></td>
-                                        <td id="purchase-order-line-row-<?= e($lid) ?>-item"><?= e($line['item_code']) ?> <small class="text-muted"><?= e($line['item_name']) ?></small></td>
+                                        <td id="purchase-order-line-row-<?= e($lid) ?>-item"><?= e($line['item_code']) ?> <small class="text-muted"><?= e($line['item_name']) ?></small><?php if (!empty($line['item_details'])): ?><div class="fs-12 text-muted" id="purchase-order-line-row-<?= e($lid) ?>-details"><?= nl2br(e($line['item_details'])) ?></div><?php endif; ?><?php if (!empty($line['supplier_notes'])): ?><div class="fs-12 text-muted" id="purchase-order-line-row-<?= e($lid) ?>-supplier-notes"><span class="fw-semibold">Notes:</span> <?= nl2br(e($line['supplier_notes'])) ?></div><?php endif; ?></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-ordered"><?= e(format_qty($line['qty_ordered'], 2) . ' ' . $line['purchase_unit_code']) ?> <small class="text-muted">(<?= e(fmt_qty($line['qty_ordered_base'], $line['base_unit_code'])) ?>)</small></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-received"><?= fmt_qty_html($line['qty_received_base'], $line['base_unit_code']) ?></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-outstanding"><?= fmt_qty_html(max(0, (float) $line['qty_outstanding_base']), $line['base_unit_code']) ?></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-price"><?= e(fmt_price($line['unit_price'])) ?> <small class="text-muted">/ <?= e($line['purchase_unit_code']) ?></small></td>
+                                        <td id="purchase-order-line-row-<?= e($lid) ?>-amount" class="text-end"><?= e($money($amount($line))) ?></td>
                                         <td id="purchase-order-line-row-<?= e($lid) ?>-status"><?= status_badge($line['status']) ?><?= $line['close_reason'] ? ' <small class="text-muted">' . e($line['close_reason']) . '</small>' : '' ?></td>
                                     </tr>
                                 <?php endforeach; ?>
-                                <?php if ($lines === []): ?><tr><td colspan="7" class="text-center text-muted py-4">No lines yet.</td></tr><?php endif; ?>
+                                <?php if ($lines === []): ?><tr><td colspan="8" class="text-center text-muted py-4">No lines yet.</td></tr><?php endif; ?>
                                 </tbody>
+                                <?php if ($lines !== []): ?>
+                                <tfoot id="purchase-order-view-totals">
+                                    <tr><td colspan="6" class="text-end text-muted">Lines</td><td class="text-end" id="purchase-order-view-totals-lines"><?= e($money($subtotal)) ?></td><td></td></tr>
+                                    <tr><td colspan="6" class="text-end text-muted">Shipping</td><td class="text-end" id="purchase-order-view-totals-shipping"><?= e($money($shipping)) ?></td><td></td></tr>
+                                    <tr><td colspan="6" class="text-end fw-semibold">Order total</td><td class="text-end fw-semibold" id="purchase-order-view-totals-total"><?= e($money($subtotal + $shipping)) ?></td><td></td></tr>
+                                </tfoot>
+                                <?php endif; ?>
                             </table>
                         </div>
                     </div>
